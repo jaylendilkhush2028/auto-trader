@@ -10,7 +10,7 @@ from datetime import date, timedelta
 import numpy as np
 import pandas as pd
 
-from . import backlog, backtest, evolve, blackday, ledger, montecarlo, multiple_testing, state
+from . import backlog, backtest, evolve, blackday, intraday, ledger, montecarlo, multiple_testing, state
 from .config import settings
 from .data import load_bars
 from .metrics import equity_curve
@@ -33,7 +33,8 @@ def load_market() -> MarketData:
     cfg = settings()
     syms = set(cfg["universe"]["symbols"]) | {cfg["universe"]["benchmark"]}
     for _, s in discover():
-        syms |= set(s.symbols)
+        if not intraday.is_intraday(s):
+            syms |= set(s.symbols)
     return MarketData.from_bars(load_bars(sorted(syms)))
 
 
@@ -42,7 +43,9 @@ def test_strategy(strategy, data: MarketData, regimes: pd.Series) -> dict:
     cfg = settings()
     if not strategy.symbols:
         data = data.subset(cfg["universe"]["symbols"])
-    res = backtest.run(strategy, data)
+    # intraday strategies get their own bars and engine; results come back as daily returns, so every
+    # test and threshold below is the same for daily and intraday strategies
+    res = intraday.run(strategy) if intraday.is_intraday(strategy) else backtest.run(strategy, data)
     bt_ok, bt_reasons = backtest.evaluate(res)
     mc = montecarlo.run(res.returns, res.trades)
     bd = blackday.run(res.returns, res.weights)
@@ -143,6 +146,12 @@ def run(retest_all: bool = False) -> dict:
                 _event(rec, "passed backtest, Monte Carlo and black-day tests; started forward test "
                             "(3-day check, 3-week review, 2-month final)")
                 summary["promoted"].append(strat.name)
+            elif intraday.is_intraday(strat) and out.get("reasons") and all(
+                    "years of history" in r for r in out["reasons"]):
+                # the only problem is too little intraday history (Yahoo keeps ~2 years of hourly bars):
+                # wait in candidates until Alpaca keys bring the full minute history, don't reject
+                rec["stage"] = "candidates"
+                rec["status"] = "waiting for more intraday history (Alpaca keys give data back to 2016)"
             else:
                 move(strat.name, "rejected")
                 rec["stage"], rec["status"] = "rejected", "failed pre-forward tests"
@@ -160,6 +169,7 @@ def run(retest_all: bool = False) -> dict:
     review_days = fcfg.get("review_days", 21)
     summary.setdefault("checkpoints", [])
     led = ledger.load()
+    iled = ledger.load(ledger.INTRADAY_FILE)  # intraday accounts (written by the intraday runner only)
     for _, strat in discover("forward_test"):
         rec = _record(pipe, strat.name)
         fw = rec.setdefault("forward", {"start": date.today().isoformat()})
@@ -167,7 +177,7 @@ def run(retest_all: bool = False) -> dict:
         fw["review"] = fw.get("review") or (start + timedelta(days=review_days)).isoformat()
         fw["end"] = (start + timedelta(days=fcfg["duration_days"])).isoformat()
         cps = fw.setdefault("checkpoints", {})
-        sl = led["sleeves"].get(strat.name)
+        sl = led["sleeves"].get(strat.name) or iled["sleeves"].get(strat.name)
         fw["live"] = ledger.stats(sl) if sl else {"days": 0}
         today = date.today().isoformat()
 
@@ -225,8 +235,9 @@ def run(retest_all: bool = False) -> dict:
     for _, strat in discover("approved"):
         rec = _record(pipe, strat.name)
         rec["stage"] = "approved"
-        if strat.name in led["sleeves"]:
-            rec["live"] = ledger.stats(led["sleeves"][strat.name])
+        sl = led["sleeves"].get(strat.name) or iled["sleeves"].get(strat.name)
+        if sl:
+            rec["live"] = ledger.stats(sl)
 
     # multiple-testing guard: trial count + deflated Sharpe on every record; flag lucky-looking passes
     mt = multiple_testing.annotate(pipe)
