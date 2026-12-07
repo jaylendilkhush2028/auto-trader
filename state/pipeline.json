@@ -120525,6 +120525,10 @@
     {
      "at": "2026-12-07T22:28:41Z",
      "event": "rejected: Backtest: only 0.18 years of history (< 5); Backtest: 44 trades < 100; Monte Carlo: only 90% of simulations profitable (< 95%); Black day: no crash events covered by the backtest period"
+    },
+    {
+     "at": "2026-12-07T22:46:45Z",
+     "event": "rejected: Backtest: total return -5.8% not positive after costs; Backtest: Sharpe -0.05 < 1.0; Monte Carlo: only 40% of simulations profitable (< 95%); Monte Carlo: only 44% of simulations stayed within 20% drawdown"
     }
    ],
    "meta": {
@@ -120543,85 +120547,86 @@
     "timeframe": "30m"
    },
    "reasons": [
-    "Backtest: only 0.18 years of history (< 5)",
-    "Backtest: 44 trades < 100",
-    "Monte Carlo: only 90% of simulations profitable (< 95%)",
-    "Black day: no crash events covered by the backtest period"
+    "Backtest: total return -5.8% not positive after costs",
+    "Backtest: Sharpe -0.05 < 1.0",
+    "Monte Carlo: only 40% of simulations profitable (< 95%)",
+    "Monte Carlo: only 44% of simulations stayed within 20% drawdown"
    ],
    "tests": {
     "backtest": false,
     "monte_carlo": false,
-    "black_day": false
+    "black_day": true
    },
    "backtest": {
-    "total_return": 0.03359181192098348,
-    "cagr": 0.20324686027327954,
-    "sharpe": 1.9133079149796604,
-    "sortino": 5.278147650342512,
-    "max_drawdown": -0.01787198588997252,
-    "volatility": 0.09922293246969656,
-    "best_day": 0.028019967246187605,
-    "worst_day": -0.008043968680147229,
-    "days": 45,
-    "skew": 3.043638091545706,
-    "kurtosis": 14.357571447014488,
-    "years": 0.18,
-    "trades": 44,
-    "win_rate": 0.3181818181818182,
-    "avg_trade": 0.000774767442039871,
-    "profit_factor": 1.592283290256908,
-    "avg_hold_days": 0.32175,
+    "total_return": -0.05773843321376315,
+    "cagr": -0.005468723055304436,
+    "sharpe": -0.05349349829588539,
+    "sortino": -0.0778482582258967,
+    "max_drawdown": -0.19154948405675465,
+    "volatility": 0.06419204997990359,
+    "best_day": 0.032446877072215274,
+    "worst_day": -0.025017133175948447,
+    "days": 2733,
+    "skew": 1.8077511626028193,
+    "kurtosis": 16.220570713505552,
+    "years": 10.85,
+    "trades": 2369,
+    "win_rate": 0.33642887294216967,
+    "avg_trade": -3.740494033381517e-05,
+    "profit_factor": 0.9744324079974279,
+    "avg_hold_days": 0.3005242718446602,
     "timeframe": "30m",
-    "bars": 579,
-    "bar_sharpe": 2.6213070260563494,
-    "sharpe_2x_costs": 1.0892487059259766,
+    "bars": 35529,
+    "bar_sharpe": -0.05642121781344661,
+    "sharpe_2x_costs": -1.1489565008629823,
     "cost_bps_one_way": 1.65,
-    "annual_cost_drag": 0.08110425459383387,
-    "trades_per_day": 0.9777777777777777,
-    "data_from": "2026-10-05"
+    "annual_cost_drag": 0.07132669869248949,
+    "trades_per_day": 0.8668130259787779,
+    "data_from": "2016-01-26"
    },
    "monte_carlo": {
     "simulations": 1000,
-    "profitable_pct": 0.895,
-    "within_dd_pct": 1.0,
-    "return_p5": -0.012222555030469866,
-    "return_p50": 0.04299970097951977,
-    "return_p95": 0.10696140804360971,
-    "dd_p50": -0.016583588078164457,
-    "dd_p95": -0.030904622733242147,
-    "trade_shuffle_dd_p95": -0.0323140929035585,
+    "profitable_pct": 0.395,
+    "within_dd_pct": 0.437,
+    "return_p5": -0.2955916628472229,
+    "return_p50": -0.047655547975335166,
+    "return_p95": 0.3199731941637569,
+    "dd_p50": -0.21378023756852205,
+    "dd_p95": -0.3640576538675643,
+    "trade_shuffle_dd_p95": -0.3400818883703023,
     "passed": false,
     "reasons": [
-     "only 90% of simulations profitable (< 95%)"
+     "only 40% of simulations profitable (< 95%)",
+     "only 44% of simulations stayed within 20% drawdown"
     ]
    },
    "black_day": {
-    "passed": false,
-    "events_covered": 0
+    "passed": true,
+    "events_covered": 7
    },
    "regime_perf": {
     "bull_calm": {
-     "days": 22,
-     "sharpe": -1.121952188012066,
-     "ann_return": -0.04155583347574088
+     "days": 1447,
+     "sharpe": -0.9811165829728489,
+     "ann_return": -0.04296606303917647
     },
     "bull_volatile": {
-     "days": 15,
-     "sharpe": 0.0,
-     "ann_return": 0.2620189741439922
+     "days": 844,
+     "sharpe": 0.20926190629453836,
+     "ann_return": 0.014566355338929516
     },
     "bear_calm": {
-     "days": 0,
-     "sharpe": 0.0,
-     "ann_return": 0.0
+     "days": 39,
+     "sharpe": -1.2165817582874456,
+     "ann_return": -0.07074970898717342
     },
     "bear_volatile": {
-     "days": 8,
-     "sharpe": 0.0,
-     "ann_return": 0.6908655895232174
+     "days": 403,
+     "sharpe": 1.044939199314126,
+     "ann_return": 0.10732604445888692
     }
    },
-   "tested_at": "2026-12-07T22:28:41Z",
+   "tested_at": "2026-12-07T22:46:45Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
    "dsr": 0.6452,
