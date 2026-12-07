@@ -171,3 +171,15 @@ def test_live_runner_trades_and_flattens(markets, tmp_path, monkeypatch):
     assert sl["positions"] == {}                          # flat after the close
     assert ledger.stats(sl)["days"] == 1
     assert sl["cash"] != 100000                           # paid costs / made or lost money
+
+
+def test_short_history_waits_only_if_profitable_and_no_keys(monkeypatch):
+    from autotrader import pipeline
+    monkeypatch.setattr("autotrader.config.has_alpaca_keys", lambda: False)
+    short = ["Backtest: only 0.2 years of history (< 5)", "Backtest: 42 trades < 100"]
+    assert pipeline._short_intraday_history({"reasons": short, "backtest": {"total_return": 0.05}})
+    assert not pipeline._short_intraday_history({"reasons": short, "backtest": {"total_return": -0.1}})
+    assert not pipeline._short_intraday_history({"reasons": ["Backtest: Sharpe 0.5 < 1.0"],
+                                                 "backtest": {"total_return": 0.05}})
+    monkeypatch.setattr("autotrader.config.has_alpaca_keys", lambda: True)
+    assert not pipeline._short_intraday_history({"reasons": short, "backtest": {"total_return": 0.05}})
