@@ -75,8 +75,12 @@ forward_test:
   early_check_days: 3             # trading days
   review_days: 21                 # calendar days (3 weeks)
   duration_days: 60               # calendar days (2 months) until approved/rejected
-  sleeve_pct: 0.06                # each forward-testing strategy trades 6% of equity (was 10% with 5 slots)
-  max_concurrent: 12
+  # Every forward-testing strategy runs in its OWN virtual paper account (Jaylen, 2026-12-07), priced
+  # from real market data, whole-share fills, commission + slippage charged. No real orders by default.
+  virtual_capital: 100000
+  real_orders: false              # true = also net forward tests into the Alpaca paper account at sleeve_pct
+  sleeve_pct: 0.06
+  max_concurrent: 40              # virtual accounts cost nothing, so many can run side by side
   pass:
     max_drawdown: 0.08            # drawdown during the forward test
     max_daily_loss: 0.05
