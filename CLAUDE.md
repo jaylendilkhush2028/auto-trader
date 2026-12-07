@@ -24,7 +24,7 @@ Alpaca **paper** trading bot. Pipeline: `strategies/candidates/` → backtest + 
 - Generated files are named after the backlog entry; never use the `ml_` prefix (the ML generator owns it).
 - Continuous cycle (Jaylen, 2026-12-07: "test hundreds until you find 10 that work"): after each run,
   `python -m autotrader continue` decides whether pipeline.yml re-dispatches itself right away. It stops at
-  `research_queue.target_passes` (10) passes WITHOUT a luck flag, when nothing is queued, or after
+  `research_queue.target_passes` (10) passes (luck-flagged ones count, `count_luck_flagged`, Jaylen's call), when nothing is queued, or after
   `max_chained_runs_per_day` (12) runs in a UTC day to stay inside free Actions minutes.
 - Evolution (`autotrader/evolve.py`): after each run the 8 best rejected ideas (Sharpe >= 0.6) get up to
   8 children each (risk overlays, blends with an unrelated near-miss, sibling markets, weekly rebalancing,

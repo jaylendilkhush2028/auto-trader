@@ -131,6 +131,10 @@ def test_evolve_breeds_valid_children(tmp_path, monkeypatch):
 
 
 def test_continue_rule(monkeypatch):
+    from autotrader import config
+    real = config.settings()
+    cfg = {**real, "research_queue": {**real["research_queue"], "count_luck_flagged": False}}
+    monkeypatch.setattr(backlog, "settings", lambda: cfg)
     pipe = {"strategies": {f"s{i}": {"stage": "forward_test", "luck_flag": i < 3} for i in range(10)}, "runs": []}
     go, why = backlog.should_continue(pipe)
     assert go, why                        # 10 passes but 3 look like luck -> keep going
@@ -149,3 +153,13 @@ def test_idea_key_groups_variants():
     b = {**a, "name": "b", "params": {"parts": list(reversed(a["params"]["parts"])), "risk_parity": False}}
     c = {"name": "c", "family": "ibs_reversion", "symbols": ["SPY"], "params": {}}
     assert backlog.idea_key(strat(a)) == backlog.idea_key(strat(b)) != backlog.idea_key(strat(c))
+
+
+def test_continue_rule_counts_flagged_when_configured(monkeypatch):
+    from autotrader import config
+    real = config.settings()
+    cfg = {**real, "research_queue": {**real["research_queue"], "count_luck_flagged": True}}
+    monkeypatch.setattr(backlog, "settings", lambda: cfg)
+    pipe = {"strategies": {f"s{i}": {"stage": "forward_test", "luck_flag": True} for i in range(10)}, "runs": []}
+    go, why = backlog.should_continue(pipe)
+    assert not go and "target" in why

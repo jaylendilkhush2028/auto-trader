@@ -57,6 +57,8 @@ research_queue:
   # Continuous cycle: after each run the pipeline starts the next batch right away while ideas are
   # queued, until this many strategies pass every test WITHOUT a luck flag...
   target_passes: 10
+  # Jaylen, 2026-12-07: passes with a luck warning (deflated Sharpe < 0.95) count toward the target too.
+  count_luck_flagged: true
   # ...but at most this many runs per UTC day (~3 min each) to stay inside free Actions minutes.
   max_chained_runs_per_day: 12
 
