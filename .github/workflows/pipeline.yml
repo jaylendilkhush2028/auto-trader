@@ -1,0 +1,48 @@
+name: Strategy pipeline
+# Tests new candidates (backtest + Monte Carlo + black-day), finishes 3-week forward tests,
+# writes rundowns, and refreshes the dashboard data. Commits results back to the repo.
+on:
+  schedule:
+    - cron: "17 22 * * 1-5"      # weekdays after the US close
+  push:
+    branches: [main]
+    paths: ["strategies/candidates/**", "config/**", "autotrader/**"]
+  workflow_dispatch:
+    inputs:
+      retest_all:
+        description: "Refresh numbers for every stage"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: state-writer
+  cancel-in-progress: false
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/cache@v4
+        with:
+          path: data/cache
+          key: bars-${{ github.run_id }}
+          restore-keys: bars-
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q tests
+      - name: Run pipeline
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        run: python -m autotrader pipeline ${{ inputs.retest_all && '--retest-all' || '' }}
+      - name: Commit results
+        run: |
+          git config user.name "autotrader-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state strategies reports research
+          git diff --cached --quiet || git commit -m "pipeline: results $(date -u +%F) [skip ci]"
+          git pull --rebase -X ours origin main || true
+          git push

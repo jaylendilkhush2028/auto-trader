@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto Trader</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="viz-root">
+<header>
+  <div class="brand">Auto Trader</div>
+  <div id="badges" class="badges"></div>
+  <div class="spacer"></div>
+  <div id="updated" class="muted"></div>
+  <button id="theme" class="btn" aria-label="Toggle dark mode">Theme</button>
+</header>
+
+<main>
+  <section id="kpis" class="kpis"></section>
+
+  <section class="card">
+    <div class="card-head"><h2>Paper account equity</h2><span class="muted" id="acct-note"></span></div>
+    <div id="acct-chart" class="chart"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Strategy pipeline</h2>
+      <span class="muted">Candidates → backtest + Monte Carlo + black-day → 3-week paper forward test → approved</span></div>
+    <div id="board" class="board"></div>
+  </section>
+
+  <section id="detail" class="card hidden"></section>
+
+  <div class="grid2">
+    <section class="card"><div class="card-head"><h2>Positions</h2></div><div id="positions"></div></section>
+    <section class="card"><div class="card-head"><h2>Combiner allocation</h2></div><div id="alloc"></div></section>
+  </div>
+  <div class="grid2">
+    <section class="card"><div class="card-head"><h2>Recent orders</h2></div><div id="orders"></div></section>
+    <section class="card"><div class="card-head"><h2>Risk guardrails</h2></div><div id="risk"></div></section>
+  </div>
+  <section class="card"><div class="card-head"><h2>Research log</h2><span class="muted">New strategy ideas found each day</span></div><div id="research"></div></section>
+  <section class="card"><div class="card-head"><h2>Forward-test rundowns</h2></div><div id="reports"></div></section>
+</main>
+<div id="tip" class="tip" role="tooltip"></div>
+<script src="app.js"></script>
+</body>
+</html>

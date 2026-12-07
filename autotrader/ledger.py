@@ -1,0 +1,77 @@
+"""Virtual sleeve ledgers: each forward-testing / approved strategy is tracked as if it had
+its own account, so per-strategy P&L is clean even though orders are netted in one Alpaca account."""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from . import state
+from .config import settings
+
+FILE = "ledger.json"
+
+
+def load() -> dict:
+    return state.read(FILE, {"sleeves": {}})
+
+
+def save(led: dict) -> None:
+    state.write(FILE, led)
+
+
+def open_sleeve(led: dict, name: str, capital: float, purpose: str) -> None:
+    led["sleeves"][name] = {"purpose": purpose, "start_capital": capital, "cash": capital,
+                            "positions": {}, "opened": state.now()[:10], "history": []}
+
+
+def value(sleeve: dict, prices: dict[str, float]) -> float:
+    return sleeve["cash"] + sum(q * prices.get(s, 0.0) for s, q in sleeve["positions"].items())
+
+
+def rebalance(sleeve: dict, weights: dict[str, float], prices: dict[str, float], day: str) -> float:
+    """Move the sleeve to target weights at `prices`, charging costs. Returns equity."""
+    cfg = settings()["backtest"]
+    cost = (cfg["commission_bps"] + cfg["slippage_bps"]) / 1e4
+    eq = value(sleeve, prices)
+    new_pos = {}
+    traded = 0.0
+    for sym in set(weights) | set(sleeve["positions"]):
+        px = prices.get(sym)
+        if not px:
+            if sym in sleeve["positions"]:
+                new_pos[sym] = sleeve["positions"][sym]
+            continue
+        tgt_q = weights.get(sym, 0.0) * eq / px
+        cur_q = sleeve["positions"].get(sym, 0.0)
+        traded += abs(tgt_q - cur_q) * px
+        if abs(tgt_q) > 1e-9:
+            new_pos[sym] = tgt_q
+    fees = traded * cost
+    invested = sum(q * prices.get(s, 0.0) for s, q in new_pos.items())
+    sleeve["positions"] = {s: round(q, 6) for s, q in new_pos.items()}
+    sleeve["cash"] = eq - invested - fees
+    eq_after = value(sleeve, prices)
+    hist = sleeve["history"]
+    if hist and hist[-1]["date"] == day:
+        hist[-1] = {"date": day, "equity": eq_after}
+    else:
+        hist.append({"date": day, "equity": eq_after})
+    return eq_after
+
+
+def stats(sleeve: dict) -> dict:
+    h = sleeve.get("history", [])
+    if not h:
+        return {"days": 0, "return": 0.0, "drawdown": 0.0, "max_drawdown": 0.0, "sharpe": 0.0,
+                "worst_day": 0.0, "rolling_sharpe": 0.0}
+    eq = pd.Series([x["equity"] for x in h], index=[x["date"] for x in h])
+    eq = pd.concat([pd.Series([sleeve["start_capital"]], index=["start"]), eq])
+    r = eq.pct_change().dropna()
+    dd = eq / eq.cummax() - 1
+    win = settings()["combiner"]["rolling_window"]
+    rr = r.iloc[-win:]
+    sh = lambda x: float(np.sqrt(252) * x.mean() / x.std()) if len(x) > 2 and x.std() > 0 else 0.0
+    return {"days": int(len(r)), "return": float(eq.iloc[-1] / eq.iloc[0] - 1),
+            "drawdown": float(dd.iloc[-1]), "max_drawdown": float(dd.min()), "sharpe": sh(r),
+            "worst_day": float(r.min()) if len(r) else 0.0, "win_days": float((r > 0).mean()) if len(r) else 0.0,
+            "rolling_sharpe": sh(rr), "equity": float(eq.iloc[-1])}

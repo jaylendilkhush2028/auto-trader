@@ -1,0 +1,84 @@
+# Auto Trader settings. Everything here is safe to edit.
+# Secrets (Alpaca keys) are NEVER stored here: they come from environment
+# variables / GitHub Actions secrets (ALPACA_API_KEY, ALPACA_SECRET_KEY).
+
+account:
+  starting_capital: 100000        # size the paper account / backtests mirror
+  asset_class: us_equity          # us_equity now; "crypto" is pluggable later
+
+universe:
+  # Liquid US ETFs that strategies may trade. Strategies can narrow this.
+  symbols: [SPY, QQQ, IWM, DIA, EFA, EEM, TLT, IEF, SHY, GLD, DBC, VNQ,
+            XLK, XLF, XLE, XLV, XLY, XLP, XLI, XLU, XLB]
+  benchmark: SPY
+  cash_proxy: SHY
+
+data:
+  # Backtests use long adjusted daily history. yfinance works with no keys;
+  # alpaca is used automatically for live trading once keys exist.
+  backtest_source: yfinance       # yfinance | alpaca
+  start: "2010-01-01"
+  cache_dir: data/cache
+
+backtest:
+  commission_bps: 1.0             # per side, as a fraction of traded value
+  slippage_bps: 2.0               # per side
+  min_years: 5
+  pass:
+    min_total_return: 0.0         # must be profitable after costs
+    min_sharpe: 1.0
+    max_drawdown: 0.20
+    min_trades: 100
+
+monte_carlo:
+  simulations: 1000
+  block_size: 5                   # block bootstrap of daily returns (days)
+  pass:
+    min_profitable_pct: 0.95      # >= 95% of runs end profitable
+    min_within_dd_pct: 0.95       # >= 95% of runs stay inside max_drawdown
+    max_drawdown: 0.20
+
+black_day:
+  max_single_day_loss: 0.05       # no crash day may lose more than 5%
+  max_window_loss: 0.15           # no crash window may lose more than 15%
+  events:
+    - {name: "Flash crash / China deval", start: "2015-08-20", end: "2015-08-25"}
+    - {name: "Volmageddon",              start: "2018-02-02", end: "2018-02-08"}
+    - {name: "Q4 2018 selloff",          start: "2018-12-17", end: "2018-12-24"}
+    - {name: "COVID crash",              start: "2020-02-24", end: "2020-03-23"}
+    - {name: "2022 CPI shock",           start: "2022-09-13", end: "2022-09-13"}
+    - {name: "2022 bear market",         start: "2022-01-03", end: "2022-06-16"}
+    - {name: "Yen carry unwind",         start: "2024-08-01", end: "2024-08-05"}
+    - {name: "Tariff shock",             start: "2025-04-02", end: "2025-04-08"}
+
+forward_test:
+  duration_days: 21               # calendar days (3 weeks)
+  sleeve_pct: 0.10                # each forward-testing strategy trades 10% of equity
+  max_concurrent: 5
+  pass:
+    max_drawdown: 0.08            # drawdown during the forward test
+    max_daily_loss: 0.05
+    # live return must not trail the backtest's expected return by more than
+    # this many standard deviations over the same number of days
+    max_shortfall_sigmas: 2.0
+
+combiner:
+  min_approved_to_combine: 2
+  max_strategy_weight: 0.50
+  regime_lookback_trend: 200      # SPY vs 200-day SMA => bull / bear
+  regime_vol_window: 20           # 20-day realized vol vs its 1-year median
+  bench_if_live_drawdown: 0.10    # bench an approved strategy after a 10% live drawdown
+  bench_if_rolling_sharpe_below: 0.0   # ...or 60-day live Sharpe below this
+  rolling_window: 60
+
+risk:
+  max_position_pct: 0.20          # no single symbol above 20% of equity
+  max_gross_exposure: 1.00        # no leverage
+  daily_loss_limit_pct: 0.03      # halt + flatten if equity falls 3% in a day
+  flatten_on_kill: true
+
+trading:
+  paper: true                     # NEVER set false without Jaylen's go-ahead
+  # Strategies allowed on a LIVE account. Empty = none. Live also requires
+  # paper: false AND the env var ALPACA_LIVE_CONFIRM=I_UNDERSTAND.
+  live_approved: []

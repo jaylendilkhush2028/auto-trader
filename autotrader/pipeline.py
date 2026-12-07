@@ -1,0 +1,185 @@
+"""The strategy pipeline.
+
+candidates/ --(backtest + Monte Carlo + black-day)--> forward_test/ --(3 weeks paper)--> approved/
+any failure ------------------------------------------------------------------------> rejected/
+"""
+from __future__ import annotations
+
+from datetime import date, timedelta
+
+import numpy as np
+import pandas as pd
+
+from . import backtest, blackday, ledger, montecarlo, state
+from .config import settings
+from .data import load_bars
+from .metrics import equity_curve
+from .regime import classify, performance_by_regime
+from .rundown import write_rundown
+from .strategy import MarketData, discover, move
+
+FILE = "pipeline.json"
+
+
+def _record(pipe: dict, name: str) -> dict:
+    return pipe["strategies"].setdefault(name, {"history": []})
+
+
+def _event(rec: dict, text: str) -> None:
+    rec["history"].append({"at": state.now(), "event": text})
+
+
+def load_market() -> MarketData:
+    cfg = settings()
+    syms = set(cfg["universe"]["symbols"]) | {cfg["universe"]["benchmark"]}
+    for _, s in discover():
+        syms |= set(s.symbols)
+    return MarketData.from_bars(load_bars(sorted(syms)))
+
+
+def test_strategy(strategy, data: MarketData, regimes: pd.Series) -> dict:
+    """Run backtest -> Monte Carlo -> black-day. Returns summary dict (and writes full results)."""
+    cfg = settings()
+    if not strategy.symbols:
+        data = data.subset(cfg["universe"]["symbols"])
+    res = backtest.run(strategy, data)
+    bt_ok, bt_reasons = backtest.evaluate(res)
+    mc = montecarlo.run(res.returns, res.trades)
+    bd = blackday.run(res.returns, res.weights)
+    bench = data.close.get(cfg["universe"]["benchmark"])
+    regime_perf = performance_by_regime(res.returns, regimes)
+
+    eq = equity_curve(res.returns, cfg["account"]["starting_capital"])
+    step = max(1, len(eq) // 400)
+    bench_eq = None
+    if bench is not None:
+        b = bench.reindex(eq.index).ffill()
+        bench_eq = (b / b.iloc[0] * cfg["account"]["starting_capital"]).iloc[::step].round(2).tolist()
+    dd = (eq / eq.cummax() - 1)
+    yearly = res.returns.groupby(res.returns.index.year).apply(lambda r: float((1 + r).prod() - 1))
+    state.write_result(strategy.name, {
+        "name": strategy.name, "meta": strategy.meta(), "tested_at": state.now(),
+        "stats": res.stats,
+        "equity": {"dates": [str(d.date()) for d in eq.index[::step]],
+                   "values": eq.iloc[::step].round(2).tolist(), "benchmark": bench_eq,
+                   "drawdown": dd.iloc[::step].round(4).tolist()},
+        "yearly": {int(k): v for k, v in yearly.items()},
+        "trades_recent": res.trades.tail(50).assign(entry=lambda d: d.entry.astype(str), exit=lambda d: d.exit.astype(str)).to_dict("records"),
+        "monte_carlo": mc, "black_day": bd, "regime_perf": regime_perf,
+    })
+    passed = bt_ok and mc.get("passed") and bd["passed"]
+    reasons = ([f"Backtest: {r}" for r in bt_reasons] + [f"Monte Carlo: {r}" for r in mc.get("reasons", [])]
+               + [f"Black day: {r}" for r in bd["reasons"]])
+    mc_small = {k: v for k, v in mc.items() if k != "fan"}
+    return {"passed": bool(passed), "reasons": reasons,
+            "tests": {"backtest": bt_ok, "monte_carlo": bool(mc.get("passed")), "black_day": bd["passed"]},
+            "backtest": res.stats, "monte_carlo": mc_small,
+            "black_day": {"passed": bd["passed"], "events_covered": bd["events_covered"]},
+            "regime_perf": regime_perf}
+
+
+def run(retest_all: bool = False) -> dict:
+    cfg = settings()
+    pipe = state.read(FILE, {"strategies": {}})
+    data = load_market()
+    regimes = classify(data.close[cfg["universe"]["benchmark"]])
+    summary = {"tested": [], "promoted": [], "rejected": [], "approved": [], "rundowns": []}
+
+    # 1) candidates -> tests -> forward_test / rejected
+    fwd_count = len(discover("forward_test"))
+    for stage, strat in discover():
+        rec = _record(pipe, strat.name)
+        rec["meta"] = strat.meta()
+        if stage == "candidates" or (retest_all and stage != "candidates"):
+            try:
+                out = test_strategy(strat, data, regimes)
+            except Exception as exc:
+                out = {"passed": False, "reasons": [f"error during testing: {exc}"], "tests": {}}
+            rec.update({k: v for k, v in out.items() if k != "passed"})
+            rec["tested_at"] = state.now()
+            summary["tested"].append(strat.name)
+            if stage != "candidates":
+                continue  # retest only refreshes numbers for later stages
+            if out["passed"]:
+                if fwd_count >= cfg["forward_test"]["max_concurrent"]:
+                    rec["stage"] = "candidates"
+                    rec["status"] = "passed tests, waiting for a forward-test slot"
+                    continue
+                move(strat.name, "forward_test")
+                fwd_count += 1
+                today = date.today()
+                rec["forward"] = {"start": today.isoformat(),
+                                  "end": (today + timedelta(days=cfg["forward_test"]["duration_days"])).isoformat()}
+                rec["stage"], rec["status"] = "forward_test", "forward testing on paper"
+                _event(rec, "passed backtest, Monte Carlo and black-day tests; started 3-week forward test")
+                summary["promoted"].append(strat.name)
+            else:
+                move(strat.name, "rejected")
+                rec["stage"], rec["status"] = "rejected", "failed pre-forward tests"
+                _event(rec, "rejected: " + "; ".join(out["reasons"])[:500])
+                summary["rejected"].append(strat.name)
+        else:
+            rec["stage"] = stage
+
+    # 2) forward_test -> approved / rejected once 3 weeks are up
+    led = ledger.load()
+    for _, strat in discover("forward_test"):
+        rec = _record(pipe, strat.name)
+        fw = rec.setdefault("forward", {"start": date.today().isoformat(),
+                                        "end": (date.today() + timedelta(days=cfg["forward_test"]["duration_days"])).isoformat()})
+        sl = led["sleeves"].get(strat.name)
+        fw["live"] = ledger.stats(sl) if sl else {"days": 0}
+        if date.today().isoformat() < fw["end"]:
+            continue
+        ok, reasons = evaluate_forward(rec, fw["live"])
+        path = write_rundown(strat.name, rec, ok, reasons)
+        summary["rundowns"].append(str(path))
+        fw["rundown"] = str(path.relative_to(path.parents[1]))
+        if ok:
+            move(strat.name, "approved")
+            rec["stage"], rec["status"] = "approved", "approved for the combiner"
+            _event(rec, "passed 3-week forward test; approved")
+            summary["approved"].append(strat.name)
+            if sl:
+                sl["purpose"] = "approved"
+        else:
+            move(strat.name, "rejected")
+            rec["stage"], rec["status"] = "rejected", "failed forward test"
+            _event(rec, "rejected after forward test: " + "; ".join(reasons))
+            summary["rejected"].append(strat.name)
+            led["sleeves"].pop(strat.name, None)
+    ledger.save(led)
+
+    for _, strat in discover("approved"):
+        rec = _record(pipe, strat.name)
+        rec["stage"] = "approved"
+        if strat.name in led["sleeves"]:
+            rec["live"] = ledger.stats(led["sleeves"][strat.name])
+
+    pipe["updated"] = state.now()
+    pipe.setdefault("runs", []).append({"at": state.now(), **{k: len(v) for k, v in summary.items()}})
+    pipe["runs"] = pipe["runs"][-90:]
+    state.write(FILE, pipe)
+    return summary
+
+
+def evaluate_forward(rec: dict, live: dict) -> tuple[bool, list[str]]:
+    p = settings()["forward_test"]["pass"]
+    reasons = []
+    if live.get("days", 0) < 5:
+        reasons.append(f"only {live.get('days', 0)} trading days recorded")
+    if -live.get("max_drawdown", 0) > p["max_drawdown"]:
+        reasons.append(f"forward drawdown {-live['max_drawdown']:.1%} > {p['max_drawdown']:.0%}")
+    if -live.get("worst_day", 0) > p["max_daily_loss"]:
+        reasons.append(f"worst day {-live['worst_day']:.1%} > {p['max_daily_loss']:.0%}")
+    bt = rec.get("backtest", {})
+    n = max(live.get("days", 0), 1)
+    exp_daily = (1 + bt.get("cagr", 0)) ** (1 / 252) - 1
+    sd_daily = bt.get("volatility", 0) / np.sqrt(252)
+    expected = (1 + exp_daily) ** n - 1
+    floor = expected - p["max_shortfall_sigmas"] * sd_daily * np.sqrt(n)
+    rec.setdefault("forward", {})["expected_return"] = expected
+    if live.get("return", 0) < floor:
+        reasons.append(f"forward return {live.get('return', 0):.2%} far below backtest expectation "
+                       f"{expected:.2%} (floor {floor:.2%})")
+    return not reasons, reasons

@@ -1,0 +1,75 @@
+"""Command line: python -m autotrader <command>"""
+from __future__ import annotations
+
+import argparse
+import json
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="autotrader")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sp = sub.add_parser("pipeline", help="test candidates, promote/reject, finish forward tests")
+    sp.add_argument("--retest-all", action="store_true", help="also refresh numbers for later stages")
+    tp = sub.add_parser("trade", help="daily trading run (paper)")
+    tp.add_argument("--dry-run", action="store_true")
+    tp.add_argument("--force", action="store_true", help="trade even if not near the close")
+    bp = sub.add_parser("backtest", help="test one strategy file without moving it")
+    bp.add_argument("path")
+    sub.add_parser("dashboard", help="rebuild state/dashboard.json")
+    sv = sub.add_parser("serve", help="serve the dashboard locally")
+    sv.add_argument("--port", type=int, default=8000)
+    kp = sub.add_parser("kill", help="halt trading (and flatten on next run)")
+    kp.add_argument("reason", nargs="?", default="manual")
+    sub.add_parser("unkill", help="re-enable trading")
+    sub.add_parser("status", help="print kill switch + account snapshot")
+    a = p.parse_args(argv)
+
+    if a.cmd == "pipeline":
+        from . import dashboard_data, pipeline
+        print(json.dumps(pipeline.run(retest_all=a.retest_all), indent=1))
+        dashboard_data.build()
+    elif a.cmd == "trade":
+        from . import dashboard_data, trader
+        print(json.dumps(trader.run(dry_run=a.dry_run, force=a.force), indent=1, default=str))
+        dashboard_data.build()
+    elif a.cmd == "backtest":
+        from pathlib import Path
+
+        from .pipeline import load_market
+        from .regime import classify
+        from .config import settings
+        from .pipeline import test_strategy
+        from .strategy import load_file
+        s = load_file(Path(a.path))
+        data = load_market()
+        out = test_strategy(s, data, classify(data.close[settings()["universe"]["benchmark"]]))
+        print(json.dumps(out, indent=1, default=str))
+    elif a.cmd == "dashboard":
+        from . import dashboard_data
+        dashboard_data.build()
+    elif a.cmd == "serve":
+        import functools
+        import http.server
+
+        from . import dashboard_data
+        from .config import ROOT
+        dashboard_data.build()
+        h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT))
+        print(f"Dashboard: http://localhost:{a.port}/dashboard/")
+        http.server.ThreadingHTTPServer(("127.0.0.1", a.port), h).serve_forever()
+    elif a.cmd == "kill":
+        from . import risk
+        risk.KILL_FILE.write_text(a.reason + "\n")
+        risk.trip(a.reason)
+        print("Kill switch ON. Commit + push KILL_SWITCH so the scheduled job sees it.")
+    elif a.cmd == "unkill":
+        from . import risk
+        risk.reset()
+        print("Kill switch OFF.")
+    elif a.cmd == "status":
+        from . import risk, state
+        print(json.dumps({"kill": risk.kill_status(), "account": state.read("account.json").get("account")}, indent=1))
+
+
+if __name__ == "__main__":
+    main()
