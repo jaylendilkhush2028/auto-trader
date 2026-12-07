@@ -183,3 +183,20 @@ def test_short_history_waits_only_if_profitable_and_no_keys(monkeypatch):
                                                  "backtest": {"total_return": 0.05}})
     monkeypatch.setattr("autotrader.config.has_alpaca_keys", lambda: True)
     assert not pipeline._short_intraday_history({"reasons": short, "backtest": {"total_return": 0.05}})
+
+
+def test_alpaca_backfills_once_over_a_yahoo_cache(tmp_path, monkeypatch):
+    monkeypatch.setattr(intraday, "ROOT", tmp_path)
+    monkeypatch.setattr(intraday, "has_alpaca_keys", lambda: True)
+    full = synthetic_intraday(["SPY"], "30m", "2023-01-03", "2024-12-31")["SPY"]
+    full.tail(200).to_csv(intraday._cache_path("SPY", "30m"))     # short Yahoo-style cache
+    calls = []
+
+    def fake(syms, tf, start, end=None, feed="sip"):
+        calls.append(pd.Timestamp(start).tz_localize(None))
+        return {"SPY": full[full.index >= calls[-1]]}
+    monkeypatch.setattr(intraday, "_fetch_alpaca", fake)
+    got = intraday.load_bars(["SPY"], "30m")["SPY"]
+    assert calls[0] <= pd.Timestamp("2016-01-01") and len(got) == len(full)
+    intraday.load_bars(["SPY"], "30m")
+    assert calls[1] > pd.Timestamp("2024-12-01")                   # incremental afterwards
