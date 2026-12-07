@@ -582,15 +582,303 @@
    "tested_at": "2026-12-07T02:11:14Z",
    "stage": "rejected",
    "status": "failed pre-forward tests"
+  },
+  "multi_asset_pullback": {
+   "history": [
+    {
+     "at": "2026-12-07T03:26:21Z",
+     "event": "rejected: Backtest: Sharpe 0.23 < 1.0; Monte Carlo: only 76% of simulations profitable (< 95%); Monte Carlo: only 45% of simulations stayed within 20% drawdown"
+    }
+   ],
+   "meta": {
+    "name": "multi_asset_pullback",
+    "description": "Buy any of six cross-asset ETFs that is above its 200-day SMA after three straight down closes; hold one day; split capital equally across active signals.",
+    "source": "Quantpedia, 'Multi-Asset Pullback Strategy Discovery' (2026) https://quantpedia.com/testing-an-ai-assisted-research-workflow-for-multi-asset-pullback-strategy-discovery/",
+    "symbols": [
+     "SPY",
+     "EEM",
+     "IEF",
+     "FXE",
+     "GLD",
+     "DBC"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "sma": 200,
+     "down_days": 3
+    }
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.23 < 1.0",
+    "Monte Carlo: only 76% of simulations profitable (< 95%)",
+    "Monte Carlo: only 45% of simulations stayed within 20% drawdown"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 0.23474142180973034,
+    "cagr": 0.01320672413879187,
+    "sharpe": 0.2312882003534271,
+    "sortino": 0.167287213323237,
+    "max_drawdown": -0.16674821396908657,
+    "volatility": 0.06623134874433902,
+    "best_day": 0.04739003364973875,
+    "worst_day": -0.050381329341935656,
+    "days": 4050,
+    "years": 16.07,
+    "trades": 695,
+    "win_rate": 0.6690647482014388,
+    "avg_trade": 0.0007184175261716685,
+    "profit_factor": 1.2325099540715947,
+    "avg_hold_days": 1.6316546762589927
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 0.765,
+    "within_dd_pct": 0.447,
+    "return_p5": -0.2197833254256034,
+    "return_p50": 0.22590471454190675,
+    "return_p95": 0.8755295453832496,
+    "dd_p50": -0.20980557491084445,
+    "dd_p95": -0.38306242148538555,
+    "trade_shuffle_dd_p95": -0.2990346886101636,
+    "passed": false,
+    "reasons": [
+     "only 76% of simulations profitable (< 95%)",
+     "only 45% of simulations stayed within 20% drawdown"
+    ]
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2143,
+     "sharpe": 0.5316941644685851,
+     "ann_return": 0.03356769551017393
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 0.003032448553759156,
+     "ann_return": 0.00020916415874869251
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": 2.521642521363911,
+     "ann_return": 0.05865994067710723
+    },
+    "bear_volatile": {
+     "days": 570,
+     "sharpe": -0.30087230409000065,
+     "ann_return": -0.021953001252890604
+    }
+   },
+   "tested_at": "2026-12-07T03:26:21Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests"
+  },
+  "stress_reversal": {
+   "history": [
+    {
+     "at": "2026-12-07T03:26:22Z",
+     "event": "rejected: Backtest: Sharpe 0.45 < 1.0; Monte Carlo: only 51% of simulations stayed within 20% drawdown; Black day: COVID crash: lost 5.2% in one day (> 5%); Black day: Tariff shock: lost 5.9% in one day (> 5%)"
+    }
+   ],
+   "meta": {
+    "name": "stress_reversal",
+    "description": "Correlated-stress reversal: when Treasuries (IEF) rise on the same day a risk asset (SPY, GLD or USO) falls, buy SPY at the close and hold one day; size = share of the three stress signals firing.",
+    "source": "Quantpedia, 'Short-Term Correlated Stress Reversal Trading' https://quantpedia.com/short-term-correlated-stress-reversal-trading/",
+    "symbols": [
+     "SPY",
+     "IEF",
+     "GLD",
+     "USO"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "threshold": 0.0
+    }
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.45 < 1.0",
+    "Monte Carlo: only 51% of simulations stayed within 20% drawdown",
+    "Black day: COVID crash: lost 5.2% in one day (> 5%)",
+    "Black day: Tariff shock: lost 5.9% in one day (> 5%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false
+   },
+   "backtest": {
+    "total_return": 0.7626679087249753,
+    "cagr": 0.034139937109411767,
+    "sharpe": 0.45473673326994707,
+    "sortino": 0.4974845808249798,
+    "max_drawdown": -0.13276197063030482,
+    "volatility": 0.08101345442161484,
+    "best_day": 0.085186666466009,
+    "worst_day": -0.05884298617947318,
+    "days": 4255,
+    "years": 16.88,
+    "trades": 1064,
+    "win_rate": 0.5864661654135338,
+    "avg_trade": 0.0009699830816015337,
+    "profit_factor": 1.2399087422224717,
+    "avg_hold_days": 1.6766917293233083
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 0.955,
+    "within_dd_pct": 0.51,
+    "return_p5": 0.018673776721387616,
+    "return_p50": 0.7230984470826318,
+    "return_p95": 1.9850339279042328,
+    "dd_p50": -0.1974691004048797,
+    "dd_p95": -0.34778485532420994,
+    "trade_shuffle_dd_p95": -0.3797013877158388,
+    "passed": false,
+    "reasons": [
+     "only 51% of simulations stayed within 20% drawdown"
+    ]
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 0.7468472368973276,
+     "ann_return": 0.03225500199371778
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 1.188339515960883,
+     "ann_return": 0.08356551681070133
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -7.063860870679972,
+     "ann_return": -0.4655875380344777
+    },
+    "bear_volatile": {
+     "days": 570,
+     "sharpe": 0.040267960280763994,
+     "ann_return": 0.006513811315267116
+    }
+   },
+   "tested_at": "2026-12-07T03:26:22Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests"
+  },
+  "treasury_month_end": {
+   "history": [
+    {
+     "at": "2026-12-07T03:26:22Z",
+     "event": "rejected: Backtest: Sharpe 0.60 < 1.0"
+    }
+   ],
+   "meta": {
+    "name": "treasury_month_end",
+    "description": "Hold long Treasuries (TLT) only over the last few trading days of each month, when index-extension and insurer rebalancing demand pushes coupon Treasuries up; cash otherwise.",
+    "source": "Hartley & Schwarz, 'Predictable End-of-Month Treasury Returns' (2019) https://rodneywhitecenter.wharton.upenn.edu/wp-content/uploads/2019/12/17-19.Schwarz.pdf",
+    "symbols": [
+     "TLT"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "last_days": 4
+    }
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.60 < 1.0"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": true,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 0.7654689791215279,
+    "cagr": 0.03434389605286725,
+    "sharpe": 0.5972889098006307,
+    "sortino": 0.4290618085238573,
+    "max_drawdown": -0.11293930602070323,
+    "volatility": 0.05949497078518354,
+    "best_day": 0.039655510631109836,
+    "worst_day": -0.033897724216449765,
+    "days": 4242,
+    "years": 16.83,
+    "trades": 203,
+    "win_rate": 0.6009852216748769,
+    "avg_trade": 0.0029117790999874287,
+    "profit_factor": 1.647724857592824,
+    "avg_hold_days": 4.0
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 0.998,
+    "within_dd_pct": 0.959,
+    "return_p5": 0.24734360355875964,
+    "return_p50": 0.7351837529919399,
+    "return_p95": 1.5633840267639068,
+    "dd_p50": -0.11912833872635076,
+    "dd_p95": -0.19263991193370775,
+    "trade_shuffle_dd_p95": -0.14918775455025773,
+    "passed": true,
+    "reasons": []
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 0.4688660622569292,
+     "ann_return": 0.025255596797659114
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 0.8495241037037924,
+     "ann_return": 0.04595460767040469
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -1.2400081470153608,
+     "ann_return": -0.0960587583262855
+    },
+    "bear_volatile": {
+     "days": 570,
+     "sharpe": 0.2436173382088898,
+     "ann_return": 0.019900022353210076
+    }
+   },
+   "tested_at": "2026-12-07T03:26:22Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests"
   }
  },
- "updated": "2026-12-07T02:11:14Z",
+ "updated": "2026-12-07T03:26:22Z",
  "runs": [
   {
    "at": "2026-12-07T02:11:14Z",
    "tested": 6,
    "promoted": 0,
    "rejected": 6,
+   "approved": 0,
+   "rundowns": 0
+  },
+  {
+   "at": "2026-12-07T03:26:22Z",
+   "tested": 3,
+   "promoted": 0,
+   "rejected": 3,
    "approved": 0,
    "rundowns": 0
   }
