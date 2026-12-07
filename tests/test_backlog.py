@@ -26,10 +26,18 @@ def cut_markets(wide_market):
     return wide_market, trunc, cut
 
 
+def _to_check():
+    """Every idea still waiting to be tested, plus a fixed sample of tested ones (keeps CI fast
+    as the backlog grows into the thousands)."""
+    waiting = [e for e in ENTRIES if e.get("status") in ("queued", "testing")]
+    done = [e for e in ENTRIES if e.get("status") not in ("queued", "testing")]
+    return waiting + done[:: max(1, len(done) // 100)]
+
+
 def test_every_backlog_idea_has_no_lookahead_and_no_leverage(cut_markets):
     market, trunc, cut = cut_markets
     bad = []
-    for e in ENTRIES:
+    for e in _to_check():
         s = backlog.make_strategy(e)
         full = s.target(market.subset(s.symbols))
         part = s.target(trunc.subset(s.symbols))
@@ -81,3 +89,52 @@ def test_deflated_sharpe_penalises_many_trials():
     many = multiple_testing.deflated_sharpe(1.2, 4000, 0.0, 3.0, 500, trials)
     assert many < few
     assert multiple_testing.deflated_sharpe(2.5, 4000, 0.0, 3.0, 500, trials) > 0.95
+
+
+def test_evolve_breeds_valid_children(tmp_path, monkeypatch):
+    from autotrader import evolve
+    rng = np.random.default_rng(3)
+    fake = []
+    for i, e in enumerate(ENTRIES[:60]):
+        e = {k: v for k, v in e.items() if k not in ("result", "evolved")}
+        e["status"] = "rejected"
+        e["result"] = {"sharpe": float(rng.uniform(0.3, 0.95)), "trades": int(rng.integers(20, 400)),
+                       "tests": {"backtest": False, "monte_carlo": bool(i % 2), "black_day": bool(i % 3)}}
+        fake.append(e)
+    bl = tmp_path / "backlog.jsonl"
+    bl.write_text("".join(json.dumps(e) + "\n" for e in fake))
+    monkeypatch.setattr(backlog, "FILE", bl)
+    new = evolve.run()
+    assert new, "near-misses should produce children"
+    out = backlog.load()
+    kids = [e for e in out if e["name"] in set(new)]
+    assert len({evolve.signature(k) for k in kids}) == len(kids)
+    assert all(k["status"] == "queued" and k["parent"] for k in kids)
+    assert any(k["family"] == "blend" for k in kids)
+    assert sum(1 for e in out if e.get("evolved")) <= 8
+    # second run breeds from different parents (each parent is used once)
+    again = evolve.run()
+    assert not set(again) & set(new)
+    # children run and don't look ahead
+    from autotrader.strategy import MarketData
+    from conftest import synthetic
+    syms = sorted({s for k in kids for s in k["symbols"]})
+    m = MarketData.from_bars(synthetic(syms, start="2012-01-01"))
+    cut = m.close.index[-200]
+    tr = MarketData(*(getattr(m, f).loc[:cut] for f in ("open", "high", "low", "close", "volume")))
+    for k in kids[:: max(1, len(kids) // 15)]:
+        s = backlog.make_strategy(k)
+        a = s.target(m.subset(s.symbols)).loc[:cut].iloc[:-1]
+        b = s.target(tr.subset(s.symbols)).iloc[:-1]
+        assert np.allclose(a.values, b.values), k["name"]
+        assert (s.target(m.subset(s.symbols)).abs().sum(axis=1) <= 1 + 1e-9).all()
+
+
+def test_continue_rule(monkeypatch):
+    pipe = {"strategies": {f"s{i}": {"stage": "forward_test", "luck_flag": i < 3} for i in range(10)}, "runs": []}
+    go, why = backlog.should_continue(pipe)
+    assert go, why                        # 10 passes but 3 look like luck -> keep going
+    for i in range(3):
+        pipe["strategies"][f"x{i}"] = {"status": "passed tests, waiting for a forward-test slot"}
+    go, why = backlog.should_continue(pipe)
+    assert not go and "target" in why

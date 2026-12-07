@@ -53,7 +53,19 @@ black_day:
 
 research_queue:
   # Each pipeline run tops strategies/candidates/ up to this many ideas from research/backlog.jsonl.
-  batch_size: 100
+  batch_size: 150
+  # Continuous cycle: after each run the pipeline starts the next batch right away while ideas are
+  # queued, until this many strategies pass every test WITHOUT a luck flag...
+  target_passes: 10
+  # ...but at most this many runs per UTC day (~3 min each) to stay inside free Actions minutes.
+  max_chained_runs_per_day: 12
+
+evolution:
+  # After each run, the best rejected ideas (near-misses) get mutated children queued for testing.
+  parents_per_run: 8
+  children_per_parent: 8
+  min_parent_sharpe: 0.6
+  max_generation: 3
 
 forward_test:
   duration_days: 21               # calendar days (3 weeks)
