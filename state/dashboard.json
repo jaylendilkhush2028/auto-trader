@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07T20:32:25Z",
+ "generated": "2026-12-07T21:20:40Z",
  "config": {
   "capital": 100000,
   "paper": true,
@@ -34,7 +34,7 @@
   }
  },
  "account": {
-  "at": "2026-12-07T02:13:20Z",
+  "at": "2026-12-07T21:20:38Z",
   "account": {
    "equity": 100000,
    "last_equity": 100000,
@@ -43,10 +43,10 @@
   },
   "regime": {
    "regime": "bear_volatile",
-   "as_of": "2026-12-04",
-   "price": 728.0800170898438,
-   "sma": 732.4203869628906,
-   "vol": 0.27778079029634223,
+   "as_of": "2026-12-07",
+   "price": 721.1900024414062,
+   "sma": 732.6059027099609,
+   "vol": 0.27937653917779226,
    "history": {
     "2026-08-20": "bull_volatile",
     "2026-08-21": "bull_volatile",
@@ -122,14 +122,15 @@
     "2026-12-01": "bull_volatile",
     "2026-12-02": "bull_volatile",
     "2026-12-03": "bull_volatile",
-    "2026-12-04": "bear_volatile"
+    "2026-12-04": "bear_volatile",
+    "2026-12-07": "bear_volatile"
    }
   },
   "last_run": {
-   "at": "2026-12-07T02:13:16Z",
+   "at": "2026-12-07T21:20:28Z",
    "orders": [],
    "notes": [
-    "no Alpaca keys: simulated mode (virtual ledgers only, no orders)"
+    "no Alpaca keys: virtual accounts only (no broker orders)"
    ],
    "dry_run": false,
    "allocation": {
@@ -139,7 +140,14 @@
      "no approved strategies yet"
     ]
    },
-   "targets": {}
+   "targets": {},
+   "virtual_accounts": {
+    "evo1004_evo970_evo937_ratio_xli_xlu_50_qqq": 99986.57,
+    "evo842_sbcorr_qqq_tlt": 99983.7,
+    "evo850_breadth_scaled_countries": 99982.14,
+    "evo862_ratio_iwm_spy_50_spy_mt": 99993.28,
+    "evo891_lead_hyg_20": 99978.29
+   }
   },
   "kill": {
    "killed": false,
@@ -39598,8 +39606,23 @@
     "review": "2026-12-28",
     "checkpoints": {}
    },
-   "live": null,
-   "live_history": [],
+   "live": {
+    "days": 1,
+    "return": -0.00013427172180180413,
+    "drawdown": -0.00013427172180180413,
+    "max_drawdown": -0.00013427172180180413,
+    "sharpe": 0.0,
+    "worst_day": -0.00013427172180180413,
+    "win_days": 0.0,
+    "rolling_sharpe": 0.0,
+    "equity": 99986.57282781982
+   },
+   "live_history": [
+    {
+     "date": "2026-12-07",
+     "equity": 99986.57282781982
+    }
+   ],
    "history": [
     {
      "at": "2026-12-07T15:15:56Z",
@@ -42061,8 +42084,23 @@
     "review": "2026-12-28",
     "checkpoints": {}
    },
-   "live": null,
-   "live_history": [],
+   "live": {
+    "days": 1,
+    "return": -0.00016302563755421495,
+    "drawdown": -0.00016302563755421495,
+    "max_drawdown": -0.00016302563755421495,
+    "sharpe": 0.0,
+    "worst_day": -0.00016302563755421495,
+    "win_days": 0.0,
+    "rolling_sharpe": 0.0,
+    "equity": 99983.69743624458
+   },
+   "live_history": [
+    {
+     "date": "2026-12-07",
+     "equity": 99983.69743624458
+    }
+   ],
    "history": [
     {
      "at": "2026-12-07T15:06:53Z",
@@ -44582,8 +44620,23 @@
     "review": "2026-12-28",
     "checkpoints": {}
    },
-   "live": null,
-   "live_history": [],
+   "live": {
+    "days": 1,
+    "return": -0.00017861481051628658,
+    "drawdown": -0.00017861481051628658,
+    "max_drawdown": -0.00017861481051628658,
+    "sharpe": 0.0,
+    "worst_day": -0.00017861481051628658,
+    "win_days": 0.0,
+    "rolling_sharpe": 0.0,
+    "equity": 99982.13851894837
+   },
+   "live_history": [
+    {
+     "date": "2026-12-07",
+     "equity": 99982.13851894837
+    }
+   ],
    "history": [
     {
      "at": "2026-12-07T15:06:55Z",
@@ -47067,8 +47120,23 @@
     "review": "2026-12-28",
     "checkpoints": {}
    },
-   "live": null,
-   "live_history": [],
+   "live": {
+    "days": 1,
+    "return": -6.71887197303267e-05,
+    "drawdown": -6.71887197303267e-05,
+    "max_drawdown": -6.71887197303267e-05,
+    "sharpe": 0.0,
+    "worst_day": -6.71887197303267e-05,
+    "win_days": 0.0,
+    "rolling_sharpe": 0.0,
+    "equity": 99993.28112802697
+   },
+   "live_history": [
+    {
+     "date": "2026-12-07",
+     "equity": 99993.28112802697
+    }
+   ],
    "history": [
     {
      "at": "2026-12-07T15:07:21Z",
@@ -49550,8 +49618,23 @@
     "review": "2026-12-28",
     "checkpoints": {}
    },
-   "live": null,
-   "live_history": [],
+   "live": {
+    "days": 1,
+    "return": -0.00021709496973043585,
+    "drawdown": -0.00021709496973043585,
+    "max_drawdown": -0.00021709496973043585,
+    "sharpe": 0.0,
+    "worst_day": -0.00021709496973043585,
+    "win_days": 0.0,
+    "rolling_sharpe": 0.0,
+    "equity": 99978.29050302696
+   },
+   "live_history": [
+    {
+     "date": "2026-12-07",
+     "equity": 99978.29050302696
+    }
+   ],
    "history": [
     {
      "at": "2026-12-07T15:07:21Z",
