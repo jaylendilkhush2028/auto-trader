@@ -1,0 +1,598 @@
+{
+ "strategies": {
+  "dual_momentum": {
+   "history": [
+    {
+     "at": "2026-12-07T02:11:14Z",
+     "event": "rejected: Backtest: Sharpe 0.45 < 1.0; Backtest: max drawdown 36.7% > 20%; Backtest: 39 trades < 100; Monte Carlo: only 92% of simulations profitable (< 95%); Monte Carlo: only 1% of simulations stayed within 20% drawdown; Black day: COVID crash: lost 10.9% in one day (> 5%); Black day: COVID crash: lost 32.8% over the event (> 15%); Black day: 2022 bear market: lost 22.6% over the event (> 15%); Black day: Tariff shock: lost 5.9% in one day (> 5%)"
+    }
+   ],
+   "meta": {
+    "name": "dual_momentum",
+    "description": "Global Equities Momentum: monthly, hold whichever of SPY / EFA had the higher 12-month return, but only if it beat T-bills (SHY); otherwise hold bonds (IEF).",
+    "source": "Gary Antonacci, 'Dual Momentum Investing' (2014)",
+    "symbols": [
+     "SPY",
+     "EFA",
+     "SHY",
+     "IEF"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "lookback": 252
+    }
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.45 < 1.0",
+    "Backtest: max drawdown 36.7% > 20%",
+    "Backtest: 39 trades < 100",
+    "Monte Carlo: only 92% of simulations profitable (< 95%)",
+    "Monte Carlo: only 1% of simulations stayed within 20% drawdown",
+    "Black day: COVID crash: lost 10.9% in one day (> 5%)",
+    "Black day: COVID crash: lost 32.8% over the event (> 15%)",
+    "Black day: 2022 bear market: lost 22.6% over the event (> 15%)",
+    "Black day: Tariff shock: lost 5.9% in one day (> 5%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false
+   },
+   "backtest": {
+    "total_return": 1.5648927360007838,
+    "cagr": 0.06137380875321585,
+    "sharpe": 0.45101331694987246,
+    "sortino": 0.5427633576736473,
+    "max_drawdown": -0.3673723422710884,
+    "volatility": 0.16087936826670568,
+    "best_day": 0.10501933175140032,
+    "worst_day": -0.10942400054733714,
+    "days": 3985,
+    "years": 15.81,
+    "trades": 39,
+    "win_rate": 0.5897435897435898,
+    "avg_trade": 0.02799221174763402,
+    "profit_factor": 2.6498859020729895,
+    "avg_hold_days": 102.17948717948718
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 0.919,
+    "within_dd_pct": 0.014,
+    "return_p5": -0.12443222034008476,
+    "return_p50": 1.5312682709610235,
+    "return_p95": 5.503699303585777,
+    "dd_p50": -0.36053763549597406,
+    "dd_p95": -0.5813893349358482,
+    "trade_shuffle_dd_p95": -0.31887578711350406,
+    "passed": false,
+    "reasons": [
+     "only 92% of simulations profitable (< 95%)",
+     "only 1% of simulations stayed within 20% drawdown"
+    ]
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2079,
+     "sharpe": 1.1753572722097725,
+     "ann_return": 0.12182110951076587
+    },
+    "bull_volatile": {
+     "days": 1296,
+     "sharpe": 1.3887993498447901,
+     "ann_return": 0.221337227683411
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": 0.1798325628005647,
+     "ann_return": 0.020806058141828565
+    },
+    "bear_volatile": {
+     "days": 570,
+     "sharpe": -1.5429295021326044,
+     "ann_return": -0.4417628194664027
+    }
+   },
+   "tested_at": "2026-12-07T02:11:14Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests"
+  },
+  "gtaa_trend": {
+   "history": [
+    {
+     "at": "2026-12-07T02:11:14Z",
+     "event": "rejected: Backtest: Sharpe 0.65 < 1.0; Backtest: 80 trades < 100; Monte Carlo: only 74% of simulations stayed within 20% drawdown"
+    }
+   ],
+   "meta": {
+    "name": "gtaa_trend",
+    "description": "Faber's tactical asset allocation: 5 asset classes at 20% each, held only while above their 10-month (210-day) SMA, checked monthly; otherwise cash.",
+    "source": "Mebane Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007)",
+    "symbols": [
+     "SPY",
+     "EFA",
+     "IEF",
+     "DBC",
+     "VNQ"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "sma": 210
+    }
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.65 < 1.0",
+    "Backtest: 80 trades < 100",
+    "Monte Carlo: only 74% of simulations stayed within 20% drawdown"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 1.069640870309832,
+    "cagr": 0.0465692031440772,
+    "sharpe": 0.6523380296826145,
+    "sortino": 0.7957767499742531,
+    "max_drawdown": -0.12768332871426735,
+    "volatility": 0.07398579730425213,
+    "best_day": 0.04408889385393869,
+    "worst_day": -0.04956442344711063,
+    "days": 4027,
+    "years": 15.98,
+    "trades": 80,
+    "win_rate": 0.425,
+    "avg_trade": 0.05215699041991952,
+    "profit_factor": 3.3873716346447753,
+    "avg_hold_days": 174.825
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 0.994,
+    "within_dd_pct": 0.742,
+    "return_p5": 0.2656709862135793,
+    "return_p50": 1.0235401570585643,
+    "return_p95": 2.236088259247788,
+    "dd_p50": -0.1629441241904258,
+    "dd_p95": -0.2742045371049081,
+    "trade_shuffle_dd_p95": -0.45236205143602365,
+    "passed": false,
+    "reasons": [
+     "only 74% of simulations stayed within 20% drawdown"
+    ]
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2120,
+     "sharpe": 0.9455706862618537,
+     "ann_return": 0.061669952320805646
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 1.3984371516725769,
+     "ann_return": 0.10498593537544737
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -2.151393773128598,
+     "ann_return": -0.11778761212971313
+    },
+    "bear_volatile": {
+     "days": 570,
+     "sharpe": -1.2085921137484779,
+     "ann_return": -0.11901304286953947
+    }
+   },
+   "tested_at": "2026-12-07T02:11:14Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests"
+  },
+  "ibs_mean_reversion": {
+   "history": [
+    {
+     "at": "2026-12-07T02:11:14Z",
+     "event": "rejected: Backtest: Sharpe 0.96 < 1.0; Monte Carlo: only 69% of simulations stayed within 20% drawdown; Black day: Tariff shock: lost 5.5% in one day (> 5%)"
+    }
+   ],
+   "meta": {
+    "name": "ibs_mean_reversion",
+    "description": "Internal Bar Strength: buy index ETFs that close near the day's low (IBS < 0.2), exit when they close near the high (IBS > 0.8) or after 5 days.",
+    "source": "Pagonidis, 'The IBS Effect: Mean Reversion in Equity ETFs' (NAAIM 2014)",
+    "symbols": [
+     "SPY",
+     "QQQ",
+     "IWM",
+     "DIA"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "entry": 0.2,
+     "exit": 0.8,
+     "max_hold": 5
+    }
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.96 < 1.0",
+    "Monte Carlo: only 69% of simulations stayed within 20% drawdown",
+    "Black day: Tariff shock: lost 5.5% in one day (> 5%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false
+   },
+   "backtest": {
+    "total_return": 4.3220209934835,
+    "cagr": 0.1041080818975526,
+    "sharpe": 0.9599044036551151,
+    "sortino": 1.1117751148232466,
+    "max_drawdown": -0.12553148392825675,
+    "volatility": 0.10938057066088791,
+    "best_day": 0.09716862428010437,
+    "worst_day": -0.06661623718689194,
+    "days": 4254,
+    "years": 16.88,
+    "trades": 2044,
+    "win_rate": 0.6555772994129159,
+    "avg_trade": 0.003401738754726783,
+    "profit_factor": 1.6404555631424502,
+    "avg_hold_days": 2.75146771037182
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.691,
+    "return_p5": 1.6664871225350828,
+    "return_p50": 4.334569067324563,
+    "return_p95": 9.109034131721288,
+    "dd_p50": -0.17310317020209848,
+    "dd_p95": -0.27427835223367975,
+    "trade_shuffle_dd_p95": -0.35960961786787615,
+    "passed": false,
+    "reasons": [
+     "only 69% of simulations stayed within 20% drawdown"
+    ]
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.30269383779572,
+     "ann_return": 0.07820350974362858
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 1.3861302285773296,
+     "ann_return": 0.13607617192721916
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -1.6747190671754788,
+     "ann_return": -0.17946967754415455
+    },
+    "bear_volatile": {
+     "days": 570,
+     "sharpe": 0.5891181545356097,
+     "ann_return": 0.12891012647942893
+    }
+   },
+   "tested_at": "2026-12-07T02:11:14Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests"
+  },
+  "rsi2_mean_reversion": {
+   "history": [
+    {
+     "at": "2026-12-07T02:11:14Z",
+     "event": "rejected: Backtest: Sharpe 0.50 < 1.0; Monte Carlo: only 85% of simulations stayed within 20% drawdown"
+    }
+   ],
+   "meta": {
+    "name": "rsi2_mean_reversion",
+    "description": "Connors RSI(2): buy index ETFs on short-term oversold dips (RSI(2) < 10) while in a long-term uptrend (close > 200-day SMA); exit when close > 5-day SMA.",
+    "source": "Larry Connors & Cesar Alvarez, 'Short Term Trading Strategies That Work' (2008)",
+    "symbols": [
+     "SPY",
+     "QQQ",
+     "IWM",
+     "DIA"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "rsi_len": 2,
+     "entry": 10,
+     "trend": 200,
+     "exit_sma": 5
+    }
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.50 < 1.0",
+    "Monte Carlo: only 85% of simulations stayed within 20% drawdown"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 0.5900767813271577,
+    "cagr": 0.02936625210341326,
+    "sharpe": 0.5023954366498932,
+    "sortino": 0.3192112877670398,
+    "max_drawdown": -0.14793887489487179,
+    "volatility": 0.061379535717404406,
+    "best_day": 0.0502915118504505,
+    "worst_day": -0.06661623718689194,
+    "days": 4038,
+    "years": 16.02,
+    "trades": 557,
+    "win_rate": 0.7001795332136446,
+    "avg_trade": 0.0034082075944072364,
+    "profit_factor": 1.7321261202380505,
+    "avg_hold_days": 3.6122082585278275
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 0.982,
+    "within_dd_pct": 0.851,
+    "return_p5": 0.10485851359637216,
+    "return_p50": 0.6069670793170191,
+    "return_p95": 1.248473880528077,
+    "dd_p50": -0.13820732425416643,
+    "dd_p95": -0.25054463961686774,
+    "trade_shuffle_dd_p95": -0.2993652946245673,
+    "passed": false,
+    "reasons": [
+     "only 85% of simulations stayed within 20% drawdown"
+    ]
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2131,
+     "sharpe": 1.2675916942627026,
+     "ann_return": 0.05281122765710705
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 0.8588931657053173,
+     "ann_return": 0.06207612670999677
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -4.76253088080087,
+     "ann_return": -0.21691732841889916
+    },
+    "bear_volatile": {
+     "days": 570,
+     "sharpe": -1.1678599992989491,
+     "ann_return": -0.10501364281109518
+    }
+   },
+   "tested_at": "2026-12-07T02:11:14Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests"
+  },
+  "sector_momentum": {
+   "history": [
+    {
+     "at": "2026-12-07T02:11:14Z",
+     "event": "rejected: Backtest: Sharpe 0.68 < 1.0; Monte Carlo: only 4% of simulations stayed within 20% drawdown; Black day: COVID crash: lost 16.7% over the event (> 15%); Black day: Tariff shock: lost 7.4% in one day (> 5%)"
+    }
+   ],
+   "meta": {
+    "name": "sector_momentum",
+    "description": "Sector rotation: each month hold the 3 SPDR sectors with the best 6-month return, only if each is above its 200-day SMA (otherwise that slot sits in cash).",
+    "source": "Moskowitz & Grinblatt, 'Do Industries Explain Momentum?' (1999); Faber, 'Relative Strength Strategies' (2010)",
+    "symbols": [
+     "XLK",
+     "XLF",
+     "XLE",
+     "XLV",
+     "XLY",
+     "XLP",
+     "XLI",
+     "XLU",
+     "XLB"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "lookback": 126,
+     "top": 3,
+     "trend": 200
+    }
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.68 < 1.0",
+    "Monte Carlo: only 4% of simulations stayed within 20% drawdown",
+    "Black day: COVID crash: lost 16.7% over the event (> 15%)",
+    "Black day: Tariff shock: lost 7.4% in one day (> 5%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false
+   },
+   "backtest": {
+    "total_return": 3.27917071471309,
+    "cagr": 0.09472240727404713,
+    "sharpe": 0.6801924579645079,
+    "sortino": 0.8798559413409272,
+    "max_drawdown": -0.18558424232614057,
+    "volatility": 0.14956939983362522,
+    "best_day": 0.0640713887123437,
+    "worst_day": -0.07360206877391924,
+    "days": 4048,
+    "years": 16.06,
+    "trades": 171,
+    "win_rate": 0.6023391812865497,
+    "avg_trade": 0.02785650946948145,
+    "profit_factor": 2.5449861719956353,
+    "avg_hold_days": 68.17543859649123
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 0.994,
+    "within_dd_pct": 0.044,
+    "return_p5": 0.7185403609645955,
+    "return_p50": 3.228696537975364,
+    "return_p95": 9.215274833902903,
+    "dd_p50": -0.2999579459189369,
+    "dd_p95": -0.4583643316030516,
+    "trade_shuffle_dd_p95": -0.44928628901029094,
+    "passed": false,
+    "reasons": [
+     "only 4% of simulations stayed within 20% drawdown"
+    ]
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2141,
+     "sharpe": 0.8268487280724459,
+     "ann_return": 0.100199829263125
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 1.7570185972183217,
+     "ann_return": 0.2757601776615045
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -3.2235408193447035,
+     "ann_return": -0.541528577224181
+    },
+    "bear_volatile": {
+     "days": 570,
+     "sharpe": -1.1473431680310975,
+     "ann_return": -0.243334042147155
+    }
+   },
+   "tested_at": "2026-12-07T02:11:14Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests"
+  },
+  "turn_of_month": {
+   "history": [
+    {
+     "at": "2026-12-07T02:11:14Z",
+     "event": "rejected: Backtest: Sharpe 0.40 < 1.0; Monte Carlo: only 94% of simulations profitable (< 95%); Monte Carlo: only 58% of simulations stayed within 20% drawdown"
+    }
+   ],
+   "meta": {
+    "name": "turn_of_month",
+    "description": "Turn-of-the-month effect: hold SPY from the close of the 2nd-to-last trading day of the month through the 3rd trading day of the next month; cash otherwise.",
+    "source": "Lakonishok & Smidt (1988); McConnell & Xu, 'Equity Returns at the Turn of the Month' (2008)",
+    "symbols": [
+     "SPY"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "days_before": 2,
+     "days_after": 3
+    }
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.40 < 1.0",
+    "Monte Carlo: only 94% of simulations profitable (< 95%)",
+    "Monte Carlo: only 58% of simulations stayed within 20% drawdown"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 0.5587118588652711,
+    "cagr": 0.02662956464194388,
+    "sharpe": 0.39823238953563284,
+    "sortino": 0.25615716384680165,
+    "max_drawdown": -0.14100981782291389,
+    "volatility": 0.07262639112692003,
+    "best_day": 0.04330693318318746,
+    "worst_day": -0.04928073526793275,
+    "days": 4256,
+    "years": 16.89,
+    "trades": 204,
+    "win_rate": 0.5637254901960784,
+    "avg_trade": 0.002365515262197195,
+    "profit_factor": 1.3882452617851464,
+    "avg_hold_days": 3.9901960784313726
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 0.935,
+    "within_dd_pct": 0.578,
+    "return_p5": -0.032711460042870184,
+    "return_p50": 0.5368417439600944,
+    "return_p95": 1.4429890858074392,
+    "dd_p50": -0.18808689621674868,
+    "dd_p95": -0.32078671559410815,
+    "trade_shuffle_dd_p95": -0.2505348789118777,
+    "passed": false,
+    "reasons": [
+     "only 94% of simulations profitable (< 95%)",
+     "only 58% of simulations stayed within 20% drawdown"
+    ]
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 0.7570254758315068,
+     "ann_return": 0.03661772634416439
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 0.5832675962153149,
+     "ann_return": 0.046188769924634394
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -1.890471212068461,
+     "ann_return": -0.0701648225888232
+    },
+    "bear_volatile": {
+     "days": 570,
+     "sharpe": -0.49888759687531925,
+     "ann_return": -0.05862161185936468
+    }
+   },
+   "tested_at": "2026-12-07T02:11:14Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests"
+  }
+ },
+ "updated": "2026-12-07T02:11:14Z",
+ "runs": [
+  {
+   "at": "2026-12-07T02:11:14Z",
+   "tested": 6,
+   "promoted": 0,
+   "rejected": 6,
+   "approved": 0,
+   "rundowns": 0
+  }
+ ]
+}
