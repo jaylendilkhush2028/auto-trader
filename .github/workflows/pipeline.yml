@@ -1,12 +1,14 @@
 name: Strategy pipeline
-# Tests new candidates (backtest + Monte Carlo + black-day), finishes 3-week forward tests,
+# Pulls the next batch of ideas from research/backlog.jsonl into candidates/, then
+# tests new candidates (backtest + Monte Carlo + black-day), finishes 3-week forward tests,
 # writes rundowns, and refreshes the dashboard data. Commits results back to the repo.
 on:
   schedule:
     - cron: "17 22 * * 1-5"      # weekdays after the US close
+    - cron: "47 3 * * *"         # overnight run (market closed) so the backlog keeps moving, weekends too
   push:
     branches: [main]
-    paths: ["strategies/candidates/**", "config/**", "autotrader/**"]
+    paths: ["strategies/candidates/**", "config/**", "autotrader/**", "research/backlog.jsonl"]
   workflow_dispatch:
     inputs:
       retest_all:

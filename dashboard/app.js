@@ -147,6 +147,14 @@ function render() {
     { h: "Date", f: (r) => esc(r.date) }, { h: "Idea", f: (r) => `<b>${esc(r.name)}</b><div class="muted">${esc(r.summary || "")}</div>` },
     { h: "Source", f: (r) => (r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.source || "link")}</a>` : esc(r.source || "")) },
     { h: "Outcome", f: (r) => esc(r.status || "") }], d.research || [], "The daily research run will log ideas here.");
+  const bl = d.backlog || {}, mt = d.multiple_testing || {};
+  const blTotal = Object.values(bl).reduce((a, b) => a + b, 0);
+  if (blTotal) {
+    $("#research").insertAdjacentHTML("afterbegin", `<div class="muted" style="margin-bottom:8px">Backlog: ${blTotal} ideas · ` +
+      Object.entries(bl).map(([k, v]) => `${v} ${esc(k)}`).join(" · ") +
+      (mt.trials ? ` · ${mt.trials} strategies tried so far; a backtest Sharpe near ${mt.sharpe_needed_to_beat_luck} is expected from luck alone` : "") +
+      (mt.flagged?.length ? ` · <b>luck warning on ${mt.flagged.map(esc).join(", ")}</b>` : "") + `</div>`);
+  }
 
   $("#reports").innerHTML = (d.reports || []).length ? `<ul>${d.reports.map((r) => `<li><a href="../reports/${encodeURIComponent(r)}">${esc(r)}</a></li>`).join("")}</ul>`
     : '<div class="empty">The first rundown arrives 3 weeks after a strategy starts forward testing.</div>';

@@ -48,6 +48,8 @@ def summarize(returns: pd.Series, trades: pd.DataFrame | None = None) -> dict:
         "best_day": float(r.max()) if len(r) else 0.0,
         "worst_day": float(r.min()) if len(r) else 0.0,
         "days": int(len(r)),
+        "skew": float(r.skew()) if len(r) > 2 else 0.0,
+        "kurtosis": float(r.kurt() + 3) if len(r) > 3 else 3.0,   # raw kurtosis (normal = 3)
         "years": round(len(r) / TRADING_DAYS, 2),
     }
     if trades is not None:

@@ -33,3 +33,16 @@ def synthetic(symbols, start="2010-01-01", end="2026-11-30", seed=1):
 def market():
     syms = settings()["universe"]["symbols"]
     return MarketData.from_bars(synthetic(syms))
+
+
+@pytest.fixture(scope="session")
+def wide_market():
+    """Universe + every symbol any strategy or backlog idea uses."""
+    from autotrader import backlog
+    from autotrader.strategy import discover
+    syms = set(settings()["universe"]["symbols"])
+    for _, s in discover():
+        syms |= set(s.symbols)
+    for e in backlog.load():
+        syms |= set(e["symbols"])
+    return MarketData.from_bars(synthetic(sorted(syms)))
