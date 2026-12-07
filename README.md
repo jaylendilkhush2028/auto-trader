@@ -44,6 +44,29 @@ or its 60-day live Sharpe turns negative, and it comes back when that clears.
 - `trade.yml`: weekdays ~25 min before the close, rebalances the paper account.
 - `pipeline.yml`: weekdays after the close, and whenever a new candidate is pushed.
 - Daily research: a scheduled Claude session adds new candidates (see `CLAUDE.md`).
+- `ml_generator.yml`: weekdays 21:41 UTC, the neural-net generator (below) adds `ml_*` candidates.
+
+## ML strategy generator (`autotrader/ml/`)
+A small neural network (pure numpy) that designs its own strategies. Each weekday run samples
+random designs: what to trade (one ETF, US equity indices, sectors, or a multi-asset set), which
+features (momentum, reversal, trend, volatility, volume, market, cross-sectional rank), network size,
+prediction horizon (1/5/10/21 days) and trading rule (long/flat timing or top-k rotation, optional
+vol targeting).
+
+Evaluation on unseen, randomized dates, without leaking the future:
+- **Randomized purged CV.** The research period is cut into 8 blocks; each fold tests on a random
+  pair of blocks and trains on the rest. Training rows whose outcome overlaps a test block are
+  removed (purge), and so are the days right after it (embargo). Plain random-day shuffles are not
+  used: neighbouring days share information, so they would leak the answer.
+- **Random walk-forward windows.** Random 1-year test windows trained only on earlier data.
+- **Untouched holdout.** The latest ~2 years are never used in CV. Only the top 2 designs per run
+  get one look at it; `state/ml/generator.json` counts every look.
+- Survivors are written to `strategies/candidates/ml_*.py`. Their `weights()` retrain the network
+  every quarter on past data only, so the pipeline backtest is itself out-of-sample. They then face
+  the same backtest, Monte Carlo, black-day and 3-week paper forward test, with unchanged thresholds.
+
+Run locally (needs market data): `python -m autotrader ml-generate --budget-minutes 10`.
+Don't hand-edit a generated file's params: tuning after seeing results would leak the holdout.
 
 ## Dashboard
 ```bash

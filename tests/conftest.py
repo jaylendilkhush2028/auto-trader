@@ -1,3 +1,4 @@
+import os
 import sys
 from pathlib import Path
 
@@ -7,6 +8,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+os.environ.setdefault("AUTOTRADER_ML_FAST", "1")  # ML strategies: same logic, tiny training
 
 from autotrader.config import settings  # noqa: E402
 from autotrader.strategy import MarketData  # noqa: E402
