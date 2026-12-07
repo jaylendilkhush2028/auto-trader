@@ -14,10 +14,10 @@ $("#theme").onclick = () => {
   const cur = document.documentElement.dataset.theme ||
     (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   document.documentElement.dataset.theme = cur === "dark" ? "light" : "dark";
-  localStorage.theme = document.documentElement.dataset.theme;
+  try { localStorage.theme = document.documentElement.dataset.theme; } catch (e) {}
   if (DATA) render();
 };
-if (localStorage.theme) document.documentElement.dataset.theme = localStorage.theme;
+try { if (localStorage.theme) document.documentElement.dataset.theme = localStorage.theme; } catch (e) {}
 const css = (v) => getComputedStyle(document.body).getPropertyValue(v).trim();
 
 // ---- tooltip ----------------------------------------------------------------
@@ -209,6 +209,7 @@ function renderDetail() {
   if (s.live_history?.length) lineChart($("#d-live"), { dates: s.live_history.map((h) => h.date), series: [{ name: "Sleeve equity", values: s.live_history.map((h) => h.equity), color: c1 }] });
 }
 
-fetch("../state/dashboard.json", { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+const load = (u) => fetch(u, { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+load("../state/dashboard.json").catch(() => load("dashboard.json"))
   .then((d) => { DATA = d; render(); addEventListener("resize", () => render()); })
   .catch((e) => { $("main").innerHTML = `<div class="card">Could not load state/dashboard.json (${esc(e.message)}). Run <code>python -m autotrader pipeline</code> first.</div>`; });

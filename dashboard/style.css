@@ -60,6 +60,7 @@ h2 { font-size: 15px; margin: 0; } h3 { font-size: 13.5px; margin: 14px 0 6px; }
 .progress { height: 6px; background: var(--grid); border-radius: 3px; overflow: hidden; margin-top: 6px; }
 .progress > div { height: 100%; background: var(--series-1); }
 .chart { width: 100%; height: 240px; position: relative; }
+.chart:has(.empty) { height: auto; }
 .chart.small { height: 190px; }
 .chart svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .axis text { fill: var(--text-secondary); font-size: 11px; }
