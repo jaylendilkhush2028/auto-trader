@@ -49,6 +49,12 @@ def make_folds(T: int, start: int, rng: np.random.Generator, horizon: int, n_gro
     return folds
 
 
+def _entries(held: np.ndarray) -> int:
+    """Round trips started: a symbol going from flat to held (same rule as the backtester)."""
+    on = np.abs(held) > 0
+    return int((on[1:] & ~on[:-1]).sum() + on[0].sum()) if len(on) else 0
+
+
 def evaluate(ds: engine.Dataset, p: dict, rng: np.random.Generator, cost_bps: float) -> dict:
     T = len(ds.dates)
     folds = make_folds(T, ds.first_valid, rng, p["horizon"])
@@ -63,9 +69,11 @@ def evaluate(ds: engine.Dataset, p: dict, rng: np.random.Generator, cost_bps: fl
         rows.append({"kind": kind, "start": str(ds.dates[test.argmax()].date()),
                      "sharpe": round(sharpe(r), 3), "max_dd": round(max_drawdown(r), 4),
                      "exposure": round(float(np.abs(held).sum(axis=1).mean()), 3),
+                     "trades_per_year": round(_entries(held) * 252 / max(len(held), 1), 1),
                      "buy_hold_sharpe": round(sharpe(pd.Series(base)), 3)})
     sh = np.array([r["sharpe"] for r in rows]) if rows else np.array([0.0])
     return {"folds": rows, "median_sharpe": float(np.median(sh)), "min_sharpe": float(sh.min()),
             "pct_positive": float((sh > 0).mean()),
             "median_buy_hold": float(np.median([r["buy_hold_sharpe"] for r in rows])) if rows else 0.0,
+            "trades_per_year": float(np.median([r["trades_per_year"] for r in rows])) if rows else 0.0,
             "mean_exposure": float(np.mean([r["exposure"] for r in rows])) if rows else 0.0}

@@ -34,7 +34,9 @@ UNIVERSES = {
     "assets": ["SPY", "EFA", "EEM", "TLT", "IEF", "GLD", "DBC", "VNQ"],
 }
 SCREEN = {"min_median_sharpe": 0.8, "min_pct_positive": 0.8, "min_exposure": 0.05,
-          "must_beat_buy_hold": True}
+          "must_beat_buy_hold": True,
+          # the pipeline needs >= 100 trades over ~13+ years; screen out designs that can't get there
+          "min_trades_per_year": 9}
 HOLDOUT = {"days": 504, "min_sharpe": 0.5, "max_drawdown": 0.20}
 
 
@@ -152,6 +154,7 @@ def run(data: MarketData | None = None, budget_minutes: float = 10, max_designs:
         ok = (sc["median_sharpe"] >= SCREEN["min_median_sharpe"]
               and sc["pct_positive"] >= SCREEN["min_pct_positive"]
               and sc["mean_exposure"] >= SCREEN["min_exposure"]
+              and sc["trades_per_year"] >= SCREEN["min_trades_per_year"]
               and (not SCREEN["must_beat_buy_hold"] or sc["median_sharpe"] > sc["median_buy_hold"]))
         results.append({"id": did, "design": d, "cv": sc, "screen_passed": ok})
         print(f"[ml] {did} {d['universe']:>9} {d['mode']:<8} h={d['horizon']:<2} "
