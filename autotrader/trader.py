@@ -63,8 +63,10 @@ def run(dry_run: bool = False, force: bool = False) -> dict:
 
     # --- per-strategy targets + virtual ledgers ---------------------------
     led = ledger.load()
-    sleeve_pct = cfg["forward_test"]["sleeve_pct"]
-    nominal = cfg["account"]["starting_capital"] * sleeve_pct
+    fcfg = cfg["forward_test"]
+    real_fwd = fcfg.get("real_orders", False)          # False: forward tests are virtual-only
+    sleeve_pct = fcfg["sleeve_pct"] if real_fwd else 0.0
+    nominal = fcfg.get("virtual_capital", cfg["account"]["starting_capital"])
     targets = {}
     for s in strategies:
         try:
@@ -82,7 +84,7 @@ def run(dry_run: bool = False, force: bool = False) -> dict:
     # --- combine into one account-level dollar target ---------------------
     pipe = state.read("pipeline.json", {"strategies": {}})
     dollars: dict[str, float] = {}
-    for s in fwd:
+    for s in (fwd if real_fwd else []):
         for sym, w in targets[s.name].items():
             dollars[sym] = dollars.get(sym, 0.0) + w * equity * sleeve_pct
     approved_info = {s.name: {"regime_perf": pipe["strategies"].get(s.name, {}).get("regime_perf", {})} for s in appr}
@@ -122,7 +124,9 @@ def run(dry_run: bool = False, force: bool = False) -> dict:
             except Exception as exc:
                 log["orders"].append({"symbol": sym, "qty": q, "status": f"error: {exc}"})
     else:
-        log["notes"].append("no Alpaca keys: simulated mode (virtual ledgers only, no orders)")
+        log["notes"].append("no Alpaca keys: virtual accounts only (no broker orders)")
+    log["virtual_accounts"] = {s.name: round(ledger.stats(led["sleeves"][s.name]).get("equity", nominal), 2)
+                               for s in strategies if s.name in led["sleeves"]}
     _snapshot(broker, acct, reg, log)
     return log
 

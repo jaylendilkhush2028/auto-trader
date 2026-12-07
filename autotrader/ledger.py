@@ -1,5 +1,6 @@
-"""Virtual sleeve ledgers: each forward-testing / approved strategy is tracked as if it had
-its own account, so per-strategy P&L is clean even though orders are netted in one Alpaca account."""
+"""Virtual accounts: every forward-testing / approved strategy runs in its own virtual paper account
+(default $100k, Jaylen 2026-12-07), priced from real market data (Yahoo Finance, or Alpaca data once keys
+exist). Fills are whole shares at the run's live price, minus commission + slippage on traded value."""
 from __future__ import annotations
 
 import numpy as np
@@ -28,8 +29,9 @@ def value(sleeve: dict, prices: dict[str, float]) -> float:
     return sleeve["cash"] + sum(q * prices.get(s, 0.0) for s, q in sleeve["positions"].items())
 
 
-def rebalance(sleeve: dict, weights: dict[str, float], prices: dict[str, float], day: str) -> float:
-    """Move the sleeve to target weights at `prices`, charging costs. Returns equity."""
+def rebalance(sleeve: dict, weights: dict[str, float], prices: dict[str, float], day: str,
+              whole_shares: bool = True) -> float:
+    """Move the account to target weights at `prices` (whole shares), charging costs. Returns equity."""
     cfg = settings()["backtest"]
     cost = (cfg["commission_bps"] + cfg["slippage_bps"]) / 1e4
     eq = value(sleeve, prices)
@@ -41,7 +43,9 @@ def rebalance(sleeve: dict, weights: dict[str, float], prices: dict[str, float],
             if sym in sleeve["positions"]:
                 new_pos[sym] = sleeve["positions"][sym]
             continue
-        tgt_q = weights.get(sym, 0.0) * eq / px
+        tgt_q = weights.get(sym, 0.0) * eq * (1 - cost) / px  # leave room for costs
+        if whole_shares:
+            tgt_q = float(int(tgt_q))  # toward zero, like a real order for whole shares
         cur_q = sleeve["positions"].get(sym, 0.0)
         traded += abs(tgt_q - cur_q) * px
         if abs(tgt_q) > 1e-9:

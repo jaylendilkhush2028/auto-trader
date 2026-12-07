@@ -1,7 +1,8 @@
 # Auto Trader — notes for Claude
 
 Alpaca **paper** trading bot. Pipeline: `strategies/candidates/` → backtest + Monte Carlo + black-day
-(GitHub Action `pipeline.yml`) → `strategies/forward_test/` (up to 2 months, virtual sleeve + paper orders:
+(GitHub Action `pipeline.yml`) → `strategies/forward_test/` (up to 2 months, each in its own virtual $100k paper account fed by real
+market data, whole-share fills + costs, no broker orders unless `forward_test.real_orders`:
 3-trading-day check marks a failure but keeps running; 3-week review pulls failures out, passes keep running;
 2-month final decides approved/rejected; rundowns at 3 weeks and at the end)
 → `strategies/approved/` (regime combiner allocates) or `strategies/rejected/`.
