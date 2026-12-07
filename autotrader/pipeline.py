@@ -10,7 +10,7 @@ from datetime import date, timedelta
 import numpy as np
 import pandas as pd
 
-from . import backlog, backtest, evolve, blackday, intraday, ledger, montecarlo, multiple_testing, state
+from . import backlog, backtest, evolve, blackday, intraday, ledger, montecarlo, multiple_testing, network, state
 from .config import settings
 from .data import load_bars
 from .metrics import equity_curve
@@ -255,6 +255,11 @@ def run(retest_all: bool = False) -> dict:
     state.write(FILE, pipe)
     pipe["backlog"] = backlog.sync(pipe)
     summary["evolved"] = evolve.run(pipe)  # breed children from the best near-misses
+    try:  # strategy network: queue blends of good, unrelated strategies + write state/network.json
+        summary["network_proposals"] = network.run(pipe)["queued_now"]
+    except Exception as exc:  # the map is a helper: never let it stop a pipeline run
+        print(f"[network] skipped: {exc}")
+        summary["network_proposals"] = []
     pipe["backlog"] = backlog.sync(pipe)
     pipe["passes"] = backlog.passes(pipe)
     state.write(FILE, pipe)

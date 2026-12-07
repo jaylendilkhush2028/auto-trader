@@ -24,6 +24,8 @@ def main(argv=None):
     sub.add_parser("backlog", help="summarise research/backlog.jsonl")
     sub.add_parser("continue", help="exit 0 if another batch should start right away, 1 if not")
     sub.add_parser("dashboard", help="rebuild state/dashboard.json")
+    nw = sub.add_parser("network", help="rebuild the strategy network map (state/network.json)")
+    nw.add_argument("--propose", action="store_true", help="also queue new low-correlation blends into the backlog")
     sub.add_parser("snapshot", help="write a single self-contained dashboard file to dist/dashboard.html")
     sub.add_parser("site", help="build the hostable dashboard folder dist/site/ (for Cloudflare Pages / Netlify)")
     sub.add_parser("refresh", help="refresh the account snapshot + dashboard data without trading")
@@ -93,6 +95,14 @@ def main(argv=None):
     elif a.cmd == "dashboard":
         from . import dashboard_data
         dashboard_data.build()
+    elif a.cmd == "network":
+        from . import network, state
+        if a.propose:
+            out = network.run()
+        else:
+            out = network.build()
+            state.write(network.FILE, out)
+        print(json.dumps({"nodes": len(out["nodes"]), "edges": len(out["edges"]), "queued": out["queued_now"]}, indent=1))
     elif a.cmd == "snapshot":
         from . import dashboard_data
         print(dashboard_data.snapshot())

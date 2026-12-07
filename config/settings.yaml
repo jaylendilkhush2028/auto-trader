@@ -84,6 +84,19 @@ evolution:
   min_parent_sharpe: 0.6
   max_generation: 3
 
+network:
+  # Strategy network map (dashboard) + new connections. After each run, pairs of tested ideas with
+  # Sharpe >= min_sharpe whose monthly returns correlate <= max_corr, built from different rules, are
+  # ranked by estimated equal-risk blend Sharpe; the best few are queued as ordinary backlog ideas and
+  # face the same tests as everything else. Pass thresholds are not touched.
+  proposals_per_run: 6
+  min_sharpe: 0.6
+  max_corr: 0.3
+  max_per_strategy: 2             # one strategy appears in at most this many new pairings per run
+  min_overlap_months: 36
+  similar_corr: 0.8               # map edge "moves together" at or above this correlation
+  similar_per_node: 2
+
 forward_test:
   # Checkpoints (Jaylen, 2026-12-07): a 3-trading-day check (failure is marked, keeps running),
   # a 3-week review (failure is pulled out; a pass keeps running) and a 2-month final verdict.
