@@ -38,6 +38,8 @@ def write_rundown(name: str, rec: dict, passed: bool, reasons: list[str]) -> Pat
         "",
         f"- Backtest: {bt.get('years')} yrs, CAGR {_pct(bt.get('cagr'))}, {bt.get('trades')} trades",
         f"- Monte Carlo: {_pct(mc.get('profitable_pct'))} of runs profitable, 95th-pct drawdown {_pct(mc.get('dd_p95'))}",
+        f"- Multiple testing: deflated Sharpe {rec.get('dsr', 'n/a')} after {rec.get('trials_at_test', 'n/a')} strategies tried"
+        + (" (LUCK WARNING: below 0.95, this pass may be chance)" if rec.get("luck_flag") else ""),
         "",
         "## Why" if reasons else "## Notes",
         "",

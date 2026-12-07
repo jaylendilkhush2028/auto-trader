@@ -55,3 +55,30 @@ def days_to_month_end(index: pd.DatetimeIndex) -> pd.Series:
 def month_end_mask(index: pd.DatetimeIndex) -> pd.Series:
     """True on the last trading day of each month."""
     return days_to_month_end(index) == 0
+
+
+def nyse_holidays(start="2000-01-01", end="2035-12-31") -> pd.DatetimeIndex:
+    """Regular NYSE full-day holidays (rule-based; ignores one-off closures like Sandy)."""
+    from pandas.tseries.holiday import (AbstractHolidayCalendar, GoodFriday, Holiday, USLaborDay,
+                                        USMartinLutherKingJr, USMemorialDay, USPresidentsDay,
+                                        USThanksgivingDay, nearest_workday)
+
+    class _NYSE(AbstractHolidayCalendar):
+        rules = [
+            Holiday("NewYear", month=1, day=1, observance=nearest_workday),
+            USMartinLutherKingJr, USPresidentsDay, GoodFriday, USMemorialDay,
+            Holiday("Juneteenth", month=6, day=19, start_date="2022-01-01", observance=nearest_workday),
+            Holiday("July4", month=7, day=4, observance=nearest_workday),
+            USLaborDay, USThanksgivingDay,
+            Holiday("Christmas", month=12, day=25, observance=nearest_workday),
+        ]
+    hols = _NYSE().holidays(start, end)
+    # NYSE does not close on Friday Dec 31 when New Year's falls on a Saturday
+    return hols[~((hols.month == 12) & (hols.day == 31))]
+
+
+def next_trading_day(index: pd.DatetimeIndex) -> pd.DatetimeIndex:
+    """The scheduled next NYSE session after each date, from the calendar (not from future data)."""
+    from pandas.tseries.offsets import CustomBusinessDay
+    cbd = CustomBusinessDay(holidays=nyse_holidays())
+    return pd.DatetimeIndex([d + cbd for d in index])

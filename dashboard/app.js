@@ -149,6 +149,14 @@ function render() {
     { h: "Date", f: (r) => esc(r.date) }, { h: "Idea", f: (r) => `<b>${d.strategies.some((x) => x.name === r.name) ? `<a href="#strategy=${encodeURIComponent(r.name)}" class="sopen" data-name="${esc(r.name)}">${esc(r.name)}</a>` : esc(r.name)}</b><div class="muted">${esc(r.summary || "")}</div>` },
     { h: "Source", f: (r) => (r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.source || "link")}</a>` : esc(r.source || "")) },
     { h: "Outcome", f: (r) => esc(r.status || "") }], d.research || [], "The daily research run will log ideas here.");
+  const bl = d.backlog || {}, mt = d.multiple_testing || {};
+  const blTotal = Object.values(bl).reduce((a, b) => a + b, 0);
+  if (blTotal) {
+    $("#research").insertAdjacentHTML("afterbegin", `<div class="muted" style="margin-bottom:8px">Backlog: ${blTotal} ideas · ` +
+      Object.entries(bl).map(([k, v]) => `${v} ${esc(k)}`).join(" · ") +
+      (mt.trials ? ` · ${mt.trials} strategies tried so far; a backtest Sharpe near ${mt.sharpe_needed_to_beat_luck} is expected from luck alone` : "") +
+      (mt.flagged?.length ? ` · <b>luck warning on ${mt.flagged.map(esc).join(", ")}</b>` : "") + `</div>`);
+  }
 
   document.querySelectorAll("a.sopen").forEach((a) => (a.onclick = (e) => { e.preventDefault(); openStrategy(a.dataset.name); }));
 
@@ -238,7 +246,8 @@ function renderDetail() {
         ["Max drawdown", pct(b.max_drawdown), "≤ " + pct(th.backtest.max_drawdown, 0), -b.max_drawdown <= th.backtest.max_drawdown],
         ["Trades", b.trades ?? "–", "≥ " + th.backtest.min_trades, b.trades >= th.backtest.min_trades],
         ["Win rate", pct(b.win_rate)], ["Avg trade", pct(b.avg_trade, 2)], ["Profit factor", num(b.profit_factor)], ["Avg hold", num(b.avg_hold_days, 1) + " days"],
-        ["Best / worst day", pct(b.best_day) + " / " + pct(b.worst_day)], ["Years tested", b.years ?? "–"]])}</div>
+        ["Best / worst day", pct(b.best_day) + " / " + pct(b.worst_day)], ["Years tested", b.years ?? "–"],
+        ["Deflated Sharpe (luck-adjusted)", s.dsr == null ? "–" : num(s.dsr) + (s.luck_flag ? " ⚠ luck warning" : "")]])}</div>
       <div><h4>Returns by year</h4>${yearBars(s.yearly || {})}</div>
       <div><h4>By market regime (the combiner uses this)</h4>${table([{ h: "Regime", f: (r) => r[0].replace("_", " · ") }, { h: "Days", num: 1, f: (r) => r[1].days },
         { h: "Sharpe", num: 1, f: (r) => num(r[1].sharpe), cls: (r) => cls(r[1].sharpe) }, { h: "Ann. return", num: 1, f: (r) => pct(r[1].ann_return), cls: (r) => cls(r[1].ann_return) }], Object.entries(s.regime_perf || {}))}</div>
@@ -280,7 +289,8 @@ function renderDetail() {
     </section>
 
     <section><h3 class="sec">History</h3>${table([{ h: "When", f: (r) => esc((r.at || "").slice(0, 16).replace("T", " ")) }, { h: "What happened", f: (r) => esc(r.event) }], (s.history || []).slice().reverse())}</section>
-    ${s.code ? `<section><details><summary>Strategy code (${esc(s.file)})</summary><pre class="code">${esc(s.code)}</pre></details></section>` : ""}
+    ${s.code ? `<section><details><summary>Strategy code (${esc(s.file)})</summary><pre class="code">${esc(s.code)}</pre></details></section>`
+      : s.file ? `<section><p class="muted">Strategy code: ${esc(s.file)}</p></section>` : ""}
     </div></div>`;
   el.onclick = (e) => { if (e.target === el) openStrategy(null); };
   $("#close").onclick = () => openStrategy(null);

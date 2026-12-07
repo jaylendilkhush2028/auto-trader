@@ -7,6 +7,8 @@ from . import ledger, risk, state
 from .config import ROOT, settings
 from .strategy import discover
 
+KEEP_FULL_REJECTED = 30
+
 
 def _source(s) -> dict:
     f = getattr(s, "file", None)
@@ -42,7 +44,15 @@ def build() -> dict:
             "live_history": sl.get("history", [])[-120:] if sl else [],
             "history": rec.get("history", [])[-20:], "tested_at": rec.get("tested_at"),
             "rundown": _rundown(rec), **_source(s),
+            "dsr": rec.get("dsr"), "luck_flag": rec.get("luck_flag", False),
         })
+    # With hundreds of backlog tests, keep full charts only for live stages and the best rejects
+    rej = sorted((x for x in strategies if x["stage"] == "rejected"),
+                 key=lambda x: x["backtest"].get("sharpe", 0) or 0, reverse=True)
+    for x in rej[KEEP_FULL_REJECTED:]:
+        x.update(equity={}, trades_recent=[], live_history=[], regime_perf={}, history=x["history"][-3:],
+                 monte_carlo={k: v for k, v in x["monte_carlo"].items() if k != "fan"})
+        x.pop("code", None)
     research = []
     rl = ROOT / "research" / "log.jsonl"
     if rl.exists():
@@ -70,6 +80,7 @@ def build() -> dict:
         "account": state.read("account.json"), "equity_history": state.read("equity_history.json", []),
         "kill": risk.kill_status(), "strategies": strategies, "research": research[::-1],
         "reports": reports, "runs": pipe.get("runs", [])[-30:],
+        "backlog": pipe.get("backlog", {}), "multiple_testing": pipe.get("multiple_testing", {}),
     }
     state.write("dashboard.json", out)
     return out

@@ -1,3 +1,4 @@
+import os
 import sys
 from pathlib import Path
 
@@ -7,6 +8,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+os.environ.setdefault("AUTOTRADER_ML_FAST", "1")  # ML strategies: same logic, tiny training
 
 from autotrader.config import settings  # noqa: E402
 from autotrader.strategy import MarketData  # noqa: E402
@@ -33,3 +35,16 @@ def synthetic(symbols, start="2010-01-01", end="2026-11-30", seed=1):
 def market():
     syms = settings()["universe"]["symbols"]
     return MarketData.from_bars(synthetic(syms))
+
+
+@pytest.fixture(scope="session")
+def wide_market():
+    """Universe + every symbol any strategy or backlog idea uses."""
+    from autotrader import backlog
+    from autotrader.strategy import discover
+    syms = set(settings()["universe"]["symbols"])
+    for _, s in discover():
+        syms |= set(s.symbols)
+    for e in backlog.load():
+        syms |= set(e["symbols"])
+    return MarketData.from_bars(synthetic(sorted(syms)))

@@ -11,8 +11,23 @@ Alpaca **paper** trading bot. Pipeline: `strategies/candidates/` → backtest + 
 - Never loosen pass thresholds in `config/settings.yaml` to get a strategy through.
 - Don't edit files in `state/` by hand; the Actions write them.
 
+## Strategy backlog (500-idea queue)
+- `research/backlog.jsonl` is a queue of ideas: one published rule (`family` in `autotrader/families.py`)
+  applied to one set of ETFs with the source's own settings, plus optional overlays. Built by
+  `research/backlog_seed.py` (re-running only adds new names; it never resets statuses).
+- Every pipeline run calls `backlog.fill()`: it writes the next `research_queue.batch_size` queued ideas into
+  `strategies/candidates/` as small generated files, logs them in `research/log.jsonl`, and after testing
+  copies verdicts back into the backlog (`status`, `result`). No manual step needed.
+- Multiple-testing guard: `state/pipeline.json` -> `multiple_testing` holds the trial count and the Sharpe
+  expected from luck alone; every record gets a deflated Sharpe (`dsr`). A pass with `dsr` < 0.95 gets
+  `luck_flag: true` and a history note. It is reported, not a gate (Jaylen decides if it becomes one).
+- Generated files are named after the backlog entry; never use the `ml_` prefix (the ML generator owns it).
+
 ## Daily research routine
 1. `git pull`. Read `research/log.jsonl` and every file in `strategies/*/` so you don't repeat ideas.
+   Also read `research/backlog.jsonl` (queued + tested ideas, with results) and `multiple_testing` in
+   `state/pipeline.json`. When fewer than 100 ideas are `queued`, add new ones: new families in
+   `autotrader/families.py` + entries via `research/backlog_seed.py`, or hand-written candidates.
 2. Search the web for 1–3 NEW, testable, daily-bar strategy ideas for liquid US ETFs (SSRN, arXiv q-fin,
    Quantpedia, Alpha Architect, Allocate Smartly, QuantifiedStrategies, Robot Wealth, books/papers).
    Prefer ideas with a stated economic reason and published out-of-sample evidence.
@@ -24,7 +39,7 @@ Alpaca **paper** trading bot. Pipeline: `strategies/candidates/` → backtest + 
 5. `python -m pytest -q tests` must pass (the no-look-ahead test covers new strategies).
 6. Commit to `main` and push. The push triggers the pipeline Action, which backtests on real data
    (this sandbox can't reach market data). Next day, check `state/pipeline.json` for the verdicts.
-7. Report: ideas added, yesterday's verdicts, any new rundowns in `reports/`, any strategy approved,
+7. Report: ideas added, yesterday's verdicts, backlog progress (queued / tested), trial count and any luck flags, any new rundowns in `reports/`, any strategy approved,
    and anything the kill switch / risk notes in `state/account.json` show.
 
 ## Commands

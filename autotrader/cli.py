@@ -15,6 +15,9 @@ def main(argv=None):
     tp.add_argument("--force", action="store_true", help="trade even if not near the close")
     bp = sub.add_parser("backtest", help="test one strategy file without moving it")
     bp.add_argument("path")
+    qp = sub.add_parser("queue", help="move the next backlog ideas into strategies/candidates/")
+    qp.add_argument("--n", type=int, default=None, help="how many backlog ideas should be waiting")
+    sub.add_parser("backlog", help="summarise research/backlog.jsonl")
     sub.add_parser("dashboard", help="rebuild state/dashboard.json")
     sub.add_parser("snapshot", help="write a single self-contained dashboard file to dist/dashboard.html")
     sv = sub.add_parser("serve", help="serve the dashboard locally")
@@ -23,6 +26,11 @@ def main(argv=None):
     kp.add_argument("reason", nargs="?", default="manual")
     sub.add_parser("unkill", help="re-enable trading")
     sub.add_parser("status", help="print kill switch + account snapshot")
+    mp = sub.add_parser("ml-generate", help="design + screen neural-net strategies into candidates/")
+    mp.add_argument("--budget-minutes", type=float, default=10)
+    mp.add_argument("--max-designs", type=int, default=120)
+    mp.add_argument("--max-new", type=int, default=2)
+    mp.add_argument("--seed", type=int, default=None)
     a = p.parse_args(argv)
 
     if a.cmd == "pipeline":
@@ -45,6 +53,12 @@ def main(argv=None):
         data = load_market()
         out = test_strategy(s, data, classify(data.close[settings()["universe"]["benchmark"]]))
         print(json.dumps(out, indent=1, default=str))
+    elif a.cmd == "queue":
+        from . import backlog
+        print(json.dumps(backlog.fill(a.n), indent=1))
+    elif a.cmd == "backlog":
+        from . import backlog, state
+        print(json.dumps(backlog.sync(state.read("pipeline.json", {"strategies": {}})), indent=1))
     elif a.cmd == "dashboard":
         from . import dashboard_data
         dashboard_data.build()
@@ -70,6 +84,10 @@ def main(argv=None):
         from . import risk
         risk.reset()
         print("Kill switch OFF.")
+    elif a.cmd == "ml-generate":
+        from .ml import generator
+        print(json.dumps(generator.run(budget_minutes=a.budget_minutes, max_designs=a.max_designs,
+                                       max_new=a.max_new, seed=a.seed), indent=1))
     elif a.cmd == "status":
         from . import risk, state
         print(json.dumps({"kill": risk.kill_status(), "account": state.read("account.json").get("account")}, indent=1))

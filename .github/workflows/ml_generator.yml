@@ -1,0 +1,44 @@
+name: ML strategy generator
+# Designs neural-net strategies, screens them on randomized leak-safe date splits plus an
+# untouched recent holdout, and commits survivors to strategies/candidates/ml_*.py.
+# The scheduled pipeline run (22:17 UTC) then backtests them like any other candidate.
+# Budget: ~10 min of compute per weekday, inside the free Actions allowance.
+on:
+  schedule:
+    - cron: "41 21 * * 1-5"      # weekdays, before the pipeline run
+  workflow_dispatch:
+    inputs:
+      budget_minutes:
+        description: "Compute budget (minutes)"
+        default: "10"
+permissions:
+  contents: write
+concurrency:
+  group: state-writer
+  cancel-in-progress: false
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/cache@v5
+        with:
+          path: data/cache
+          key: bars-${{ github.run_id }}
+          restore-keys: bars-
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q tests
+      - name: Generate and screen ML strategies
+        run: python -m autotrader ml-generate --budget-minutes ${{ inputs.budget_minutes || '10' }}
+      - name: Commit results
+        run: |
+          git config user.name "autotrader-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/ml strategies/candidates
+          [ -f research/ml_log.jsonl ] && git add research/ml_log.jsonl
+          git diff --cached --quiet || git commit -m "ml: generated strategies $(date -u +%F) [skip ci]"
+          git pull --rebase -X ours origin main || true
+          git push
