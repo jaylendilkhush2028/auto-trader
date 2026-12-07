@@ -1,0 +1,17 @@
+"""Backlog idea #1079 (breadth_scaled). Generated from research/backlog.jsonl.
+
+SPY weight = share of countries above their 200-day (in quarter steps), the rest in IEF on  | mutation: add overlay (half size in high-volatility markets) | mutation: n 200 -> 100.
+Why it might work: other markets (credit, bonds, breadth, volatility) signal risk before stocks fall.
+"""
+from autotrader.families import BacklogStrategy
+
+
+class Idea(BacklogStrategy):
+    backlog_id = 1079
+    family = "breadth_scaled"
+    description = "SPY weight = share of countries above their 200-day (in quarter steps), the rest in IEF on  | mutation: add overlay (half size in high-volatility markets) | mutation: n 200 -> 100."
+    source = "Keller & Keuning, 'Protective Asset Allocation' (2016): breadth-scaled exposure https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2759734"
+    symbols = ["EWJ", "EWG", "EWU", "EWC", "EWA", "EWH", "EWS", "EWT", "EWY", "EWZ", "EWW", "EWL", "EWP", "EWQ", "EWI", "EWN", "EWD", "FXI", "SPY", "IEF"]
+    trade_symbols = ["SPY", "IEF"]
+    params = {'members': ['EWJ', 'EWG', 'EWU', 'EWC', 'EWA', 'EWH', 'EWS', 'EWT', 'EWY', 'EWZ', 'EWW', 'EWL', 'EWP', 'EWQ', 'EWI', 'EWN', 'EWD', 'FXI'], 'n': 100}
+    overlays = ['crash_vol']
