@@ -87,11 +87,12 @@ It does nothing until one host's secrets exist:
 - Netlify: `NETLIFY_AUTH_TOKEN` + `NETLIFY_SITE_ID`.
 Set the repo variable `DASHBOARD_URL` to the site's address so alerts link to it.
 
-## Alerts (Discord / Telegram)
+## Alerts (Discord / Telegram / email)
 Pings when a strategy passes the tests, is approved, or fails its forward test; when the paper account
 falls 1%+ in a day or crosses a new 5% drawdown step; when a sleeve loses 2%+ in a day; when the kill
 switch trips or an order fails; and when any Action run fails. Each alert fires once (`state/alerts.json`).
-Secrets: `DISCORD_WEBHOOK_URL`, or `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` (both work together).
+Secrets: `DISCORD_WEBHOOK_URL`; `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`; and/or email via `SMTP_USERNAME` +
+`SMTP_PASSWORD` (a Gmail app password) + `ALERT_EMAIL_TO` (repo variables `SMTP_HOST`/`SMTP_PORT` for non-Gmail). Any mix works.
 No secrets = no alerts. Thresholds live under `alerts:` in `config/settings.yaml`. Test with
 Actions → "Send test alert" → Run workflow, or locally `python -m autotrader notify --test`.
 

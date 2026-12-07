@@ -3,6 +3,8 @@
 Channels come only from environment variables (GitHub Actions secrets):
   DISCORD_WEBHOOK_URL                    -> Discord channel webhook
   TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID  -> Telegram bot message
+  SMTP_USERNAME + SMTP_PASSWORD + ALERT_EMAIL_TO -> email (Gmail by default; SMTP_HOST / SMTP_PORT
+                                           to use another provider; ALERT_EMAIL_TO may list several, comma-separated)
 With none set, every function here is a silent no-op. Sending never raises, so an alert
 problem can't break a pipeline or trading run.
 
@@ -26,7 +28,33 @@ def channels() -> list[str]:
         out.append("discord")
     if os.environ.get("TELEGRAM_BOT_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID"):
         out.append("telegram")
+    if os.environ.get("SMTP_USERNAME") and os.environ.get("SMTP_PASSWORD") and os.environ.get("ALERT_EMAIL_TO"):
+        out.append("email")
     return out
+
+
+def _email(subject: str, body: str) -> None:
+    import smtplib
+    import ssl
+    from email.message import EmailMessage
+    user = os.environ["SMTP_USERNAME"]
+    host = os.environ.get("SMTP_HOST") or "smtp.gmail.com"
+    port = int(os.environ.get("SMTP_PORT") or 465)
+    msg = EmailMessage()
+    msg["Subject"] = subject[:200]
+    msg["From"] = f"Auto Trader <{user}>"
+    msg["To"] = os.environ["ALERT_EMAIL_TO"]
+    msg.set_content(body)
+    ctx = ssl.create_default_context()
+    if port == 465:
+        with smtplib.SMTP_SSL(host, port, context=ctx, timeout=20) as s:
+            s.login(user, os.environ["SMTP_PASSWORD"])
+            s.send_message(msg)
+    else:
+        with smtplib.SMTP(host, port, timeout=20) as s:
+            s.starttls(context=ctx)
+            s.login(user, os.environ["SMTP_PASSWORD"])
+            s.send_message(msg)
 
 
 def _post(url: str, payload: dict) -> None:
@@ -50,6 +78,8 @@ def send(title: str, lines: list[str] | None = None) -> list[str]:
                 body = text if len(text) <= 1900 else text[:1890] + "\n…"
                 _post(os.environ["DISCORD_WEBHOOK_URL"], {"content": body, "username": "Auto Trader",
                                                           "allowed_mentions": {"parse": []}})
+            elif ch == "email":
+                _email(f"[Auto Trader] {title}", "\n".join(lines) + "\n\n(Paper trading. Sent by the auto-trader GitHub Actions.)")
             else:
                 plain = text.replace("**", "")
                 _post(f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/sendMessage",

@@ -100,7 +100,7 @@ def main(argv=None):
                                "strategy passes, the paper account loses money, or a run fails."])
         else:
             p.error("notify needs --test or --failed")
-        print("sent to: " + (", ".join(sent) if sent else "nothing (no DISCORD_WEBHOOK_URL / TELEGRAM_* secrets set)"))
+        print("sent to: " + (", ".join(sent) if sent else "nothing (no DISCORD_WEBHOOK_URL / TELEGRAM_* / SMTP_* secrets set, or the send failed)"))
     elif a.cmd == "serve":
         import functools
         import http.server

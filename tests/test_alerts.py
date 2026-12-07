@@ -90,3 +90,36 @@ def test_site_build(tmp_state):
     out = Path(dashboard_data.site())
     assert {"index.html", "app.js", "style.css", "dashboard.json"} <= {p.name for p in out.iterdir()}
     assert "strategies" in json.loads((out / "dashboard.json").read_text())
+
+
+def test_email_channel(sent, monkeypatch):
+    mails = []
+    monkeypatch.setattr(alerts, "_email", lambda subj, body: mails.append((subj, body)))
+    monkeypatch.setenv("SMTP_USERNAME", "bot@example.com")
+    monkeypatch.setenv("SMTP_PASSWORD", "x")
+    assert "email" not in alerts.channels()  # needs a recipient too
+    monkeypatch.setenv("ALERT_EMAIL_TO", "me@example.com")
+    assert alerts.send("Strategy passed: s1", ["Sharpe 1.30"]) == ["email"]
+    assert mails == [("[Auto Trader] Strategy passed: s1", mails[0][1])] and "Sharpe 1.30" in mails[0][1]
+
+
+def test_email_message_built(monkeypatch):
+    import smtplib
+    got = {}
+
+    class FakeSMTP:
+        def __init__(self, host, port, context=None, timeout=None):
+            got["host"], got["port"] = host, port
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def login(self, u, p): got["login"] = u
+        def send_message(self, m): got["msg"] = m
+
+    monkeypatch.setattr(smtplib, "SMTP_SSL", FakeSMTP)
+    for k, v in {"SMTP_USERNAME": "bot@example.com", "SMTP_PASSWORD": "x", "ALERT_EMAIL_TO": "a@x.com, b@x.com"}.items():
+        monkeypatch.setenv(k, v)
+    monkeypatch.delenv("SMTP_HOST", raising=False)
+    monkeypatch.delenv("SMTP_PORT", raising=False)
+    alerts._email("Subj", "Body")
+    assert got["host"] == "smtp.gmail.com" and got["port"] == 465 and got["login"] == "bot@example.com"
+    assert got["msg"]["To"] == "a@x.com, b@x.com" and got["msg"]["Subject"] == "Subj"
