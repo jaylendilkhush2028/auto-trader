@@ -82,8 +82,9 @@ performance), forward-test progress, paper P&L, positions, orders, combiner allo
 every pipeline / trading / ML run, plus hourly while the market is open (a read-only account refresh,
 `python -m autotrader refresh`, which never trades or commits). Open pages re-fetch the data every 5 minutes.
 It does nothing until one host's secrets exist:
-- Cloudflare Pages: `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` (repo variable `PAGES_PROJECT`, default `auto-trader`).
-  The site URL is public but unlisted; put Cloudflare Access (Zero Trust, free) in front to require an email login.
+- Cloudflare: `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit + Account Settings: Read) + `CLOUDFLARE_ACCOUNT_ID`.
+  Published as an assets-only Worker at `https://auto-trader.<subdomain>.workers.dev` (repo variable `PAGES_PROJECT`
+  renames it). Put Cloudflare Access (Zero Trust, free) in front to require an email login.
 - Netlify: `NETLIFY_AUTH_TOKEN` + `NETLIFY_SITE_ID`.
 Set the repo variable `DASHBOARD_URL` to the site's address so alerts link to it.
 
