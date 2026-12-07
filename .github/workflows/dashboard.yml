@@ -3,7 +3,8 @@ name: Publish dashboard
 # Runs after every pipeline / trading / ML run, and hourly while the US market is open
 # (refreshes the paper account + positions; never trades, never commits).
 # Does nothing until ONE host's secrets exist:
-#   Cloudflare Pages: CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID  (optional repo variable PAGES_PROJECT, default auto-trader)
+#   Cloudflare: CLOUDFLARE_API_TOKEN (Workers Scripts: Edit + Account Settings: Read) + CLOUDFLARE_ACCOUNT_ID
+#               (optional repo variable PAGES_PROJECT, default auto-trader)
 #   Netlify:          NETLIFY_AUTH_TOKEN + NETLIFY_SITE_ID
 on:
   workflow_run:
@@ -52,14 +53,15 @@ jobs:
       - name: Build site
         if: steps.host.outputs.host != 'none'
         run: python -m autotrader site
-      - name: Deploy to Cloudflare Pages
+      - name: Deploy to Cloudflare (Workers static assets)
+        # Cloudflare's Pages API isn't available on this account (error 7003), so the site is
+        # published as an assets-only Worker at https://<PAGES_PROJECT>.<subdomain>.workers.dev
         if: steps.host.outputs.host == 'cloudflare'
         run: |
-          npx --yes wrangler whoami || true
-          if ! npx --yes wrangler pages project list | grep -qw "$PAGES_PROJECT"; then
-            npx --yes wrangler pages project create "$PAGES_PROJECT" --production-branch main
-          fi
-          npx --yes wrangler pages deploy dist/site --project-name "$PAGES_PROJECT" --branch main --commit-dirty=true
+          set -o pipefail
+          npx --yes wrangler deploy --assets dist/site --name "$PAGES_PROJECT" \
+            --compatibility-date 2026-12-01 | tee deploy.log
+          grep -Eo 'https://[^ ]+workers\.dev' deploy.log | head -1 | sed 's/^/::notice::Dashboard published at /' || true
       - name: Deploy to Netlify
         if: steps.host.outputs.host == 'netlify'
         run: npx --yes netlify-cli deploy --dir dist/site --prod --site "$NETLIFY_SITE_ID" --auth "$NETLIFY_AUTH_TOKEN"
