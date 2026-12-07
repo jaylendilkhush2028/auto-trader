@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07T02:11:14Z",
+ "generated": "2026-12-07T02:13:20Z",
  "config": {
   "capital": 100000,
   "paper": true,
@@ -32,7 +32,119 @@
    "flatten_on_kill": true
   }
  },
- "account": {},
+ "account": {
+  "at": "2026-12-07T02:13:20Z",
+  "account": {
+   "equity": 100000,
+   "last_equity": 100000,
+   "paper": true,
+   "simulated": true
+  },
+  "regime": {
+   "regime": "bear_volatile",
+   "as_of": "2026-12-04",
+   "price": 728.0800170898438,
+   "sma": 732.4203869628906,
+   "vol": 0.27778079029634223,
+   "history": {
+    "2026-08-20": "bull_volatile",
+    "2026-08-21": "bull_volatile",
+    "2026-08-24": "bull_volatile",
+    "2026-08-25": "bull_volatile",
+    "2026-08-26": "bull_calm",
+    "2026-08-27": "bull_calm",
+    "2026-08-28": "bull_calm",
+    "2026-08-31": "bull_calm",
+    "2026-09-01": "bull_calm",
+    "2026-09-02": "bull_calm",
+    "2026-09-03": "bull_calm",
+    "2026-09-04": "bull_calm",
+    "2026-09-08": "bull_calm",
+    "2026-09-09": "bull_calm",
+    "2026-09-10": "bull_calm",
+    "2026-09-11": "bull_calm",
+    "2026-09-14": "bull_calm",
+    "2026-09-15": "bull_calm",
+    "2026-09-16": "bull_calm",
+    "2026-09-17": "bull_calm",
+    "2026-09-18": "bull_calm",
+    "2026-09-21": "bull_calm",
+    "2026-09-22": "bull_calm",
+    "2026-09-23": "bull_calm",
+    "2026-09-24": "bull_calm",
+    "2026-09-25": "bull_calm",
+    "2026-09-28": "bull_calm",
+    "2026-09-29": "bull_calm",
+    "2026-09-30": "bull_calm",
+    "2026-10-01": "bull_calm",
+    "2026-10-02": "bull_calm",
+    "2026-10-05": "bull_calm",
+    "2026-10-06": "bull_calm",
+    "2026-10-07": "bull_calm",
+    "2026-10-08": "bull_calm",
+    "2026-10-09": "bull_calm",
+    "2026-10-12": "bull_calm",
+    "2026-10-13": "bull_calm",
+    "2026-10-14": "bull_calm",
+    "2026-10-15": "bull_calm",
+    "2026-10-16": "bull_calm",
+    "2026-10-19": "bull_calm",
+    "2026-10-20": "bull_calm",
+    "2026-10-21": "bull_calm",
+    "2026-10-22": "bull_calm",
+    "2026-10-23": "bull_calm",
+    "2026-10-26": "bull_calm",
+    "2026-10-27": "bull_calm",
+    "2026-10-28": "bull_calm",
+    "2026-10-29": "bull_calm",
+    "2026-10-30": "bull_calm",
+    "2026-11-02": "bull_calm",
+    "2026-11-03": "bull_calm",
+    "2026-11-04": "bull_volatile",
+    "2026-11-05": "bull_volatile",
+    "2026-11-06": "bull_volatile",
+    "2026-11-09": "bull_volatile",
+    "2026-11-10": "bull_volatile",
+    "2026-11-11": "bull_volatile",
+    "2026-11-12": "bull_volatile",
+    "2026-11-13": "bull_volatile",
+    "2026-11-16": "bull_volatile",
+    "2026-11-17": "bull_volatile",
+    "2026-11-18": "bull_volatile",
+    "2026-11-19": "bear_volatile",
+    "2026-11-20": "bear_volatile",
+    "2026-11-23": "bear_volatile",
+    "2026-11-24": "bear_volatile",
+    "2026-11-25": "bear_volatile",
+    "2026-11-27": "bear_volatile",
+    "2026-11-30": "bull_volatile",
+    "2026-12-01": "bull_volatile",
+    "2026-12-02": "bull_volatile",
+    "2026-12-03": "bull_volatile",
+    "2026-12-04": "bear_volatile"
+   }
+  },
+  "last_run": {
+   "at": "2026-12-07T02:13:16Z",
+   "orders": [],
+   "notes": [
+    "no Alpaca keys: simulated mode (virtual ledgers only, no orders)"
+   ],
+   "dry_run": false,
+   "allocation": {
+    "weights": {},
+    "benched": {},
+    "notes": [
+     "no approved strategies yet"
+    ]
+   },
+   "targets": {}
+  },
+  "kill": {
+   "killed": false,
+   "reason": ""
+  }
+ },
  "equity_history": [],
  "kill": {
   "killed": false,
