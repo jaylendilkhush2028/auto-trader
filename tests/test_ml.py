@@ -78,6 +78,7 @@ def test_generator_end_to_end(tmp_path, monkeypatch):
     monkeypatch.setitem(generator.SCREEN, "min_median_sharpe", -99)   # force finalists for the test
     monkeypatch.setitem(generator.SCREEN, "min_pct_positive", 0)
     monkeypatch.setitem(generator.SCREEN, "must_beat_buy_hold", False)
+    monkeypatch.setitem(generator.SCREEN, "min_trades_per_year", 0)
     monkeypatch.setitem(generator.HOLDOUT, "min_sharpe", -99)
     monkeypatch.setitem(generator.HOLDOUT, "max_drawdown", 1.0)
     out = generator.run(data=data, budget_minutes=2, max_designs=4, max_new=1, seed=1,
@@ -104,3 +105,8 @@ def test_prediction_on_refit_day_ignores_the_future(market):
     a = engine.walk_forward(ds, p)[r]
     b = engine.walk_forward(engine.build(_truncate(data, cut), p), p)[r]
     assert np.allclose(a, b, equal_nan=True)
+
+
+def test_entries_counts_round_trips():
+    held = np.array([[0, 1], [1, 1], [1, 0], [0, 0], [1, 1]], float)
+    assert cv._entries(held) == 4   # two entries in each column
