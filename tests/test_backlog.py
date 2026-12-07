@@ -57,7 +57,11 @@ def test_fill_tops_up_candidates(tmp_path, monkeypatch):
     for st in ("candidates", "forward_test", "approved", "rejected"):
         (tmp_path / "strategies" / st).mkdir(parents=True)
     bl, log = tmp_path / "backlog.jsonl", tmp_path / "log.jsonl"
-    bl.write_text("".join(json.dumps(e) + "\n" for e in ENTRIES[:10]))
+    # fresh copies: the live backlog's statuses change as the pipeline tests ideas
+    fresh = [{**e, "status": "queued"} for e in ENTRIES[:10]]
+    for e in fresh:
+        e.pop("result", None)
+    bl.write_text("".join(json.dumps(e) + "\n" for e in fresh))
     monkeypatch.setattr(backlog, "FILE", bl)
     monkeypatch.setattr(backlog, "LOG", log)
     monkeypatch.setattr(backlog, "STRATEGY_DIR", tmp_path / "strategies")
