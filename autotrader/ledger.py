@@ -10,14 +10,15 @@ from . import state
 from .config import settings
 
 FILE = "ledger.json"
+INTRADAY_FILE = "intraday_ledger.json"   # intraday strategies' accounts, written only by the intraday runner
 
 
-def load() -> dict:
-    return state.read(FILE, {"sleeves": {}})
+def load(file: str = FILE) -> dict:
+    return state.read(file, {"sleeves": {}})
 
 
-def save(led: dict) -> None:
-    state.write(FILE, led)
+def save(led: dict, file: str = FILE) -> None:
+    state.write(file, led)
 
 
 def open_sleeve(led: dict, name: str, capital: float, purpose: str) -> None:
@@ -30,10 +31,11 @@ def value(sleeve: dict, prices: dict[str, float]) -> float:
 
 
 def rebalance(sleeve: dict, weights: dict[str, float], prices: dict[str, float], day: str,
-              whole_shares: bool = True) -> float:
-    """Move the account to target weights at `prices` (whole shares), charging costs. Returns equity."""
+              whole_shares: bool = True, cost_bps: float | None = None) -> float:
+    """Move the account to target weights at `prices` (whole shares), charging costs. Returns equity.
+    `cost_bps` (one-way) overrides the daily backtest cost, e.g. for intraday fills."""
     cfg = settings()["backtest"]
-    cost = (cfg["commission_bps"] + cfg["slippage_bps"]) / 1e4
+    cost = (cfg["commission_bps"] + cfg["slippage_bps"] if cost_bps is None else cost_bps) / 1e4
     eq = value(sleeve, prices)
     new_pos = {}
     traded = 0.0

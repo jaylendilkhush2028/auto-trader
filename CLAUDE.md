@@ -34,12 +34,23 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
   small parameter steps), queued first. `parent` / `generation` fields trace lineage; max 3 generations.
   Every child counts as a trial in the deflated-Sharpe check.
 
+## Intraday strategies (hourly / minute)
+- Set `timeframe = "1h"` (or "30m", "15m", "5m", "1m") on a strategy; `data` then holds regular-hours bars
+  in New York time. Helpers (session open, previous close, VWAP, last-bar mask) are in `autotrader/intraday.py`.
+- Engine: signal at bar close, fill at the NEXT bar's open; `flat_overnight` (default True) exits at the close
+  via MOC. Costs per fill from `intraday.costs` (half spread + slippage + fees, per symbol tier); 2x-cost Sharpe
+  reported. Bar P&L is compounded into daily returns, so every test and threshold is the same as daily.
+- Data: Alpaca SIP bars back to 2016 with keys; without keys Yahoo (~2 years hourly, 60 days 5-30m, 7 days 1m),
+  cached and merged. An intraday idea whose only failure is the 5-year history rule waits in candidates.
+- Forward tests: `python -m autotrader intraday` (hourly Actions workflow `intraday.yml`) or `--loop` on an
+  always-on machine for minute strategies; accounts in `state/intraday_ledger.json` (not touched by trade.yml).
+
 ## Daily research routine
 1. `git pull`. Read `research/log.jsonl` and every file in `strategies/*/` so you don't repeat ideas.
    Also read `research/backlog.jsonl` (queued + tested ideas, with results) and `multiple_testing` in
    `state/pipeline.json`. When fewer than 100 ideas are `queued`, add new ones: new families in
    `autotrader/families.py` + entries via `research/backlog_seed.py`, or hand-written candidates.
-2. Search the web for 1–3 NEW, testable, daily-bar strategy ideas for liquid US ETFs (SSRN, arXiv q-fin,
+2. Search the web for 1–3 NEW, testable strategy ideas (daily or intraday bars) for liquid US ETFs (SSRN, arXiv q-fin,
    Quantpedia, Alpha Architect, Allocate Smartly, QuantifiedStrategies, Robot Wealth, books/papers).
    Prefer ideas with a stated economic reason and published out-of-sample evidence.
 3. Implement each as `strategies/candidates/<snake_name>.py` by copying `strategies/_template.py`.

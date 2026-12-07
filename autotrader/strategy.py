@@ -44,6 +44,10 @@ class Strategy:
     symbols: list[str] = []     # empty = whole universe
     rebalance: str = "daily"    # informational
     params: dict = {}
+    # Bar size. "1d" = daily (default). Intraday: "1h", "30m", "15m", "5m", "1m" - then `data` holds
+    # bars in New York time (regular hours) and helpers live in autotrader/intraday.py.
+    timeframe: str = "1d"
+    flat_overnight: bool = True  # intraday only: close everything at the session close (MOC)
 
     def weights(self, data: MarketData) -> pd.DataFrame:  # pragma: no cover
         raise NotImplementedError
@@ -56,7 +60,8 @@ class Strategy:
 
     def meta(self) -> dict:
         return {"name": self.name, "description": self.description, "source": self.source,
-                "symbols": self.symbols, "rebalance": self.rebalance, "params": self.params}
+                "symbols": self.symbols, "rebalance": self.rebalance, "params": self.params,
+                "timeframe": self.timeframe}
 
 
 def load_file(path: Path) -> Strategy:

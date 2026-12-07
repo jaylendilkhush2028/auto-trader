@@ -7,6 +7,7 @@ from . import ledger, risk, state
 from .combiner import allocate
 from .config import has_alpaca_keys, settings
 from .data import latest_bars_alpaca
+from .intraday import is_intraday
 from .regime import current as current_regime
 from .strategy import MarketData, discover
 
@@ -24,8 +25,9 @@ def run(dry_run: bool = False, force: bool = False) -> dict:
             log["notes"].append(f"skipped: market {'closed' if mins is None else f'closes in {mins:.0f} min'}")
             _snapshot(b, b.account() | {"simulated": False}, state.read("account.json").get("regime", {}), log)
             return log
-    fwd = [s for st, s in discover("forward_test")]
-    appr = [s for st, s in discover("approved")]
+    # intraday strategies trade through `python -m autotrader intraday` (autotrader/intraday_live.py)
+    fwd = [s for st, s in discover("forward_test") if not is_intraday(s)]
+    appr = [s for st, s in discover("approved") if not is_intraday(s)]
     strategies = fwd + appr
     syms = sorted(set(cfg["universe"]["symbols"]) | {cfg["universe"]["benchmark"]}
                   | {x for s in strategies for x in s.symbols})

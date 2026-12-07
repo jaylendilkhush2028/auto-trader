@@ -51,6 +51,21 @@ black_day:
     - {name: "Yen carry unwind",         start: "2024-08-01", end: "2024-08-05"}
     - {name: "Tariff shock",             start: "2025-04-02", end: "2025-04-08"}
 
+intraday:
+  # Hourly / minute strategies (timeframe "1h", "30m", "15m", "5m", "1m"). Same pass thresholds as
+  # daily: bar P&L is summed into daily returns before any test. Data: Alpaca SIP minute bars from
+  # this date when keys exist (free if the request ends 15+ min ago); otherwise Yahoo (~730 days of
+  # hourly, 60 days of 5-30 minute, 7 days of 1-minute bars), cached so history grows each run.
+  start: "2016-01-01"
+  costs:
+    # one-way cost of each fill, in basis points of traded value. Fills happen at the NEXT bar's
+    # open after the signal (or at the close via MOC when going flat for the night).
+    commission_bps: 0.0           # Alpaca charges no commission on US ETFs
+    regulatory_bps: 0.3           # SEC fee + FINRA TAF on sells (charged as half per side)
+    tier1_symbols: [SPY, QQQ, IWM, DIA, TLT, GLD, EFA, EEM, XLF]
+    tier1: {half_spread_bps: 0.5, slippage_bps: 1.0}   # penny-wide spreads, deep books
+    tier2: {half_spread_bps: 1.5, slippage_bps: 2.0}   # everything else
+
 research_queue:
   # Each pipeline run tops strategies/candidates/ up to this many ideas from research/backlog.jsonl.
   batch_size: 150

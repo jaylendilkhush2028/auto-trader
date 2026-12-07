@@ -28,11 +28,12 @@ def build() -> dict:
     cfg = settings()
     pipe = state.read("pipeline.json", {"strategies": {}})
     led = ledger.load()
+    iled = ledger.load(ledger.INTRADAY_FILE)
     strategies = []
     for stage, s in discover():
         rec = pipe["strategies"].get(s.name, {})
         res = state.read_result(s.name)
-        sl = led["sleeves"].get(s.name)
+        sl = led["sleeves"].get(s.name) or iled["sleeves"].get(s.name)
         strategies.append({
             "name": s.name, "stage": stage, "status": rec.get("status", "waiting for first test"),
             "meta": s.meta(), "tests": rec.get("tests", {}), "reasons": rec.get("reasons", []),

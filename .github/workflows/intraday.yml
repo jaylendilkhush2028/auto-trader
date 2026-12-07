@@ -1,0 +1,54 @@
+name: Intraday forward tests (paper, virtual)
+# One pass after each hourly bar closes (bars end at :30 New York = :30 UTC), plus a closing pass.
+# Exits in seconds when no intraday strategy is forward testing, before installing anything.
+# GitHub's cron can start 5-30 minutes late, which is fine for hourly strategies (fills are recorded
+# at the price when the pass actually runs) but NOT for minute strategies: those need
+# `python -m autotrader intraday --loop` on an always-on machine.
+on:
+  schedule:
+    - cron: "34 13-21 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: intraday-writer          # own group + own state files, so it never cancels a pending daily run
+  cancel-in-progress: false
+jobs:
+  intraday:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Any intraday strategy forward testing?
+        id: check
+        run: |
+          if grep -lE '^\s*timeframe\s*=\s*"[0-9]+[mh]"' strategies/forward_test/*.py strategies/approved/*.py 2>/dev/null \
+             || grep -qs '"positions"' state/intraday_ledger.json; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No intraday strategies forward testing; nothing to do."
+          fi
+      - uses: actions/setup-python@v6
+        if: steps.check.outputs.run == 'true'
+        with: { python-version: "3.12", cache: pip }
+      - if: steps.check.outputs.run == 'true'
+        run: pip install -r requirements.txt
+      - name: Intraday pass
+        if: steps.check.outputs.run == 'true'
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        run: python -m autotrader intraday
+      - name: Commit intraday accounts
+        if: steps.check.outputs.run == 'true'
+        run: |
+          git config user.name "autotrader-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/intraday_ledger.json state/intraday_runs.json
+          git diff --cached --quiet && exit 0
+          git commit -m "intraday: accounts $(date -u +%FT%H:%M) [skip ci]"
+          for i in 1 2 3 4; do
+            git pull --rebase origin main && git push && exit 0
+            sleep $((i * 5))
+          done
+          exit 1

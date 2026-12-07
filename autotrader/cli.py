@@ -13,6 +13,8 @@ def main(argv=None):
     tp = sub.add_parser("trade", help="daily trading run (paper)")
     tp.add_argument("--dry-run", action="store_true")
     tp.add_argument("--force", action="store_true", help="trade even if not near the close")
+    ip = sub.add_parser("intraday", help="intraday forward tests: one pass now (or --loop through the session)")
+    ip.add_argument("--loop", action="store_true", help="stay up and run once per bar until the close")
     bp = sub.add_parser("backtest", help="test one strategy file without moving it")
     bp.add_argument("path")
     qp = sub.add_parser("queue", help="move the next backlog ideas into strategies/candidates/")
@@ -46,6 +48,12 @@ def main(argv=None):
         print(json.dumps(summary, indent=1))
         alerts.safe(alerts.after_pipeline, summary)
         dashboard_data.build()
+    elif a.cmd == "intraday":
+        from . import intraday_live
+        if a.loop:
+            intraday_live.loop()
+        else:
+            print(json.dumps(intraday_live.run_once(), indent=1, default=str))
     elif a.cmd == "trade":
         from . import alerts, dashboard_data, trader
         log = trader.run(dry_run=a.dry_run, force=a.force)

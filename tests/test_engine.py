@@ -4,6 +4,7 @@ import pandas as pd
 from autotrader import backtest, blackday, combiner, ledger, montecarlo, risk
 from autotrader.config import settings
 from autotrader.indicators import month_end_mask
+from autotrader.intraday import is_intraday
 from autotrader.pipeline import test_strategy as run_battery
 from autotrader.regime import classify
 from autotrader.strategy import discover
@@ -13,12 +14,13 @@ def all_strategies():
     """Hand-written strategies in every stage, plus generated backlog ideas that are still live.
     Rejected backlog ideas are covered entry-by-entry in test_backlog.py."""
     from autotrader.families import BacklogStrategy
-    return [s for st, s in discover() if not (isinstance(s, BacklogStrategy) and st == "rejected")]
+    return [s for st, s in discover() if not (isinstance(s, BacklogStrategy) and st == "rejected")
+            and not is_intraday(s)]   # intraday strategies are covered in test_intraday.py
 
 
 def live_strategies():
     """The full battery is slow, so run it only on strategies that can still trade."""
-    return [s for st, s in discover() if st != "rejected"]
+    return [s for st, s in discover() if st != "rejected" and not is_intraday(s)]
 
 
 def test_strategies_load():
