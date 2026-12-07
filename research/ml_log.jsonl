@@ -1,0 +1,1 @@
+{"date": "2026-12-07", "name": "ml_qqq_timing_927274f1", "summary": "ML-generated: qqq timing", "cv_median_sharpe": 1.3054999999999999, "holdout": {"from": "2024-12-03", "to": "2026-12-07", "sharpe": 0.57, "max_dd": -0.1173, "total_return": 0.1236, "exposure": 0.561}, "status": "queued for testing"}

@@ -1,0 +1,2074 @@
+{
+ "tried": [
+  "04439d3c",
+  "06d6ee49",
+  "0798e350",
+  "097fd005",
+  "09e0ae4b",
+  "0ef4ead2",
+  "11916eda",
+  "122aa78d",
+  "14ae89ad",
+  "14d56956",
+  "162d0f57",
+  "1706cecf",
+  "18418c3e",
+  "187ca1f6",
+  "1ba66711",
+  "1cc9708c",
+  "21e01d4e",
+  "252810fa",
+  "2b27625e",
+  "2d1bf461",
+  "324c306e",
+  "32c3b8f4",
+  "330d105f",
+  "357825b8",
+  "3787d136",
+  "38f9caa3",
+  "39a543ae",
+  "39fb0667",
+  "424db9b7",
+  "425c1f93",
+  "4846272b",
+  "4be22e10",
+  "4c9fd444",
+  "4e8f150e",
+  "526e91de",
+  "5559816b",
+  "58c17e10",
+  "5a0552ba",
+  "5b12c0ca",
+  "5cebe4b2",
+  "5e676742",
+  "5efcce8a",
+  "5fd02ce9",
+  "62b0bbf1",
+  "6480b6be",
+  "65ec7738",
+  "66b13d34",
+  "69db58f7",
+  "6d33465a",
+  "6eedfd22",
+  "6f04da29",
+  "7215c07e",
+  "7272f407",
+  "751552ac",
+  "7ac15aff",
+  "7be17c59",
+  "805b19b7",
+  "843c9855",
+  "865ed11e",
+  "8ad24c2c",
+  "8ad31dac",
+  "8b3c63ff",
+  "8b98fd66",
+  "8c37b428",
+  "90d47e81",
+  "927274f1",
+  "98ab908d",
+  "9e8cdd1d",
+  "9eac6e48",
+  "a4b79024",
+  "a8007ae0",
+  "ab06ad6a",
+  "b0e89e9d",
+  "b21016bb",
+  "b4396031",
+  "b53a78b6",
+  "b5708c19",
+  "b6d102d9",
+  "b89cf2c2",
+  "ba12677a",
+  "bc2756ad",
+  "bd41426c",
+  "be1d8290",
+  "c021ad90",
+  "c16ca09b",
+  "c1f788b5",
+  "c23a63a1",
+  "c39f84d6",
+  "c6915820",
+  "c7606d77",
+  "c7adbe41",
+  "c8cfd99b",
+  "c950a28c",
+  "cb73466e",
+  "cb9ec883",
+  "cd44e753",
+  "ce6cb946",
+  "d07bd9ee",
+  "d1f5ccb9",
+  "d255dbf2",
+  "d454d86a",
+  "d4bb9f18",
+  "d5ac6455",
+  "d689766e",
+  "da4d83d9",
+  "dc84c7ac",
+  "dd57db84",
+  "e273cbbb",
+  "e7555474",
+  "e878db29",
+  "e96d1c46",
+  "eac094a7",
+  "ee5cc2dd",
+  "ef4f04b7",
+  "f0b29bc9",
+  "f0b89c24",
+  "f134ee4a",
+  "f2084b14",
+  "f2a5d552",
+  "fca3ff8c"
+ ],
+ "holdout_looks": 2,
+ "designs_tested": 120,
+ "runs": [
+  {
+   "at": "2026-12-07T14:37:37Z",
+   "seed": 20261207,
+   "designs": 120,
+   "screen_passed": 15,
+   "holdout_checked": 2,
+   "written": [
+    "ml_qqq_timing_927274f1"
+   ],
+   "minutes": 1.7,
+   "research_period": [
+    "2010-01-04",
+    "2024-12-02"
+   ],
+   "holdout_period": [
+    "2024-12-03",
+    "2026-12-07"
+   ]
+  }
+ ],
+ "last_results": [
+  {
+   "id": "2b27625e",
+   "design": {
+    "universe": "us_equity",
+    "trade": [
+     "SPY",
+     "QQQ",
+     "IWM",
+     "DIA"
+    ],
+    "context": [
+     "SPY",
+     "TLT"
+    ],
+    "mode": "rotation",
+    "top_k": 3,
+    "horizon": 5,
+    "label": "abs",
+    "groups": [
+     "cross_section",
+     "market",
+     "momentum",
+     "reversal",
+     "trend"
+    ],
+    "hidden": [
+     16
+    ],
+    "l2": 0.01,
+    "epochs": 40,
+    "n_models": 1,
+    "threshold": 0.5,
+    "smooth": 5,
+    "vol_target": 0.15,
+    "refit_months": 3,
+    "min_train_days": 756,
+    "max_train_days": 2520,
+    "seed": 279345
+   },
+   "cv": {
+    "folds": [
+     {
+      "kind": "cpcv",
+      "start": "2016-03-24",
+      "sharpe": 2.02,
+      "max_dd": -0.101,
+      "exposure": 0.949,
+      "buy_hold_sharpe": 2.021
+     },
+     {
+      "kind": "cpcv",
+      "start": "2012-09-27",
+      "sharpe": 1.451,
+      "max_dd": -0.1759,
+      "exposure": 0.765,
+      "buy_hold_sharpe": 1.108
+     },
+     {
+      "kind": "cpcv",
+      "start": "2017-12-18",
+      "sharpe": 0.927,
+      "max_dd": -0.1716,
+      "exposure": 0.753,
+      "buy_hold_sharpe": 0.805
+     },
+     {
+      "kind": "cpcv",
+      "start": "2011-01-03",
+      "sharpe": 0.971,
+      "max_dd": -0.153,
+      "exposure": 0.905,
+      "buy_hold_sharpe": 0.942
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2020-10-27",
+      "sharpe": 2.257,
+      "max_dd": -0.0511,
+      "exposure": 0.716,
+      "buy_hold_sharpe": 2.221
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2016-01-13",
+      "sharpe": 1.776,
+      "max_dd": -0.0647,
+      "exposure": 0.904,
+      "buy_hold_sharpe": 1.843
+     }
+    ],
+    "median_sharpe": 1.6135000000000002,
+    "min_sharpe": 0.927,
+    "pct_positive": 1.0,
+    "median_buy_hold": 1.4755,
+    "mean_exposure": 0.832
+   },
+   "screen_passed": true,
+   "holdout": {
+    "from": "2024-12-03",
+    "to": "2026-12-07",
+    "sharpe": 0.477,
+    "max_dd": -0.1595,
+    "total_return": 0.1191,
+    "exposure": 0.878
+   },
+   "holdout_passed": false
+  },
+  {
+   "id": "c16ca09b",
+   "design": {
+    "universe": "spy",
+    "trade": [
+     "SPY"
+    ],
+    "context": [
+     "SPY",
+     "TLT"
+    ],
+    "mode": "timing",
+    "top_k": 1,
+    "horizon": 5,
+    "label": "abs",
+    "groups": [
+     "reversal",
+     "trend",
+     "volume"
+    ],
+    "hidden": [
+     32
+    ],
+    "l2": 0.01,
+    "epochs": 40,
+    "n_models": 3,
+    "threshold": 0.55,
+    "smooth": 1,
+    "vol_target": 0.15,
+    "refit_months": 3,
+    "min_train_days": 756,
+    "max_train_days": 2520,
+    "seed": 364725
+   },
+   "cv": {
+    "folds": [
+     {
+      "kind": "cpcv",
+      "start": "2012-09-26",
+      "sharpe": 1.093,
+      "max_dd": -0.1544,
+      "exposure": 0.942,
+      "buy_hold_sharpe": 1.114
+     },
+     {
+      "kind": "cpcv",
+      "start": "2010-12-31",
+      "sharpe": 0.75,
+      "max_dd": -0.1635,
+      "exposure": 0.676,
+      "buy_hold_sharpe": 0.79
+     },
+     {
+      "kind": "cpcv",
+      "start": "2012-09-26",
+      "sharpe": 1.979,
+      "max_dd": -0.1003,
+      "exposure": 0.94,
+      "buy_hold_sharpe": 2.036
+     },
+     {
+      "kind": "cpcv",
+      "start": "2016-03-23",
+      "sharpe": 1.094,
+      "max_dd": -0.1544,
+      "exposure": 0.937,
+      "buy_hold_sharpe": 1.094
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2020-07-28",
+      "sharpe": 1.763,
+      "max_dd": -0.0688,
+      "exposure": 0.328,
+      "buy_hold_sharpe": 2.271
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2023-01-24",
+      "sharpe": 1.73,
+      "max_dd": -0.0997,
+      "exposure": 0.976,
+      "buy_hold_sharpe": 1.757
+     }
+    ],
+    "median_sharpe": 1.412,
+    "min_sharpe": 0.75,
+    "pct_positive": 1.0,
+    "median_buy_hold": 1.4355,
+    "mean_exposure": 0.7998333333333333
+   },
+   "screen_passed": false
+  },
+  {
+   "id": "c021ad90",
+   "design": {
+    "universe": "qqq",
+    "trade": [
+     "QQQ"
+    ],
+    "context": [
+     "SPY",
+     "TLT"
+    ],
+    "mode": "timing",
+    "top_k": 1,
+    "horizon": 10,
+    "label": "abs",
+    "groups": [
+     "market",
+     "momentum",
+     "reversal",
+     "trend",
+     "volume"
+    ],
+    "hidden": [
+     16
+    ],
+    "l2": 0.0001,
+    "epochs": 40,
+    "n_models": 1,
+    "threshold": 0.5,
+    "smooth": 5,
+    "vol_target": null,
+    "refit_months": 3,
+    "min_train_days": 756,
+    "max_train_days": 2520,
+    "seed": 753261
+   },
+   "cv": {
+    "folds": [
+     {
+      "kind": "cpcv",
+      "start": "2017-12-18",
+      "sharpe": 0.207,
+      "max_dd": -0.3512,
+      "exposure": 0.998,
+      "buy_hold_sharpe": 0.185
+     },
+     {
+      "kind": "cpcv",
+      "start": "2016-03-24",
+      "sharpe": 1.349,
+      "max_dd": -0.2856,
+      "exposure": 0.764,
+      "buy_hold_sharpe": 1.396
+     },
+     {
+      "kind": "cpcv",
+      "start": "2012-09-27",
+      "sharpe": 0.862,
+      "max_dd": -0.228,
+      "exposure": 0.987,
+      "buy_hold_sharpe": 0.976
+     },
+     {
+      "kind": "cpcv",
+      "start": "2014-06-27",
+      "sharpe": 1.312,
+      "max_dd": -0.161,
+      "exposure": 0.993,
+      "buy_hold_sharpe": 1.297
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2016-02-02",
+      "sharpe": 1.581,
+      "max_dd": -0.0786,
+      "exposure": 0.992,
+      "buy_hold_sharpe": 1.629
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2022-11-18",
+      "sharpe": 1.399,
+      "max_dd": -0.1123,
+      "exposure": 0.798,
+      "buy_hold_sharpe": 1.722
+     }
+    ],
+    "median_sharpe": 1.3305,
+    "min_sharpe": 0.207,
+    "pct_positive": 1.0,
+    "median_buy_hold": 1.3464999999999998,
+    "mean_exposure": 0.922
+   },
+   "screen_passed": false
+  },
+  {
+   "id": "eac094a7",
+   "design": {
+    "universe": "qqq",
+    "trade": [
+     "QQQ"
+    ],
+    "context": [
+     "SPY",
+     "TLT"
+    ],
+    "mode": "timing",
+    "top_k": 1,
+    "horizon": 5,
+    "label": "abs",
+    "groups": [
+     "trend",
+     "volume"
+    ],
+    "hidden": [
+     32
+    ],
+    "l2": 0.001,
+    "epochs": 40,
+    "n_models": 1,
+    "threshold": 0.5,
+    "smooth": 3,
+    "vol_target": 0.15,
+    "refit_months": 3,
+    "min_train_days": 756,
+    "max_train_days": 2520,
+    "seed": 772844
+   },
+   "cv": {
+    "folds": [
+     {
+      "kind": "cpcv",
+      "start": "2012-09-26",
+      "sharpe": 1.657,
+      "max_dd": -0.1023,
+      "exposure": 0.973,
+      "buy_hold_sharpe": 1.767
+     },
+     {
+      "kind": "cpcv",
+      "start": "2014-06-26",
+      "sharpe": 0.982,
+      "max_dd": -0.1391,
+      "exposure": 0.74,
+      "buy_hold_sharpe": 1.005
+     },
+     {
+      "kind": "cpcv",
+      "start": "2012-09-26",
+      "sharpe": 0.703,
+      "max_dd": -0.2156,
+      "exposure": 0.806,
+      "buy_hold_sharpe": 0.374
+     },
+     {
+      "kind": "cpcv",
+      "start": "2014-06-26",
+      "sharpe": 0.289,
+      "max_dd": -0.2156,
+      "exposure": 0.761,
+      "buy_hold_sharpe": 0.133
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2017-02-16",
+      "sharpe": 1.936,
+      "max_dd": -0.092,
+      "exposure": 0.981,
+      "buy_hold_sharpe": 1.986
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2017-03-21",
+      "sharpe": 1.809,
+      "max_dd": -0.092,
+      "exposure": 0.949,
+      "buy_hold_sharpe": 1.945
+     }
+    ],
+    "median_sharpe": 1.3195000000000001,
+    "min_sharpe": 0.289,
+    "pct_positive": 1.0,
+    "median_buy_hold": 1.386,
+    "mean_exposure": 0.8683333333333333
+   },
+   "screen_passed": false
+  },
+  {
+   "id": "927274f1",
+   "design": {
+    "universe": "qqq",
+    "trade": [
+     "QQQ"
+    ],
+    "context": [
+     "SPY",
+     "TLT"
+    ],
+    "mode": "timing",
+    "top_k": 1,
+    "horizon": 21,
+    "label": "abs",
+    "groups": [
+     "reversal",
+     "trend",
+     "volatility",
+     "volume"
+    ],
+    "hidden": [
+     16
+    ],
+    "l2": 0.001,
+    "epochs": 20,
+    "n_models": 3,
+    "threshold": 0.5,
+    "smooth": 1,
+    "vol_target": 0.1,
+    "refit_months": 3,
+    "min_train_days": 756,
+    "max_train_days": 2520,
+    "seed": 6933
+   },
+   "cv": {
+    "folds": [
+     {
+      "kind": "cpcv",
+      "start": "2012-09-27",
+      "sharpe": 0.844,
+      "max_dd": -0.119,
+      "exposure": 0.686,
+      "buy_hold_sharpe": 0.976
+     },
+     {
+      "kind": "cpcv",
+      "start": "2011-01-03",
+      "sharpe": 1.189,
+      "max_dd": -0.0976,
+      "exposure": 0.463,
+      "buy_hold_sharpe": 1.07
+     },
+     {
+      "kind": "cpcv",
+      "start": "2012-09-27",
+      "sharpe": 1.619,
+      "max_dd": -0.0737,
+      "exposure": 0.659,
+      "buy_hold_sharpe": 1.785
+     },
+     {
+      "kind": "cpcv",
+      "start": "2017-12-18",
+      "sharpe": 0.292,
+      "max_dd": -0.1514,
+      "exposure": 0.552,
+      "buy_hold_sharpe": 0.185
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2016-04-22",
+      "sharpe": 1.422,
+      "max_dd": -0.0631,
+      "exposure": 0.836,
+      "buy_hold_sharpe": 1.935
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2019-10-17",
+      "sharpe": 1.774,
+      "max_dd": -0.0606,
+      "exposure": 0.287,
+      "buy_hold_sharpe": 1.345
+     }
+    ],
+    "median_sharpe": 1.3054999999999999,
+    "min_sharpe": 0.292,
+    "pct_positive": 1.0,
+    "median_buy_hold": 1.2075,
+    "mean_exposure": 0.5805
+   },
+   "screen_passed": true,
+   "holdout": {
+    "from": "2024-12-03",
+    "to": "2026-12-07",
+    "sharpe": 0.57,
+    "max_dd": -0.1173,
+    "total_return": 0.1236,
+    "exposure": 0.561
+   },
+   "holdout_passed": true
+  },
+  {
+   "id": "1ba66711",
+   "design": {
+    "universe": "qqq",
+    "trade": [
+     "QQQ"
+    ],
+    "context": [
+     "SPY",
+     "TLT"
+    ],
+    "mode": "timing",
+    "top_k": 1,
+    "horizon": 10,
+    "label": "abs",
+    "groups": [
+     "momentum",
+     "reversal",
+     "trend"
+    ],
+    "hidden": [
+     16
+    ],
+    "l2": 0.01,
+    "epochs": 20,
+    "n_models": 3,
+    "threshold": 0.52,
+    "smooth": 3,
+    "vol_target": 0.1,
+    "refit_months": 3,
+    "min_train_days": 756,
+    "max_train_days": 2520,
+    "seed": 702952
+   },
+   "cv": {
+    "folds": [
+     {
+      "kind": "cpcv",
+      "start": "2011-01-03",
+      "sharpe": 0.635,
+      "max_dd": -0.0925,
+      "exposure": 0.644,
+      "buy_hold_sharpe": 0.687
+     },
+     {
+      "kind": "cpcv",
+      "start": "2012-09-27",
+      "sharpe": 1.581,
+      "max_dd": -0.0737,
+      "exposure": 0.816,
+      "buy_hold_sharpe": 1.765
+     },
+     {
+      "kind": "cpcv",
+      "start": "2017-12-18",
+      "sharpe": 1.029,
+      "max_dd": -0.119,
+      "exposure": 0.587,
+      "buy_hold_sharpe": 1.281
+     },
+     {
+      "kind": "cpcv",
+      "start": "2019-09-17",
+      "sharpe": 2.023,
+      "max_dd": -0.0536,
+      "exposure": 0.361,
+      "buy_hold_sharpe": 1.518
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2020-12-09",
+      "sharpe": 1.6,
+      "max_dd": -0.0663,
+      "exposure": 0.618,
+      "buy_hold_sharpe": 1.644
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2018-03-15",
+      "sharpe": 0.379,
+      "max_dd": -0.119,
+      "exposure": 0.576,
+      "buy_hold_sharpe": 0.334
+     }
+    ],
+    "median_sharpe": 1.305,
+    "min_sharpe": 0.379,
+    "pct_positive": 1.0,
+    "median_buy_hold": 1.3995,
+    "mean_exposure": 0.6003333333333333
+   },
+   "screen_passed": false
+  },
+  {
+   "id": "5a0552ba",
+   "design": {
+    "universe": "spy",
+    "trade": [
+     "SPY"
+    ],
+    "context": [
+     "SPY",
+     "TLT"
+    ],
+    "mode": "timing",
+    "top_k": 1,
+    "horizon": 21,
+    "label": "abs",
+    "groups": [
+     "momentum",
+     "reversal",
+     "trend",
+     "volatility",
+     "volume"
+    ],
+    "hidden": [
+     16
+    ],
+    "l2": 0.0001,
+    "epochs": 40,
+    "n_models": 3,
+    "threshold": 0.52,
+    "smooth": 3,
+    "vol_target": null,
+    "refit_months": 3,
+    "min_train_days": 756,
+    "max_train_days": 2520,
+    "seed": 886579
+   },
+   "cv": {
+    "folds": [
+     {
+      "kind": "cpcv",
+      "start": "2014-06-27",
+      "sharpe": 0.131,
+      "max_dd": -0.245,
+      "exposure": 0.987,
+      "buy_hold_sharpe": 0.115
+     },
+     {
+      "kind": "cpcv",
+      "start": "2012-09-27",
+      "sharpe": 1.48,
+      "max_dd": -0.0718,
+      "exposure": 0.782,
+      "buy_hold_sharpe": 1.922
+     },
+     {
+      "kind": "cpcv",
+      "start": "2014-06-27",
+      "sharpe": 0.943,
+      "max_dd": -0.1302,
+      "exposure": 0.998,
+      "buy_hold_sharpe": 0.965
+     },
+     {
+      "kind": "cpcv",
+      "start": "2012-09-27",
+      "sharpe": 0.577,
+      "max_dd": -0.245,
+      "exposure": 1.0,
+      "buy_hold_sharpe": 0.578
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2023-07-17",
+      "sharpe": 1.614,
+      "max_dd": -0.0997,
+      "exposure": 0.79,
+      "buy_hold_sharpe": 2.066
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2020-07-29",
+      "sharpe": 1.508,
+      "max_dd": -0.0944,
+      "exposure": 0.298,
+      "buy_hold_sharpe": 2.222
+     }
+    ],
+    "median_sharpe": 1.2115,
+    "min_sharpe": 0.131,
+    "pct_positive": 1.0,
+    "median_buy_hold": 1.4435,
+    "mean_exposure": 0.8091666666666667
+   },
+   "screen_passed": false
+  },
+  {
+   "id": "69db58f7",
+   "design": {
+    "universe": "qqq",
+    "trade": [
+     "QQQ"
+    ],
+    "context": [
+     "SPY",
+     "TLT"
+    ],
+    "mode": "timing",
+    "top_k": 1,
+    "horizon": 5,
+    "label": "abs",
+    "groups": [
+     "reversal",
+     "trend"
+    ],
+    "hidden": [
+     16
+    ],
+    "l2": 0.001,
+    "epochs": 40,
+    "n_models": 3,
+    "threshold": 0.5,
+    "smooth": 1,
+    "vol_target": 0.15,
+    "refit_months": 3,
+    "min_train_days": 756,
+    "max_train_days": 2520,
+    "seed": 150381
+   },
+   "cv": {
+    "folds": [
+     {
+      "kind": "cpcv",
+      "start": "2014-06-26",
+      "sharpe": 1.139,
+      "max_dd": -0.1278,
+      "exposure": 0.929,
+      "buy_hold_sharpe": 1.148
+     },
+     {
+      "kind": "cpcv",
+      "start": "2017-12-15",
+      "sharpe": 1.237,
+      "max_dd": -0.1525,
+      "exposure": 0.835,
+      "buy_hold_sharpe": 1.286
+     },
+     {
+      "kind": "cpcv",
+      "start": "2010-12-31",
+      "sharpe": 1.271,
+      "max_dd": -0.1264,
+      "exposure": 0.898,
+      "buy_hold_sharpe": 1.188
+     },
+     {
+      "kind": "cpcv",
+      "start": "2012-09-26",
+      "sharpe": 1.643,
+      "max_dd": -0.1242,
+      "exposure": 0.736,
+      "buy_hold_sharpe": 1.283
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2014-03-12",
+      "sharpe": 1.141,
+      "max_dd": -0.0742,
+      "exposure": 0.936,
+      "buy_hold_sharpe": 1.257
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2015-10-22",
+      "sharpe": 0.513,
+      "max_dd": -0.1144,
+      "exposure": 0.874,
+      "buy_hold_sharpe": 0.588
+     }
+    ],
+    "median_sharpe": 1.189,
+    "min_sharpe": 0.513,
+    "pct_positive": 1.0,
+    "median_buy_hold": 1.2225,
+    "mean_exposure": 0.8679999999999999
+   },
+   "screen_passed": false
+  },
+  {
+   "id": "0798e350",
+   "design": {
+    "universe": "spy",
+    "trade": [
+     "SPY"
+    ],
+    "context": [
+     "SPY",
+     "TLT"
+    ],
+    "mode": "timing",
+    "top_k": 1,
+    "horizon": 10,
+    "label": "abs",
+    "groups": [
+     "reversal",
+     "volume"
+    ],
+    "hidden": [
+     8
+    ],
+    "l2": 0.001,
+    "epochs": 20,
+    "n_models": 3,
+    "threshold": 0.52,
+    "smooth": 3,
+    "vol_target": null,
+    "refit_months": 3,
+    "min_train_days": 756,
+    "max_train_days": 2520,
+    "seed": 427021
+   },
+   "cv": {
+    "folds": [
+     {
+      "kind": "cpcv",
+      "start": "2011-12-06",
+      "sharpe": 1.071,
+      "max_dd": -0.1191,
+      "exposure": 0.999,
+      "buy_hold_sharpe": 1.097
+     },
+     {
+      "kind": "cpcv",
+      "start": "2011-12-06",
+      "sharpe": 1.043,
+      "max_dd": -0.3372,
+      "exposure": 1.0,
+      "buy_hold_sharpe": 1.044
+     },
+     {
+      "kind": "cpcv",
+      "start": "2015-08-25",
+      "sharpe": 1.594,
+      "max_dd": -0.1282,
+      "exposure": 1.0,
+      "buy_hold_sharpe": 1.595
+     },
+     {
+      "kind": "cpcv",
+      "start": "2013-10-16",
+      "sharpe": 1.234,
+      "max_dd": -0.1616,
+      "exposure": 0.998,
+      "buy_hold_sharpe": 1.259
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2015-04-30",
+      "sharpe": 0.146,
+      "max_dd": -0.1302,
+      "exposure": 1.0,
+      "buy_hold_sharpe": 0.148
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2023-07-28",
+      "sharpe": 1.658,
+      "max_dd": -0.0997,
+      "exposure": 1.0,
+      "buy_hold_sharpe": 1.661
+     }
+    ],
+    "median_sharpe": 1.1524999999999999,
+    "min_sharpe": 0.146,
+    "pct_positive": 1.0,
+    "median_buy_hold": 1.178,
+    "mean_exposure": 0.9994999999999999
+   },
+   "screen_passed": false
+  },
+  {
+   "id": "fca3ff8c",
+   "design": {
+    "universe": "us_equity",
+    "trade": [
+     "SPY",
+     "QQQ",
+     "IWM",
+     "DIA"
+    ],
+    "context": [
+     "SPY",
+     "TLT"
+    ],
+    "mode": "timing",
+    "top_k": 1,
+    "horizon": 5,
+    "label": "abs",
+    "groups": [
+     "market",
+     "reversal",
+     "trend",
+     "volatility",
+     "volume"
+    ],
+    "hidden": [
+     32
+    ],
+    "l2": 0.01,
+    "epochs": 40,
+    "n_models": 3,
+    "threshold": 0.55,
+    "smooth": 5,
+    "vol_target": null,
+    "refit_months": 3,
+    "min_train_days": 756,
+    "max_train_days": 2520,
+    "seed": 443527
+   },
+   "cv": {
+    "folds": [
+     {
+      "kind": "cpcv",
+      "start": "2011-01-03",
+      "sharpe": 0.933,
+      "max_dd": -0.1929,
+      "exposure": 0.894,
+      "buy_hold_sharpe": 0.942
+     },
+     {
+      "kind": "cpcv",
+      "start": "2016-03-24",
+      "sharpe": 2.127,
+      "max_dd": -0.0795,
+      "exposure": 0.833,
+      "buy_hold_sharpe": 2.021
+     },
+     {
+      "kind": "cpcv",
+      "start": "2014-06-27",
+      "sharpe": 0.035,
+      "max_dd": -0.2648,
+      "exposure": 0.999,
+      "buy_hold_sharpe": 0.016
+     },
+     {
+      "kind": "cpcv",
+      "start": "2012-09-27",
+      "sharpe": 1.367,
+      "max_dd": -0.0843,
+      "exposure": 0.761,
+      "buy_hold_sharpe": 1.918
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2014-12-18",
+      "sharpe": 0.118,
+      "max_dd": -0.127,
+      "exposure": 0.993,
+      "buy_hold_sharpe": 0.079
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2014-05-15",
+      "sharpe": 1.494,
+      "max_dd": -0.0714,
+      "exposure": 0.838,
+      "buy_hold_sharpe": 1.414
+     }
+    ],
+    "median_sharpe": 1.15,
+    "min_sharpe": 0.035,
+    "pct_positive": 1.0,
+    "median_buy_hold": 1.178,
+    "mean_exposure": 0.8863333333333334
+   },
+   "screen_passed": false
+  },
+  {
+   "id": "98ab908d",
+   "design": {
+    "universe": "spy",
+    "trade": [
+     "SPY"
+    ],
+    "context": [
+     "SPY",
+     "TLT"
+    ],
+    "mode": "timing",
+    "top_k": 1,
+    "horizon": 10,
+    "label": "abs",
+    "groups": [
+     "market",
+     "volatility"
+    ],
+    "hidden": [
+     16,
+     8
+    ],
+    "l2": 0.01,
+    "epochs": 40,
+    "n_models": 1,
+    "threshold": 0.5,
+    "smooth": 1,
+    "vol_target": 0.15,
+    "refit_months": 3,
+    "min_train_days": 756,
+    "max_train_days": 2520,
+    "seed": 688512
+   },
+   "cv": {
+    "folds": [
+     {
+      "kind": "cpcv",
+      "start": "2011-01-03",
+      "sharpe": 0.961,
+      "max_dd": -0.1619,
+      "exposure": 0.894,
+      "buy_hold_sharpe": 0.992
+     },
+     {
+      "kind": "cpcv",
+      "start": "2012-09-27",
+      "sharpe": 1.688,
+      "max_dd": -0.0718,
+      "exposure": 0.962,
+      "buy_hold_sharpe": 1.922
+     },
+     {
+      "kind": "cpcv",
+      "start": "2017-12-18",
+      "sharpe": 0.188,
+      "max_dd": -0.187,
+      "exposure": 0.838,
+      "buy_hold_sharpe": 0.228
+     },
+     {
+      "kind": "cpcv",
+      "start": "2012-09-27",
+      "sharpe": 1.488,
+      "max_dd": -0.1635,
+      "exposure": 0.756,
+      "buy_hold_sharpe": 1.115
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2015-04-01",
+      "sharpe": 0.154,
+      "max_dd": -0.1191,
+      "exposure": 0.885,
+      "buy_hold_sharpe": 0.246
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2014-02-26",
+      "sharpe": 1.328,
+      "max_dd": -0.0718,
+      "exposure": 0.979,
+      "buy_hold_sharpe": 1.399
+     }
+    ],
+    "median_sharpe": 1.1445,
+    "min_sharpe": 0.154,
+    "pct_positive": 1.0,
+    "median_buy_hold": 1.0535,
+    "mean_exposure": 0.8856666666666667
+   },
+   "screen_passed": true
+  },
+  {
+   "id": "c950a28c",
+   "design": {
+    "universe": "spy",
+    "trade": [
+     "SPY"
+    ],
+    "context": [
+     "SPY",
+     "TLT"
+    ],
+    "mode": "timing",
+    "top_k": 1,
+    "horizon": 10,
+    "label": "abs",
+    "groups": [
+     "market",
+     "reversal",
+     "trend",
+     "volatility",
+     "volume"
+    ],
+    "hidden": [
+     8
+    ],
+    "l2": 0.0001,
+    "epochs": 20,
+    "n_models": 3,
+    "threshold": 0.5,
+    "smooth": 5,
+    "vol_target": null,
+    "refit_months": 3,
+    "min_train_days": 756,
+    "max_train_days": 2520,
+    "seed": 383474
+   },
+   "cv": {
+    "folds": [
+     {
+      "kind": "cpcv",
+      "start": "2012-09-27",
+      "sharpe": 0.577,
+      "max_dd": -0.245,
+      "exposure": 1.0,
+      "buy_hold_sharpe": 0.578
+     },
+     {
+      "kind": "cpcv",
+      "start": "2012-09-27",
+      "sharpe": 0.919,
+      "max_dd": -0.1302,
+      "exposure": 0.998,
+      "buy_hold_sharpe": 0.963
+     },
+     {
+      "kind": "cpcv",
+      "start": "2017-12-18",
+      "sharpe": 1.277,
+      "max_dd": -0.1935,
+      "exposure": 0.984,
+      "buy_hold_sharpe": 1.304
+     },
+     {
+      "kind": "cpcv",
+      "start": "2014-06-27",
+      "sharpe": 0.964,
+      "max_dd": -0.1302,
+      "exposure": 1.0,
+      "buy_hold_sharpe": 0.965
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2017-03-01",
+      "sharpe": 1.514,
+      "max_dd": -0.101,
+      "exposure": 0.905,
+      "buy_hold_sharpe": 1.322
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2014-01-23",
+      "sharpe": 1.525,
+      "max_dd": -0.0727,
+      "exposure": 0.98,
+      "buy_hold_sharpe": 1.204
+     }
+    ],
+    "median_sharpe": 1.1204999999999998,
+    "min_sharpe": 0.577,
+    "pct_positive": 1.0,
+    "median_buy_hold": 1.0845,
+    "mean_exposure": 0.9778333333333334
+   },
+   "screen_passed": true
+  },
+  {
+   "id": "097fd005",
+   "design": {
+    "universe": "qqq",
+    "trade": [
+     "QQQ"
+    ],
+    "context": [
+     "SPY",
+     "TLT"
+    ],
+    "mode": "timing",
+    "top_k": 1,
+    "horizon": 10,
+    "label": "abs",
+    "groups": [
+     "market",
+     "reversal",
+     "trend",
+     "volatility",
+     "volume"
+    ],
+    "hidden": [
+     32
+    ],
+    "l2": 0.0001,
+    "epochs": 20,
+    "n_models": 3,
+    "threshold": 0.5,
+    "smooth": 5,
+    "vol_target": null,
+    "refit_months": 3,
+    "min_train_days": 756,
+    "max_train_days": 2520,
+    "seed": 28320
+   },
+   "cv": {
+    "folds": [
+     {
+      "kind": "cpcv",
+      "start": "2011-01-03",
+      "sharpe": 1.198,
+      "max_dd": -0.161,
+      "exposure": 1.0,
+      "buy_hold_sharpe": 1.199
+     },
+     {
+      "kind": "cpcv",
+      "start": "2014-06-27",
+      "sharpe": 0.166,
+      "max_dd": -0.3245,
+      "exposure": 0.995,
+      "buy_hold_sharpe": 0.116
+     },
+     {
+      "kind": "cpcv",
+      "start": "2012-09-27",
+      "sharpe": 0.289,
+      "max_dd": -0.3531,
+      "exposure": 0.979,
+      "buy_hold_sharpe": 0.348
+     },
+     {
+      "kind": "cpcv",
+      "start": "2014-06-27",
+      "sharpe": 1.116,
+      "max_dd": -0.161,
+      "exposure": 0.977,
+      "buy_hold_sharpe": 1.155
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2019-06-21",
+      "sharpe": 1.123,
+      "max_dd": -0.2358,
+      "exposure": 0.813,
+      "buy_hold_sharpe": 1.014
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2016-02-03",
+      "sharpe": 1.681,
+      "max_dd": -0.0786,
+      "exposure": 0.905,
+      "buy_hold_sharpe": 1.658
+     }
+    ],
+    "median_sharpe": 1.1195,
+    "min_sharpe": 0.166,
+    "pct_positive": 1.0,
+    "median_buy_hold": 1.0845,
+    "mean_exposure": 0.9448333333333334
+   },
+   "screen_passed": true
+  },
+  {
+   "id": "e7555474",
+   "design": {
+    "universe": "us_equity",
+    "trade": [
+     "SPY",
+     "QQQ",
+     "IWM",
+     "DIA"
+    ],
+    "context": [
+     "SPY",
+     "TLT"
+    ],
+    "mode": "rotation",
+    "top_k": 1,
+    "horizon": 5,
+    "label": "abs",
+    "groups": [
+     "cross_section",
+     "market",
+     "momentum",
+     "volume"
+    ],
+    "hidden": [
+     16,
+     8
+    ],
+    "l2": 0.01,
+    "epochs": 40,
+    "n_models": 3,
+    "threshold": 0.52,
+    "smooth": 1,
+    "vol_target": 0.15,
+    "refit_months": 3,
+    "min_train_days": 756,
+    "max_train_days": 2520,
+    "seed": 720618
+   },
+   "cv": {
+    "folds": [
+     {
+      "kind": "cpcv",
+      "start": "2011-01-03",
+      "sharpe": 0.089,
+      "max_dd": -0.198,
+      "exposure": 0.78,
+      "buy_hold_sharpe": 0.188
+     },
+     {
+      "kind": "cpcv",
+      "start": "2016-03-24",
+      "sharpe": 1.586,
+      "max_dd": -0.157,
+      "exposure": 0.791,
+      "buy_hold_sharpe": 1.197
+     },
+     {
+      "kind": "cpcv",
+      "start": "2012-09-27",
+      "sharpe": 1.535,
+      "max_dd": -0.1541,
+      "exposure": 0.854,
+      "buy_hold_sharpe": 1.108
+     },
+     {
+      "kind": "cpcv",
+      "start": "2011-01-03",
+      "sharpe": 0.674,
+      "max_dd": -0.1559,
+      "exposure": 0.905,
+      "buy_hold_sharpe": 0.942
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2020-09-23",
+      "sharpe": 2.844,
+      "max_dd": -0.0483,
+      "exposure": 0.915,
+      "buy_hold_sharpe": 2.452
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2018-05-24",
+      "sharpe": -0.264,
+      "max_dd": -0.1678,
+      "exposure": 0.873,
+      "buy_hold_sharpe": 0.206
+     }
+    ],
+    "median_sharpe": 1.1045,
+    "min_sharpe": -0.264,
+    "pct_positive": 0.8333333333333334,
+    "median_buy_hold": 1.025,
+    "mean_exposure": 0.8530000000000001
+   },
+   "screen_passed": true
+  },
+  {
+   "id": "5cebe4b2",
+   "design": {
+    "universe": "us_equity",
+    "trade": [
+     "SPY",
+     "QQQ",
+     "IWM",
+     "DIA"
+    ],
+    "context": [
+     "SPY",
+     "TLT"
+    ],
+    "mode": "rotation",
+    "top_k": 1,
+    "horizon": 21,
+    "label": "abs",
+    "groups": [
+     "market",
+     "momentum",
+     "trend",
+     "volatility"
+    ],
+    "hidden": [
+     16
+    ],
+    "l2": 0.001,
+    "epochs": 20,
+    "n_models": 1,
+    "threshold": 0.55,
+    "smooth": 3,
+    "vol_target": 0.1,
+    "refit_months": 3,
+    "min_train_days": 756,
+    "max_train_days": 2520,
+    "seed": 174419
+   },
+   "cv": {
+    "folds": [
+     {
+      "kind": "cpcv",
+      "start": "2017-12-18",
+      "sharpe": -0.058,
+      "max_dd": -0.1696,
+      "exposure": 0.586,
+      "buy_hold_sharpe": 0.129
+     },
+     {
+      "kind": "cpcv",
+      "start": "2011-01-03",
+      "sharpe": 0.858,
+      "max_dd": -0.1167,
+      "exposure": 0.707,
+      "buy_hold_sharpe": 0.942
+     },
+     {
+      "kind": "cpcv",
+      "start": "2011-01-03",
+      "sharpe": -0.032,
+      "max_dd": -0.1469,
+      "exposure": 0.568,
+      "buy_hold_sharpe": 0.188
+     },
+     {
+      "kind": "cpcv",
+      "start": "2012-09-27",
+      "sharpe": 1.44,
+      "max_dd": -0.0781,
+      "exposure": 0.678,
+      "buy_hold_sharpe": 1.781
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2020-07-01",
+      "sharpe": 1.412,
+      "max_dd": -0.0458,
+      "exposure": 0.35,
+      "buy_hold_sharpe": 2.412
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2022-12-09",
+      "sharpe": 1.329,
+      "max_dd": -0.0792,
+      "exposure": 0.626,
+      "buy_hold_sharpe": 1.294
+     }
+    ],
+    "median_sharpe": 1.0935,
+    "min_sharpe": -0.058,
+    "pct_positive": 0.6666666666666666,
+    "median_buy_hold": 1.1179999999999999,
+    "mean_exposure": 0.5858333333333333
+   },
+   "screen_passed": false
+  },
+  {
+   "id": "f0b89c24",
+   "design": {
+    "universe": "gld",
+    "trade": [
+     "GLD"
+    ],
+    "context": [
+     "SPY",
+     "TLT"
+    ],
+    "mode": "timing",
+    "top_k": 1,
+    "horizon": 1,
+    "label": "abs",
+    "groups": [
+     "market",
+     "momentum",
+     "reversal",
+     "volatility"
+    ],
+    "hidden": [
+     32
+    ],
+    "l2": 0.001,
+    "epochs": 20,
+    "n_models": 3,
+    "threshold": 0.5,
+    "smooth": 1,
+    "vol_target": 0.1,
+    "refit_months": 3,
+    "min_train_days": 756,
+    "max_train_days": 2520,
+    "seed": 737792
+   },
+   "cv": {
+    "folds": [
+     {
+      "kind": "cpcv",
+      "start": "2019-09-17",
+      "sharpe": 1.013,
+      "max_dd": -0.1156,
+      "exposure": 0.487,
+      "buy_hold_sharpe": 1.12
+     },
+     {
+      "kind": "cpcv",
+      "start": "2011-01-03",
+      "sharpe": -0.144,
+      "max_dd": -0.276,
+      "exposure": 0.303,
+      "buy_hold_sharpe": -0.039
+     },
+     {
+      "kind": "cpcv",
+      "start": "2014-06-27",
+      "sharpe": -0.135,
+      "max_dd": -0.1866,
+      "exposure": 0.444,
+      "buy_hold_sharpe": -0.045
+     },
+     {
+      "kind": "cpcv",
+      "start": "2017-12-18",
+      "sharpe": 1.228,
+      "max_dd": -0.1573,
+      "exposure": 0.711,
+      "buy_hold_sharpe": 1.262
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2020-05-19",
+      "sharpe": 1.173,
+      "max_dd": -0.1003,
+      "exposure": 0.558,
+      "buy_hold_sharpe": 0.47
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2023-09-20",
+      "sharpe": 2.184,
+      "max_dd": -0.0509,
+      "exposure": 0.558,
+      "buy_hold_sharpe": 2.136
+     }
+    ],
+    "median_sharpe": 1.093,
+    "min_sharpe": -0.144,
+    "pct_positive": 0.6666666666666666,
+    "median_buy_hold": 0.795,
+    "mean_exposure": 0.5101666666666667
+   },
+   "screen_passed": false
+  },
+  {
+   "id": "4e8f150e",
+   "design": {
+    "universe": "spy",
+    "trade": [
+     "SPY"
+    ],
+    "context": [
+     "SPY",
+     "TLT"
+    ],
+    "mode": "timing",
+    "top_k": 1,
+    "horizon": 21,
+    "label": "abs",
+    "groups": [
+     "momentum",
+     "reversal",
+     "trend",
+     "volatility"
+    ],
+    "hidden": [
+     8
+    ],
+    "l2": 0.0001,
+    "epochs": 40,
+    "n_models": 1,
+    "threshold": 0.5,
+    "smooth": 5,
+    "vol_target": 0.15,
+    "refit_months": 3,
+    "min_train_days": 756,
+    "max_train_days": 2520,
+    "seed": 423784
+   },
+   "cv": {
+    "folds": [
+     {
+      "kind": "cpcv",
+      "start": "2011-01-03",
+      "sharpe": 0.548,
+      "max_dd": -0.1635,
+      "exposure": 0.659,
+      "buy_hold_sharpe": 0.789
+     },
+     {
+      "kind": "cpcv",
+      "start": "2019-09-17",
+      "sharpe": 2.234,
+      "max_dd": -0.0926,
+      "exposure": 0.653,
+      "buy_hold_sharpe": 1.268
+     },
+     {
+      "kind": "cpcv",
+      "start": "2012-09-27",
+      "sharpe": 0.719,
+      "max_dd": -0.187,
+      "exposure": 0.891,
+      "buy_hold_sharpe": 0.578
+     },
+     {
+      "kind": "cpcv",
+      "start": "2016-03-24",
+      "sharpe": 1.457,
+      "max_dd": -0.1635,
+      "exposure": 0.861,
+      "buy_hold_sharpe": 1.105
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2020-11-12",
+      "sharpe": 2.284,
+      "max_dd": -0.0511,
+      "exposure": 0.702,
+      "buy_hold_sharpe": 2.477
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2018-01-03",
+      "sharpe": -0.372,
+      "max_dd": -0.1544,
+      "exposure": 0.852,
+      "buy_hold_sharpe": -0.201
+     }
+    ],
+    "median_sharpe": 1.088,
+    "min_sharpe": -0.372,
+    "pct_positive": 0.8333333333333334,
+    "median_buy_hold": 0.9470000000000001,
+    "mean_exposure": 0.7696666666666667
+   },
+   "screen_passed": true
+  },
+  {
+   "id": "8b3c63ff",
+   "design": {
+    "universe": "sectors",
+    "trade": [
+     "XLK",
+     "XLF",
+     "XLE",
+     "XLV",
+     "XLY",
+     "XLP",
+     "XLI",
+     "XLU",
+     "XLB"
+    ],
+    "context": [
+     "SPY",
+     "TLT"
+    ],
+    "mode": "timing",
+    "top_k": 1,
+    "horizon": 10,
+    "label": "abs",
+    "groups": [
+     "momentum",
+     "trend",
+     "volatility",
+     "volume"
+    ],
+    "hidden": [
+     8
+    ],
+    "l2": 0.0001,
+    "epochs": 40,
+    "n_models": 3,
+    "threshold": 0.52,
+    "smooth": 3,
+    "vol_target": 0.15,
+    "refit_months": 3,
+    "min_train_days": 756,
+    "max_train_days": 2520,
+    "seed": 915534
+   },
+   "cv": {
+    "folds": [
+     {
+      "kind": "cpcv",
+      "start": "2012-09-27",
+      "sharpe": 0.932,
+      "max_dd": -0.1057,
+      "exposure": 0.792,
+      "buy_hold_sharpe": 0.847
+     },
+     {
+      "kind": "cpcv",
+      "start": "2011-01-03",
+      "sharpe": 1.099,
+      "max_dd": -0.1435,
+      "exposure": 0.676,
+      "buy_hold_sharpe": 0.99
+     },
+     {
+      "kind": "cpcv",
+      "start": "2012-09-27",
+      "sharpe": 1.679,
+      "max_dd": -0.0646,
+      "exposure": 0.693,
+      "buy_hold_sharpe": 1.923
+     },
+     {
+      "kind": "cpcv",
+      "start": "2016-03-24",
+      "sharpe": 1.023,
+      "max_dd": -0.1006,
+      "exposure": 0.728,
+      "buy_hold_sharpe": 0.769
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2022-07-20",
+      "sharpe": 1.171,
+      "max_dd": -0.0782,
+      "exposure": 0.615,
+      "buy_hold_sharpe": 0.901
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2019-03-27",
+      "sharpe": -0.058,
+      "max_dd": -0.1456,
+      "exposure": 0.693,
+      "buy_hold_sharpe": -0.234
+     }
+    ],
+    "median_sharpe": 1.061,
+    "min_sharpe": -0.058,
+    "pct_positive": 0.8333333333333334,
+    "median_buy_hold": 0.874,
+    "mean_exposure": 0.6995
+   },
+   "screen_passed": true
+  },
+  {
+   "id": "330d105f",
+   "design": {
+    "universe": "spy",
+    "trade": [
+     "SPY"
+    ],
+    "context": [
+     "SPY",
+     "TLT"
+    ],
+    "mode": "timing",
+    "top_k": 1,
+    "horizon": 21,
+    "label": "abs",
+    "groups": [
+     "reversal",
+     "volatility",
+     "volume"
+    ],
+    "hidden": [
+     8
+    ],
+    "l2": 0.001,
+    "epochs": 40,
+    "n_models": 1,
+    "threshold": 0.55,
+    "smooth": 5,
+    "vol_target": 0.1,
+    "refit_months": 3,
+    "min_train_days": 756,
+    "max_train_days": 2520,
+    "seed": 126389
+   },
+   "cv": {
+    "folds": [
+     {
+      "kind": "cpcv",
+      "start": "2019-09-17",
+      "sharpe": 1.531,
+      "max_dd": -0.1143,
+      "exposure": 0.68,
+      "buy_hold_sharpe": 1.268
+     },
+     {
+      "kind": "cpcv",
+      "start": "2011-01-03",
+      "sharpe": 1.0,
+      "max_dd": -0.1215,
+      "exposure": 0.785,
+      "buy_hold_sharpe": 0.999
+     },
+     {
+      "kind": "cpcv",
+      "start": "2016-03-24",
+      "sharpe": 1.042,
+      "max_dd": -0.1218,
+      "exposure": 0.837,
+      "buy_hold_sharpe": 1.101
+     },
+     {
+      "kind": "cpcv",
+      "start": "2019-09-17",
+      "sharpe": 0.659,
+      "max_dd": -0.126,
+      "exposure": 0.583,
+      "buy_hold_sharpe": 0.509
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2016-03-01",
+      "sharpe": 1.629,
+      "max_dd": -0.0475,
+      "exposure": 0.563,
+      "buy_hold_sharpe": 2.152
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2014-04-08",
+      "sharpe": 0.923,
+      "max_dd": -0.0582,
+      "exposure": 0.817,
+      "buy_hold_sharpe": 1.257
+     }
+    ],
+    "median_sharpe": 1.021,
+    "min_sharpe": 0.659,
+    "pct_positive": 1.0,
+    "median_buy_hold": 1.1789999999999998,
+    "mean_exposure": 0.7108333333333333
+   },
+   "screen_passed": false
+  },
+  {
+   "id": "dd57db84",
+   "design": {
+    "universe": "qqq",
+    "trade": [
+     "QQQ"
+    ],
+    "context": [
+     "SPY",
+     "TLT"
+    ],
+    "mode": "timing",
+    "top_k": 1,
+    "horizon": 21,
+    "label": "abs",
+    "groups": [
+     "momentum",
+     "reversal",
+     "volatility"
+    ],
+    "hidden": [
+     8
+    ],
+    "l2": 0.0001,
+    "epochs": 40,
+    "n_models": 3,
+    "threshold": 0.52,
+    "smooth": 5,
+    "vol_target": 0.1,
+    "refit_months": 3,
+    "min_train_days": 756,
+    "max_train_days": 2520,
+    "seed": 479238
+   },
+   "cv": {
+    "folds": [
+     {
+      "kind": "cpcv",
+      "start": "2012-09-27",
+      "sharpe": 0.956,
+      "max_dd": -0.119,
+      "exposure": 0.681,
+      "buy_hold_sharpe": 0.976
+     },
+     {
+      "kind": "cpcv",
+      "start": "2011-01-03",
+      "sharpe": 0.621,
+      "max_dd": -0.1514,
+      "exposure": 0.52,
+      "buy_hold_sharpe": 0.225
+     },
+     {
+      "kind": "cpcv",
+      "start": "2017-12-18",
+      "sharpe": 1.07,
+      "max_dd": -0.119,
+      "exposure": 0.565,
+      "buy_hold_sharpe": 1.281
+     },
+     {
+      "kind": "cpcv",
+      "start": "2019-09-17",
+      "sharpe": 1.063,
+      "max_dd": -0.1514,
+      "exposure": 0.422,
+      "buy_hold_sharpe": 0.59
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2016-10-18",
+      "sharpe": 1.805,
+      "max_dd": -0.0495,
+      "exposure": 0.765,
+      "buy_hold_sharpe": 2.334
+     },
+     {
+      "kind": "walk_forward",
+      "start": "2018-08-27",
+      "sharpe": -0.007,
+      "max_dd": -0.119,
+      "exposure": 0.486,
+      "buy_hold_sharpe": 0.169
+     }
+    ],
+    "median_sharpe": 1.0095,
+    "min_sharpe": -0.007,
+    "pct_positive": 0.8333333333333334,
+    "median_buy_hold": 0.7829999999999999,
+    "mean_exposure": 0.5731666666666667
+   },
+   "screen_passed": true
+  }
+ ],
+ "screen": {
+  "min_median_sharpe": 0.8,
+  "min_pct_positive": 0.8,
+  "min_exposure": 0.05,
+  "must_beat_buy_hold": true
+ },
+ "holdout_rules": {
+  "days": 504,
+  "min_sharpe": 0.5,
+  "max_drawdown": 0.2
+ }
+}
