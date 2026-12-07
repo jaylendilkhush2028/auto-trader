@@ -15,6 +15,8 @@ def main(argv=None):
     tp.add_argument("--force", action="store_true", help="trade even if not near the close")
     ip = sub.add_parser("intraday", help="intraday forward tests: one pass now (or --loop through the session)")
     ip.add_argument("--loop", action="store_true", help="stay up and run once per bar until the close")
+    ip.add_argument("--forever", action="store_true", help="run every market day (for your own computer)")
+    ip.add_argument("--sync", action="store_true", help="pull from / push accounts to GitHub around each pass")
     bp = sub.add_parser("backtest", help="test one strategy file without moving it")
     bp.add_argument("path")
     qp = sub.add_parser("queue", help="move the next backlog ideas into strategies/candidates/")
@@ -50,8 +52,10 @@ def main(argv=None):
         dashboard_data.build()
     elif a.cmd == "intraday":
         from . import intraday_live
-        if a.loop:
-            intraday_live.loop()
+        if a.forever:
+            intraday_live.forever(sync=a.sync)
+        elif a.loop:
+            intraday_live.loop(sync=a.sync)
         else:
             print(json.dumps(intraday_live.run_once(), indent=1, default=str))
     elif a.cmd == "trade":

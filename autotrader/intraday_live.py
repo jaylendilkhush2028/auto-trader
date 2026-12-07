@@ -3,7 +3,10 @@ virtual $100k account up to date (state/intraday_ledger.json).
 
     python -m autotrader intraday            # one pass (GitHub Actions runs this every hour)
     python -m autotrader intraday --loop     # stay up through the session, one pass per bar
-                                             # (for minute strategies on an always-on machine)
+    python -m autotrader intraday --forever --sync
+                                             # on your own computer: every market day, one pass per
+                                             # bar, pulling strategy changes from GitHub and pushing
+                                             # the accounts back after each pass
 
 Fills are whole shares at the latest completed bar's close, with the intraday cost model
 (commission + half spread + slippage + fees). Strategies with flat_overnight are closed at the
@@ -12,6 +15,7 @@ was missed) flattens anything still open at that close. No broker orders are sen
 are virtual, exactly like the daily forward tests."""
 from __future__ import annotations
 
+import subprocess
 import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -118,7 +122,38 @@ def run_once(now: pd.Timestamp | None = None, bars_fn=None) -> dict:
     return log
 
 
-def loop(max_hours: float = 7.0) -> None:
+def git_sync(push: bool, message: str = "intraday: accounts (local runner)") -> None:
+    """Pull the latest strategies/state from GitHub; optionally commit + push the intraday accounts."""
+    from .config import ROOT
+    git = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True)
+    if push:
+        git("add", "state/" + ledger.INTRADAY_FILE, "state/" + RUNS_FILE)
+        if git("diff", "--cached", "--quiet").returncode != 0:
+            git("commit", "-m", message + " [skip ci]")
+    for i in range(4):
+        pull = git("pull", "--rebase", "origin", "main")
+        if pull.returncode != 0:
+            git("rebase", "--abort")
+            print(f"[intraday] git pull failed: {pull.stderr.strip()[:200]}")
+            time.sleep(5 * (i + 1))
+            continue
+        if not push or git("push", "origin", "HEAD:main").returncode == 0:
+            return
+        time.sleep(5 * (i + 1))
+    print("[intraday] could not sync with GitHub this pass; will retry next bar")
+
+
+def _pass(now: pd.Timestamp, sync: bool) -> None:
+    if sync:
+        git_sync(push=False)
+        from .config import settings as _s
+        _s.cache_clear()
+    print(run_once(now))
+    if sync:
+        git_sync(push=True)
+
+
+def loop(max_hours: float = 7.0, sync: bool = False) -> None:
     """One pass per bar of the finest timeframe in use, until the session (plus the closing pass) ends."""
     t0 = time.time()
     while time.time() - t0 < max_hours * 3600:
@@ -130,11 +165,34 @@ def loop(max_hours: float = 7.0) -> None:
         now = now_ny()
         m = now.hour * 60 + now.minute
         if not is_trading_day(now) or m >= 965:
-            print(run_once(now))                      # closing pass, then stop for the day
+            _pass(now, sync)                          # closing pass, then stop for the day
             return
         if m >= 570:
-            print(run_once(now))
+            _pass(now, sync)
         # sleep until 20 s after the next bar boundary (bars are anchored at 09:30)
         nxt = 570 + ((max(m, 569) - 570) // step + 1) * step
         target = now.normalize() + pd.Timedelta(minutes=min(nxt, 961), seconds=20)
         time.sleep(max(5.0, (target - now_ny()).total_seconds()))
+
+
+def forever(sync: bool = True) -> None:
+    """For a computer that stays on: run each market day's session, sleep in between."""
+    while True:
+        now = now_ny()
+        m = now.hour * 60 + now.minute
+        if is_trading_day(now) and 565 <= m < 965:
+            if sync:
+                git_sync(push=False)
+            if strategies():
+                loop(sync=sync)
+            else:
+                print(f"[intraday] {now:%Y-%m-%d %H:%M} no intraday strategies forward testing; checking again in 30 min")
+                time.sleep(1800)
+                continue
+        # sleep until 09:25 New York on the next weekday (holidays are skipped inside the loop)
+        day = now.normalize() + pd.Timedelta(days=0 if m < 565 else 1)
+        while day.weekday() >= 5:
+            day += pd.Timedelta(days=1)
+        wake = day + pd.Timedelta(minutes=565)
+        print(f"[intraday] sleeping until {wake} New York")
+        time.sleep(max(60.0, min((wake - now_ny()).total_seconds(), 6 * 3600)))

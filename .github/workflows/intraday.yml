@@ -15,6 +15,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   intraday:
+    # Repo variable INTRADAY_RUNNER=local hands all intraday passes to Jaylen's computer
+    # (python -m autotrader intraday --forever --sync), so the two never write the accounts at once.
+    if: vars.INTRADAY_RUNNER != 'local'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
