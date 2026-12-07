@@ -326,6 +326,10 @@ function renderCompare(d) {
 }
 
 const load = (u) => fetch(u, { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
-(window.DASHBOARD_DATA ? Promise.resolve(window.DASHBOARD_DATA) : load("../state/dashboard.json").catch(() => load("dashboard.json")))
-  .then((d) => { DATA = d; const h = decodeURIComponent((location.hash.match(/strategy=([^&]+)/) || [])[1] || ""); if (h) SEL = h; render(); addEventListener("resize", () => render()); })
+let SRC = "../state/dashboard.json";
+(window.DASHBOARD_DATA ? Promise.resolve(window.DASHBOARD_DATA) : load(SRC).catch(() => load((SRC = "dashboard.json"))))
+  .then((d) => { DATA = d; const h = decodeURIComponent((location.hash.match(/strategy=([^&]+)/) || [])[1] || ""); if (h) SEL = h; render(); addEventListener("resize", () => render());
+    // Hosted / served copies pick up new data on their own every 5 minutes (snapshots stay fixed).
+    if (!window.DASHBOARD_DATA) setInterval(() => { if (document.hidden) return;
+      load(SRC).then((n) => { if (n.generated !== DATA.generated) { DATA = n; render(); } }).catch(() => {}); }, 5 * 60 * 1000); })
   .catch((e) => { $("main").innerHTML = `<div class="card">Could not load state/dashboard.json (${esc(e.message)}). Run <code>python -m autotrader pipeline</code> first.</div>`; });

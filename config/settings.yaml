@@ -98,3 +98,12 @@ trading:
   # Strategies allowed on a LIVE account. Empty = none. Live also requires
   # paper: false AND the env var ALPACA_LIVE_CONFIRM=I_UNDERSTAND.
   live_approved: []
+
+alerts:
+  # Discord / Telegram pings. Channels come from GitHub secrets DISCORD_WEBHOOK_URL or
+  # TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID; with neither set, alerts are off.
+  # Always sent: strategy passes tests, strategy approved, forward test failed, kill switch, run failed.
+  enabled: true
+  daily_loss_pct: 0.01            # paper account down >= 1% on the day
+  drawdown_step_pct: 0.05         # paper account drawdown crosses 5%, 10%, 15%...
+  sleeve_daily_loss_pct: 0.02     # a forward-test / approved sleeve down >= 2% on the day

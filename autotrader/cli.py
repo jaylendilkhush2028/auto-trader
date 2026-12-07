@@ -21,6 +21,12 @@ def main(argv=None):
     sub.add_parser("continue", help="exit 0 if another batch should start right away, 1 if not")
     sub.add_parser("dashboard", help="rebuild state/dashboard.json")
     sub.add_parser("snapshot", help="write a single self-contained dashboard file to dist/dashboard.html")
+    sub.add_parser("site", help="build the hostable dashboard folder dist/site/ (for Cloudflare Pages / Netlify)")
+    sub.add_parser("refresh", help="refresh the account snapshot + dashboard data without trading")
+    np_ = sub.add_parser("notify", help="send a Discord/Telegram alert (no-op without the secrets)")
+    np_.add_argument("--test", action="store_true", help="send a test message")
+    np_.add_argument("--failed", metavar="WORKFLOW", help="report that a GitHub Actions run failed")
+    np_.add_argument("--url", default="", help="link to the failed run")
     sv = sub.add_parser("serve", help="serve the dashboard locally")
     sv.add_argument("--port", type=int, default=8000)
     kp = sub.add_parser("kill", help="halt trading (and flatten on next run)")
@@ -35,12 +41,17 @@ def main(argv=None):
     a = p.parse_args(argv)
 
     if a.cmd == "pipeline":
-        from . import dashboard_data, pipeline
-        print(json.dumps(pipeline.run(retest_all=a.retest_all), indent=1))
+        from . import alerts, dashboard_data, pipeline
+        summary = pipeline.run(retest_all=a.retest_all)
+        print(json.dumps(summary, indent=1))
+        alerts.safe(alerts.after_pipeline, summary)
         dashboard_data.build()
     elif a.cmd == "trade":
-        from . import dashboard_data, trader
-        print(json.dumps(trader.run(dry_run=a.dry_run, force=a.force), indent=1, default=str))
+        from . import alerts, dashboard_data, trader
+        log = trader.run(dry_run=a.dry_run, force=a.force)
+        print(json.dumps(log, indent=1, default=str))
+        if not a.dry_run:
+            alerts.safe(alerts.after_trade, log)
         dashboard_data.build()
     elif a.cmd == "backtest":
         from pathlib import Path
@@ -73,6 +84,23 @@ def main(argv=None):
     elif a.cmd == "snapshot":
         from . import dashboard_data
         print(dashboard_data.snapshot())
+    elif a.cmd == "site":
+        from . import dashboard_data
+        print(dashboard_data.site())
+    elif a.cmd == "refresh":
+        from . import dashboard_data, trader
+        print(json.dumps(trader.refresh(), indent=1, default=str))
+        dashboard_data.build()
+    elif a.cmd == "notify":
+        from . import alerts  # standard library only, so this works even if pip install failed
+        if a.failed:
+            sent = alerts.send(f"❌ {a.failed} run failed", ["Open the run to see which step broke.", a.url])
+        elif a.test:
+            sent = alerts.send("🔔 Auto Trader test alert", ["Alerts are working. You'll hear from me when a "
+                               "strategy passes, the paper account loses money, or a run fails."])
+        else:
+            p.error("notify needs --test or --failed")
+        print("sent to: " + (", ".join(sent) if sent else "nothing (no DISCORD_WEBHOOK_URL / TELEGRAM_* secrets set)"))
     elif a.cmd == "serve":
         import functools
         import http.server

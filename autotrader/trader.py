@@ -127,6 +127,17 @@ def run(dry_run: bool = False, force: bool = False) -> dict:
     return log
 
 
+def refresh() -> dict:
+    """Re-read the paper account and positions for the dashboard. Never places orders."""
+    prev = state.read("account.json")
+    if not has_alpaca_keys():
+        return {"notes": ["no Alpaca keys: nothing to refresh"]}
+    from .broker import Broker
+    b = Broker()
+    _snapshot(b, b.account() | {"simulated": False}, prev.get("regime", {}), prev.get("last_run", {}))
+    return {"refreshed": state.now()}
+
+
 def _snapshot(broker, acct, reg, log) -> None:
     snap = {"at": state.now(), "account": acct, "regime": reg, "last_run": log,
             "kill": risk.kill_status()}
