@@ -87,7 +87,29 @@ def run(retest_all: bool = False) -> dict:
     summary = {"queued": queued, "tested": [], "promoted": [], "rejected": [], "approved": [], "rundowns": []}
 
     # 1) candidates -> tests -> forward_test / rejected
-    fwd_count = len(discover("forward_test"))
+    fwd = discover("forward_test")
+    # one forward-test slot per idea: send near-clones that haven't traded yet back to the waiting list
+    led0 = ledger.load()
+    by_key: dict[str, list] = {}
+    for _, s in fwd:
+        by_key.setdefault(backlog.idea_key(s), []).append(s)
+    for key, group in by_key.items():
+        if len(group) < 2:
+            continue
+        group.sort(key=lambda s: (pipe["strategies"].get(s.name, {}).get("dsr") or 0), reverse=True)
+        for s in group[1:]:
+            if s.name in led0["sleeves"] and led0["sleeves"][s.name].get("history"):
+                continue  # already trading: let it finish
+            move(s.name, "candidates")
+            rec = _record(pipe, s.name)
+            rec.pop("forward", None)
+            rec["stage"], rec["status"] = "candidates", "passed tests, waiting (a similar strategy is forward testing)"
+            _event(rec, f"moved back to waiting: {group[0].name} already forward-tests the same idea ({key})")
+            led0["sleeves"].pop(s.name, None)
+    ledger.save(led0)
+    fwd = discover("forward_test")
+    fwd_count = len(fwd)
+    fwd_keys = {backlog.idea_key(s) for _, s in fwd}
     for stage, strat in discover():
         rec = _record(pipe, strat.name)
         rec["meta"] = strat.meta()
@@ -102,12 +124,17 @@ def run(retest_all: bool = False) -> dict:
             if stage != "candidates":
                 continue  # retest only refreshes numbers for later stages
             if out["passed"]:
+                if backlog.idea_key(strat) in fwd_keys:
+                    rec["stage"] = "candidates"
+                    rec["status"] = "passed tests, waiting (a similar strategy is forward testing)"
+                    continue
                 if fwd_count >= cfg["forward_test"]["max_concurrent"]:
                     rec["stage"] = "candidates"
                     rec["status"] = "passed tests, waiting for a forward-test slot"
                     continue
                 move(strat.name, "forward_test")
                 fwd_count += 1
+                fwd_keys.add(backlog.idea_key(strat))
                 today = date.today()
                 rec["forward"] = {"start": today.isoformat(),
                                   "end": (today + timedelta(days=cfg["forward_test"]["duration_days"])).isoformat()}

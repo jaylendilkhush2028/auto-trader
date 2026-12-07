@@ -138,3 +138,14 @@ def test_continue_rule(monkeypatch):
         pipe["strategies"][f"x{i}"] = {"status": "passed tests, waiting for a forward-test slot"}
     go, why = backlog.should_continue(pipe)
     assert not go and "target" in why
+
+
+def test_idea_key_groups_variants():
+    def strat(e):
+        return backlog.make_strategy(e)
+    a = {"name": "a", "family": "blend", "symbols": ["SPY"], "params": {"parts": [
+        {"family": "stock_bond_corr_regime", "symbols": ["QQQ", "TLT"]}, {"family": "ibs_reversion", "symbols": ["XLK"]}],
+        "risk_parity": True}}
+    b = {**a, "name": "b", "params": {"parts": list(reversed(a["params"]["parts"])), "risk_parity": False}}
+    c = {"name": "c", "family": "ibs_reversion", "symbols": ["SPY"], "params": {}}
+    assert backlog.idea_key(strat(a)) == backlog.idea_key(strat(b)) != backlog.idea_key(strat(c))

@@ -65,6 +65,7 @@ def _pyrepr(x) -> str:
 
 
 def _candidates_from_backlog(names: set[str]) -> list[str]:
+    """Backlog ideas sitting in candidates/ that still need their first test (not passers waiting for a slot)."""
     return [p.stem for p in (STRATEGY_DIR / "candidates").glob("*.py") if p.stem in names]
 
 
@@ -74,7 +75,7 @@ def fill(n: int | None = None) -> list[str]:
     if not entries:
         return []
     n = n if n is not None else settings().get("research_queue", {}).get("batch_size", 40)
-    names = {e["name"] for e in entries}
+    names = {e["name"] for e in entries if e.get("status") == "testing"}
     waiting = len(_candidates_from_backlog(names))
     room = max(0, n - waiting)
     added = []
@@ -101,6 +102,18 @@ def fill(n: int | None = None) -> list[str]:
             room -= 1
     save(entries)
     return added
+
+
+def idea_key(strategy) -> str:
+    """Which published rules a strategy is built from. Variants of the same idea (an equal-weight and an
+    equal-risk blend of the same two rules, or the same rule on a sibling market) share a key, so they
+    don't crowd each other out of the forward-test slots."""
+    fam = getattr(strategy, "family", "")
+    if not fam:
+        return strategy.name
+    if fam == "blend":
+        return "+".join(sorted({p["family"] for p in (strategy.params or {}).get("parts", [])}))
+    return fam
 
 
 def passes(pipe: dict) -> dict:
