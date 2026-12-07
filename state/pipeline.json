@@ -862,9 +862,287 @@
    "tested_at": "2026-12-07T03:26:22Z",
    "stage": "rejected",
    "status": "failed pre-forward tests"
+  },
+  "pre_fomc_drift": {
+   "history": [
+    {
+     "at": "2026-12-07T14:05:02Z",
+     "event": "rejected: Backtest: Sharpe 0.17 < 1.0; Monte Carlo: only 74% of simulations profitable (< 95%)"
+    }
+   ],
+   "meta": {
+    "name": "pre_fomc_drift",
+    "description": "Hold SPY only over scheduled FOMC announcement days (bought at the prior close), the pre-FOMC drift. Full size when SPY's 20-day volatility is above its 1-year median (the drift concentrates in high-uncertainty periods), half size otherwise; cash the rest.",
+    "source": "Lucca & Moench, 'The Pre-FOMC Announcement Drift' (J. Finance 2015) https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr512.html ; Quantpedia, 'FOMC Equity Drift Occurs in Periods of High Uncertainty' https://quantpedia.com/fomc-equity-drift-occurs-in-periods-of-high-uncertainty/",
+    "symbols": [
+     "SPY"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "vol_window": 20,
+     "median_window": 252,
+     "low_vol_size": 0.5
+    }
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.17 < 1.0",
+    "Monte Carlo: only 74% of simulations profitable (< 95%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 0.07302081509841218,
+    "cagr": 0.004196571979696806,
+    "sharpe": 0.16649899174860278,
+    "sortino": 0.06784428969774522,
+    "max_drawdown": -0.07172677730604293,
+    "volatility": 0.027388622852697588,
+    "best_day": 0.046199157468723016,
+    "worst_day": -0.02975837037325272,
+    "days": 4241,
+    "years": 16.83,
+    "trades": 134,
+    "win_rate": 0.44029850746268656,
+    "avg_trade": 0.0005830783417697223,
+    "profit_factor": 1.1570151172557444,
+    "avg_hold_days": 1.0
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 0.736,
+    "within_dd_pct": 0.982,
+    "return_p5": -0.10799957167120455,
+    "return_p50": 0.06617267059792487,
+    "return_p95": 0.2886289352652029,
+    "dd_p50": -0.08351040379789382,
+    "dd_p95": -0.16820618513025187,
+    "trade_shuffle_dd_p95": -0.15435556378496068,
+    "passed": false,
+    "reasons": [
+     "only 74% of simulations profitable (< 95%)"
+    ]
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 0.08155572266842406,
+     "ann_return": 0.0009116311316445614
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": -0.13765306954552362,
+     "ann_return": -0.003595094562103067
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -2.622853722354673,
+     "ann_return": -0.022030010462183315
+    },
+    "bear_volatile": {
+     "days": 570,
+     "sharpe": 0.6676325559113785,
+     "ann_return": 0.03966261999121495
+    }
+   },
+   "tested_at": "2026-12-07T14:05:02Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests"
+  },
+  "pre_holiday": {
+   "history": [
+    {
+     "at": "2026-12-07T14:05:02Z",
+     "event": "rejected: Backtest: Sharpe 0.27 < 1.0; Monte Carlo: only 88% of simulations profitable (< 95%)"
+    }
+   ],
+   "meta": {
+    "name": "pre_holiday",
+    "description": "Hold SPY and QQQ (50/50) only on the last session before each NYSE holiday, when short covering and holiday optimism lift stocks; cash on every other day.",
+    "source": "Ariel, 'High Stock Returns before Holidays' (J. Finance 1990); Quantpedia 'Pre-Holiday Effect' https://quantpedia.com/strategies/pre-holiday-effect",
+    "symbols": [
+     "SPY",
+     "QQQ"
+    ],
+    "rebalance": "daily",
+    "params": {}
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.27 < 1.0",
+    "Monte Carlo: only 88% of simulations profitable (< 95%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 0.11506065396487375,
+    "cagr": 0.00648160690702726,
+    "sharpe": 0.2719759259004638,
+    "sortino": 0.09848009079567943,
+    "max_drawdown": -0.0655609280877324,
+    "volatility": 0.024894504814934413,
+    "best_day": 0.02829433408251055,
+    "worst_day": -0.026551505062771687,
+    "days": 4248,
+    "years": 16.86,
+    "trades": 308,
+    "win_rate": 0.5746753246753247,
+    "avg_trade": 0.0007411347937210486,
+    "profit_factor": 1.2820452363602266,
+    "avg_hold_days": 1.0
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 0.879,
+    "within_dd_pct": 0.998,
+    "return_p5": -0.04255132468920146,
+    "return_p50": 0.12535159862935064,
+    "return_p95": 0.3079679317388274,
+    "dd_p50": -0.071332506344147,
+    "dd_p95": -0.13695488226362348,
+    "trade_shuffle_dd_p95": -0.1469718668642483,
+    "passed": false,
+    "reasons": [
+     "only 88% of simulations profitable (< 95%)"
+    ]
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 0.7882198961605175,
+     "ann_return": 0.014104351673295334
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 0.686437617353206,
+     "ann_return": 0.014246064369390254
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": 0.700793071246444,
+     "ann_return": 0.007455362992364814
+    },
+    "bear_volatile": {
+     "days": 570,
+     "sharpe": -0.669042121117669,
+     "ann_return": -0.031469903869646966
+    }
+   },
+   "tested_at": "2026-12-07T14:05:02Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests"
+  },
+  "vol_managed_ibs": {
+   "history": [
+    {
+     "at": "2026-12-07T14:05:02Z",
+     "event": "rejected: Backtest: Sharpe 0.88 < 1.0; Monte Carlo: only 93% of simulations stayed within 20% drawdown"
+    }
+   ],
+   "meta": {
+    "name": "vol_managed_ibs",
+    "description": "IBS mean reversion on SPY/QQQ/IWM/DIA (buy close near the low, IBS<0.2; exit IBS>0.8 or 5 days), but each position is sized by target_vol / 20-day realized vol (capped at its 1/4 slot), so exposure shrinks when markets turn violent.",
+    "source": "Moreira & Muir, 'Volatility-Managed Portfolios' (J. Finance 2017) https://www.nber.org/papers/w22208 ; Pagonidis, 'The IBS Effect' (NAAIM 2014)",
+    "symbols": [
+     "SPY",
+     "QQQ",
+     "IWM",
+     "DIA"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "entry": 0.2,
+     "exit": 0.8,
+     "max_hold": 5,
+     "vol_window": 20,
+     "target_vol": 0.15
+    }
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.88 < 1.0",
+    "Monte Carlo: only 93% of simulations stayed within 20% drawdown"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 1.8796411250695622,
+    "cagr": 0.06497395409164142,
+    "sharpe": 0.8792503636107941,
+    "sortino": 0.9496697806603636,
+    "max_drawdown": -0.11018727726835198,
+    "volatility": 0.07478604064132449,
+    "best_day": 0.04528435955608795,
+    "worst_day": -0.04142649659277182,
+    "days": 4234,
+    "years": 16.8,
+    "trades": 2038,
+    "win_rate": 0.6565260058881256,
+    "avg_trade": 0.003424553433770795,
+    "profit_factor": 1.6468103558527227,
+    "avg_hold_days": 2.7497546614327772
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.927,
+    "return_p5": 0.837745067017376,
+    "return_p50": 1.8815812584438445,
+    "return_p95": 3.506314408339183,
+    "dd_p50": -0.13273988977752577,
+    "dd_p95": -0.21902847603621986,
+    "trade_shuffle_dd_p95": -0.3461861909020614,
+    "passed": false,
+    "reasons": [
+     "only 93% of simulations stayed within 20% drawdown"
+    ]
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.3238147582941595,
+     "ann_return": 0.0740820410967023
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 1.1421059420442476,
+     "ann_return": 0.09064230213662738
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -2.102851941600034,
+     "ann_return": -0.17640148069518113
+    },
+    "bear_volatile": {
+     "days": 570,
+     "sharpe": -0.2311393621834661,
+     "ann_return": -0.026285809371129377
+    }
+   },
+   "tested_at": "2026-12-07T14:05:02Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests"
   }
  },
- "updated": "2026-12-07T03:26:22Z",
+ "updated": "2026-12-07T14:05:02Z",
  "runs": [
   {
    "at": "2026-12-07T02:11:14Z",
@@ -876,6 +1154,14 @@
   },
   {
    "at": "2026-12-07T03:26:22Z",
+   "tested": 3,
+   "promoted": 0,
+   "rejected": 3,
+   "approved": 0,
+   "rundowns": 0
+  },
+  {
+   "at": "2026-12-07T14:05:02Z",
    "tested": 3,
    "promoted": 0,
    "rejected": 3,
