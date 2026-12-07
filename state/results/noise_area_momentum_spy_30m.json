@@ -15,7 +15,7 @@
   },
   "timeframe": "30m"
  },
- "tested_at": "2026-12-07T20:30:15Z",
+ "tested_at": "2026-12-07T21:55:57Z",
  "stats": {
   "total_return": 0.035320462585402224,
   "cagr": 0.21455970097448374,
@@ -35,8 +35,8 @@
   "profit_factor": 1.6368521862274414,
   "avg_hold_days": 0.3297380952380952,
   "timeframe": "30m",
-  "bars": 578,
-  "bar_sharpe": 2.7697407143076678,
+  "bars": 579,
+  "bar_sharpe": 2.7673463851745366,
   "sharpe_2x_costs": 1.2223545148271713,
   "cost_bps_one_way": 1.65,
   "annual_cost_drag": 0.07740825459383387,

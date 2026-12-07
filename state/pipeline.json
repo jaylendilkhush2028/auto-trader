@@ -300,7 +300,7 @@
    "tested_at": "2026-12-07T02:11:14Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1911,
+   "dsr": 0.1912,
    "trials_at_test": 112,
    "luck_flag": false
   },
@@ -506,7 +506,7 @@
    "tested_at": "2026-12-07T02:11:14Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0242,
+   "dsr": 0.0243,
    "trials_at_test": 112,
    "luck_flag": false
   },
@@ -1185,7 +1185,7 @@
    "tested_at": "2026-12-07T14:05:02Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1146,
+   "dsr": 0.1147,
    "trials_at_test": 112,
    "luck_flag": false
   },
@@ -1709,7 +1709,7 @@
    "tested_at": "2026-12-07T14:34:33Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0476,
+   "dsr": 0.0477,
    "trials_at_test": 112,
    "luck_flag": false
   },
@@ -2953,7 +2953,7 @@
    "tested_at": "2026-12-07T14:34:36Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0052,
+   "dsr": 0.0053,
    "trials_at_test": 112,
    "luck_flag": false
   },
@@ -3641,7 +3641,7 @@
    "tested_at": "2026-12-07T14:34:37Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0025,
+   "dsr": 0.0026,
    "trials_at_test": 112,
    "luck_flag": false
   },
@@ -4637,7 +4637,7 @@
    "tested_at": "2026-12-07T14:34:39Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0405,
+   "dsr": 0.0406,
    "trials_at_test": 112,
    "luck_flag": false
   },
@@ -5049,7 +5049,7 @@
    "tested_at": "2026-12-07T14:34:40Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0057,
+   "dsr": 0.0058,
    "trials_at_test": 112,
    "luck_flag": false
   },
@@ -5454,7 +5454,7 @@
    "tested_at": "2026-12-07T14:34:41Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1373,
+   "dsr": 0.1374,
    "trials_at_test": 112,
    "luck_flag": false
   },
@@ -5754,7 +5754,7 @@
    "tested_at": "2026-12-07T14:34:41Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0871,
+   "dsr": 0.0872,
    "trials_at_test": 112,
    "luck_flag": false
   },
@@ -6083,7 +6083,7 @@
    "tested_at": "2026-12-07T14:34:42Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0367,
+   "dsr": 0.0368,
    "trials_at_test": 112,
    "luck_flag": false
   },
@@ -6189,7 +6189,7 @@
    "tested_at": "2026-12-07T14:34:42Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0313,
+   "dsr": 0.0314,
    "trials_at_test": 112,
    "luck_flag": false
   },
@@ -8039,7 +8039,7 @@
    "tested_at": "2026-12-07T14:34:46Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0654,
+   "dsr": 0.0655,
    "trials_at_test": 112,
    "luck_flag": false
   },
@@ -8435,7 +8435,7 @@
    "tested_at": "2026-12-07T14:34:47Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1352,
+   "dsr": 0.1353,
    "trials_at_test": 112,
    "luck_flag": false
   },
@@ -8892,7 +8892,7 @@
    "tested_at": "2026-12-07T14:34:48Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0397,
+   "dsr": 0.0398,
    "trials_at_test": 112,
    "luck_flag": false
   },
@@ -8997,7 +8997,7 @@
    "tested_at": "2026-12-07T14:34:48Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0339,
+   "dsr": 0.034,
    "trials_at_test": 112,
    "luck_flag": false
   },
@@ -9895,7 +9895,7 @@
    "tested_at": "2026-12-07T14:34:50Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0531,
+   "dsr": 0.0532,
    "trials_at_test": 112,
    "luck_flag": false
   },
@@ -12428,7 +12428,7 @@
    "tested_at": "2026-12-07T14:49:24Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0318,
+   "dsr": 0.0319,
    "trials_at_test": 213,
    "luck_flag": false
   },
@@ -13715,7 +13715,7 @@
    "tested_at": "2026-12-07T14:49:28Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1964,
+   "dsr": 0.1965,
    "trials_at_test": 213,
    "luck_flag": false
   },
@@ -14039,7 +14039,7 @@
    "tested_at": "2026-12-07T14:49:29Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0445,
+   "dsr": 0.0446,
    "trials_at_test": 213,
    "luck_flag": false
   },
@@ -16161,7 +16161,7 @@
    "tested_at": "2026-12-07T14:49:32Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0282,
+   "dsr": 0.0283,
    "trials_at_test": 213,
    "luck_flag": false
   },
@@ -16699,7 +16699,7 @@
    "tested_at": "2026-12-07T14:49:33Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1163,
+   "dsr": 0.1164,
    "trials_at_test": 213,
    "luck_flag": false
   },
@@ -16806,7 +16806,7 @@
    "tested_at": "2026-12-07T14:49:33Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0518,
+   "dsr": 0.0519,
    "trials_at_test": 213,
    "luck_flag": false
   },
@@ -17345,7 +17345,7 @@
    "tested_at": "2026-12-07T14:49:34Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1383,
+   "dsr": 0.1384,
    "trials_at_test": 213,
    "luck_flag": false
   },
@@ -20825,7 +20825,7 @@
    "tested_at": "2026-12-07T14:49:39Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1019,
+   "dsr": 0.102,
    "trials_at_test": 213,
    "luck_flag": false
   },
@@ -21039,7 +21039,7 @@
    "tested_at": "2026-12-07T14:49:39Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0007,
+   "dsr": 0.0008,
    "trials_at_test": 213,
    "luck_flag": false
   },
@@ -21357,7 +21357,7 @@
    "tested_at": "2026-12-07T14:49:40Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0284,
+   "dsr": 0.0285,
    "trials_at_test": 213,
    "luck_flag": false
   },
@@ -22555,7 +22555,7 @@
    "tested_at": "2026-12-07T14:56:20Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0941,
+   "dsr": 0.0942,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -22699,7 +22699,7 @@
    "tested_at": "2026-12-07T14:56:20Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0978,
+   "dsr": 0.0979,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -23230,7 +23230,7 @@
    "tested_at": "2026-12-07T14:56:21Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2299,
+   "dsr": 0.23,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -23471,7 +23471,7 @@
    "tested_at": "2026-12-07T14:56:21Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.208,
+   "dsr": 0.2081,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -24118,7 +24118,7 @@
    "tested_at": "2026-12-07T14:56:22Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.046,
+   "dsr": 0.0461,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -24724,7 +24724,7 @@
    "tested_at": "2026-12-07T14:56:24Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0671,
+   "dsr": 0.0672,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -26200,7 +26200,7 @@
    "tested_at": "2026-12-07T14:56:28Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0028,
+   "dsr": 0.0029,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -27214,7 +27214,7 @@
    "tested_at": "2026-12-07T14:56:31Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1257,
+   "dsr": 0.1258,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -27524,7 +27524,7 @@
    "tested_at": "2026-12-07T14:56:31Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.011,
+   "dsr": 0.0111,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -27955,7 +27955,7 @@
    "tested_at": "2026-12-07T14:56:32Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.033,
+   "dsr": 0.0331,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -28594,7 +28594,7 @@
    "tested_at": "2026-12-07T14:56:33Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0599,
+   "dsr": 0.06,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -29214,7 +29214,7 @@
    "tested_at": "2026-12-07T14:56:35Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0346,
+   "dsr": 0.0347,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -29531,7 +29531,7 @@
    "tested_at": "2026-12-07T14:56:36Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.03,
+   "dsr": 0.0301,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -29639,7 +29639,7 @@
    "tested_at": "2026-12-07T14:56:36Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0838,
+   "dsr": 0.0839,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -30323,7 +30323,7 @@
    "tested_at": "2026-12-07T14:56:38Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0467,
+   "dsr": 0.0468,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -31514,7 +31514,7 @@
    "tested_at": "2026-12-07T14:56:41Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0524,
+   "dsr": 0.0525,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -31617,7 +31617,7 @@
    "tested_at": "2026-12-07T14:56:41Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0489,
+   "dsr": 0.049,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -31725,7 +31725,7 @@
    "tested_at": "2026-12-07T14:56:41Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0621,
+   "dsr": 0.0622,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -34047,7 +34047,7 @@
    "tested_at": "2026-12-07T14:56:46Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0328,
+   "dsr": 0.0329,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -34162,7 +34162,7 @@
    "tested_at": "2026-12-07T14:56:47Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1351,
+   "dsr": 0.1352,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -34374,7 +34374,7 @@
    "tested_at": "2026-12-07T14:56:47Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0226,
+   "dsr": 0.0227,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -34890,7 +34890,7 @@
    "tested_at": "2026-12-07T14:56:48Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2852,
+   "dsr": 0.2853,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -34992,7 +34992,7 @@
    "tested_at": "2026-12-07T14:56:49Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.141,
+   "dsr": 0.1411,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -35207,7 +35207,7 @@
    "tested_at": "2026-12-07T14:56:49Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0076,
+   "dsr": 0.0077,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -35527,7 +35527,7 @@
    "tested_at": "2026-12-07T14:56:50Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0114,
+   "dsr": 0.0115,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -36575,7 +36575,7 @@
    "tested_at": "2026-12-07T14:56:52Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0382,
+   "dsr": 0.0383,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -36832,7 +36832,7 @@
    "tested_at": "2026-12-07T14:56:53Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0356,
+   "dsr": 0.0357,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -37470,7 +37470,7 @@
    "tested_at": "2026-12-07T14:56:54Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0235,
+   "dsr": 0.0236,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -38103,7 +38103,7 @@
    "tested_at": "2026-12-07T14:56:55Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0782,
+   "dsr": 0.0783,
    "trials_at_test": 363,
    "luck_flag": false
   },
@@ -38659,7 +38659,7 @@
    "tested_at": "2026-12-07T15:06:52Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3788,
+   "dsr": 0.3789,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -38786,7 +38786,7 @@
    "tested_at": "2026-12-07T15:06:52Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0211,
+   "dsr": 0.0212,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -39133,7 +39133,7 @@
    "tested_at": "2026-12-07T15:06:52Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3861,
+   "dsr": 0.3863,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -39233,7 +39233,7 @@
    "tested_at": "2026-12-07T15:06:53Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3767,
+   "dsr": 0.3768,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -39335,7 +39335,7 @@
    "tested_at": "2026-12-07T15:06:53Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1816,
+   "dsr": 0.1817,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -39475,10 +39475,10 @@
      "ann_return": -0.03258978589462231
     }
    },
-   "tested_at": "2026-12-07T20:32:19Z",
+   "tested_at": "2026-12-07T21:55:53Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
-   "dsr": 0.4033,
+   "dsr": 0.4035,
    "trials_at_test": 513,
    "luck_flag": true,
    "luck_flag_noted": true
@@ -39620,14 +39620,22 @@
     "start": "2026-12-07",
     "end": "2027-02-05",
     "live": {
-     "days": 0
+     "days": 1,
+     "return": -0.00016302563755421495,
+     "drawdown": -0.00016302563755421495,
+     "max_drawdown": -0.00016302563755421495,
+     "sharpe": 0.0,
+     "worst_day": -0.00016302563755421495,
+     "win_days": 0.0,
+     "rolling_sharpe": 0.0,
+     "equity": 99983.69743624458
     },
     "review": "2026-12-28",
     "checkpoints": {}
    },
    "stage": "forward_test",
    "status": "forward testing on paper",
-   "dsr": 0.5176,
+   "dsr": 0.5178,
    "trials_at_test": 513,
    "luck_flag": true,
    "luck_flag_noted": true
@@ -39730,7 +39738,7 @@
    "tested_at": "2026-12-07T15:06:54Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2865,
+   "dsr": 0.2866,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -39833,7 +39841,7 @@
    "tested_at": "2026-12-07T15:06:54Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2224,
+   "dsr": 0.2225,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -39935,7 +39943,7 @@
    "tested_at": "2026-12-07T15:06:54Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.317,
+   "dsr": 0.3171,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -40070,7 +40078,7 @@
    "tested_at": "2026-12-07T15:06:54Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1529,
+   "dsr": 0.153,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -40205,7 +40213,7 @@
    "tested_at": "2026-12-07T15:06:54Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2643,
+   "dsr": 0.2644,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -40342,7 +40350,7 @@
    "tested_at": "2026-12-07T15:06:54Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.224,
+   "dsr": 0.2241,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -40540,10 +40548,10 @@
      "ann_return": -0.03559622002428285
     }
    },
-   "tested_at": "2026-12-07T20:32:20Z",
+   "tested_at": "2026-12-07T21:55:54Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
-   "dsr": 0.3592,
+   "dsr": 0.3593,
    "trials_at_test": 513,
    "luck_flag": true,
    "luck_flag_noted": true
@@ -40743,14 +40751,22 @@
     "start": "2026-12-07",
     "end": "2027-02-05",
     "live": {
-     "days": 0
+     "days": 1,
+     "return": -0.00017861481051628658,
+     "drawdown": -0.00017861481051628658,
+     "max_drawdown": -0.00017861481051628658,
+     "sharpe": 0.0,
+     "worst_day": -0.00017861481051628658,
+     "win_days": 0.0,
+     "rolling_sharpe": 0.0,
+     "equity": 99982.13851894837
     },
     "review": "2026-12-28",
     "checkpoints": {}
    },
    "stage": "forward_test",
    "status": "forward testing on paper",
-   "dsr": 0.4305,
+   "dsr": 0.4307,
    "trials_at_test": 513,
    "luck_flag": true,
    "luck_flag_noted": true
@@ -41025,7 +41041,7 @@
    "tested_at": "2026-12-07T15:06:55Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1778,
+   "dsr": 0.1779,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -41142,7 +41158,7 @@
    "tested_at": "2026-12-07T15:06:56Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1435,
+   "dsr": 0.1436,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -41258,7 +41274,7 @@
    "tested_at": "2026-12-07T15:06:56Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2588,
+   "dsr": 0.2589,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -41545,10 +41561,10 @@
      "ann_return": -0.08011201299288818
     }
    },
-   "tested_at": "2026-12-07T20:32:20Z",
+   "tested_at": "2026-12-07T21:55:54Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
-   "dsr": 0.2799,
+   "dsr": 0.28,
    "trials_at_test": 513,
    "luck_flag": true,
    "luck_flag_noted": true
@@ -41711,10 +41727,10 @@
      "ann_return": -0.053866138785585736
     }
    },
-   "tested_at": "2026-12-07T20:32:20Z",
+   "tested_at": "2026-12-07T21:55:54Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
-   "dsr": 0.3809,
+   "dsr": 0.381,
    "trials_at_test": 513,
    "luck_flag": true,
    "luck_flag_noted": true
@@ -41834,7 +41850,7 @@
    "tested_at": "2026-12-07T15:06:57Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2025,
+   "dsr": 0.2026,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -41954,7 +41970,7 @@
    "tested_at": "2026-12-07T15:06:57Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1324,
+   "dsr": 0.1325,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -42166,7 +42182,7 @@
    "tested_at": "2026-12-07T15:06:57Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1044,
+   "dsr": 0.1045,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -42319,7 +42335,7 @@
    "tested_at": "2026-12-07T15:22:37Z",
    "stage": "forward_test",
    "status": "forward testing on paper",
-   "dsr": 0.4207,
+   "dsr": 0.4208,
    "trials_at_test": 513,
    "luck_flag": true,
    "luck_flag_noted": true,
@@ -42327,7 +42343,15 @@
     "start": "2026-12-07",
     "end": "2027-02-05",
     "live": {
-     "days": 0
+     "days": 1,
+     "return": -6.71887197303267e-05,
+     "drawdown": -6.71887197303267e-05,
+     "max_drawdown": -6.71887197303267e-05,
+     "sharpe": 0.0,
+     "worst_day": -6.71887197303267e-05,
+     "win_days": 0.0,
+     "rolling_sharpe": 0.0,
+     "equity": 99993.28112802697
     },
     "review": "2026-12-28",
     "checkpoints": {}
@@ -42475,10 +42499,10 @@
      "ann_return": -0.0007618666264272034
     }
    },
-   "tested_at": "2026-12-07T20:32:21Z",
+   "tested_at": "2026-12-07T21:55:54Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
-   "dsr": 0.5138,
+   "dsr": 0.5139,
    "trials_at_test": 513,
    "luck_flag": true,
    "luck_flag_noted": true
@@ -42691,7 +42715,7 @@
    "tested_at": "2026-12-07T15:06:58Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1986,
+   "dsr": 0.1987,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -42786,7 +42810,7 @@
    "tested_at": "2026-12-07T15:06:58Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2721,
+   "dsr": 0.2722,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -42881,7 +42905,7 @@
    "tested_at": "2026-12-07T15:06:58Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2905,
+   "dsr": 0.2906,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -42977,7 +43001,7 @@
    "tested_at": "2026-12-07T15:06:59Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2328,
+   "dsr": 0.2329,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -43114,7 +43138,7 @@
    "tested_at": "2026-12-07T15:06:59Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2174,
+   "dsr": 0.2175,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -43246,10 +43270,10 @@
      "ann_return": -0.06196271075696535
     }
    },
-   "tested_at": "2026-12-07T20:32:21Z",
+   "tested_at": "2026-12-07T21:55:55Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
-   "dsr": 0.2806,
+   "dsr": 0.2807,
    "trials_at_test": 513,
    "luck_flag": true,
    "luck_flag_noted": true
@@ -43456,7 +43480,7 @@
    "tested_at": "2026-12-07T15:07:00Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1738,
+   "dsr": 0.1739,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -43560,7 +43584,7 @@
    "tested_at": "2026-12-07T15:07:00Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1595,
+   "dsr": 0.1596,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -43754,7 +43778,7 @@
    "tested_at": "2026-12-07T15:07:00Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2482,
+   "dsr": 0.2483,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -43855,7 +43879,7 @@
    "tested_at": "2026-12-07T15:07:01Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1029,
+   "dsr": 0.103,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -43992,7 +44016,7 @@
    "tested_at": "2026-12-07T15:07:01Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2368,
+   "dsr": 0.2369,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -44124,10 +44148,10 @@
      "ann_return": -0.048706510205087844
     }
    },
-   "tested_at": "2026-12-07T20:32:21Z",
+   "tested_at": "2026-12-07T21:55:55Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
-   "dsr": 0.3354,
+   "dsr": 0.3355,
    "trials_at_test": 513,
    "luck_flag": true,
    "luck_flag_noted": true
@@ -44803,10 +44827,10 @@
      "ann_return": -0.04023701337435525
     }
    },
-   "tested_at": "2026-12-07T20:32:22Z",
+   "tested_at": "2026-12-07T21:55:55Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
-   "dsr": 0.3919,
+   "dsr": 0.392,
    "trials_at_test": 513,
    "luck_flag": true,
    "luck_flag_noted": true
@@ -44953,10 +44977,10 @@
      "ann_return": -0.03815974503446496
     }
    },
-   "tested_at": "2026-12-07T20:32:22Z",
+   "tested_at": "2026-12-07T21:55:55Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
-   "dsr": 0.4371,
+   "dsr": 0.4372,
    "trials_at_test": 513,
    "luck_flag": true,
    "luck_flag_noted": true
@@ -45174,7 +45198,7 @@
    "tested_at": "2026-12-07T15:07:03Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1036,
+   "dsr": 0.1037,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -45386,7 +45410,7 @@
    "tested_at": "2026-12-07T15:07:03Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1688,
+   "dsr": 0.1689,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -45643,7 +45667,7 @@
    "tested_at": "2026-12-07T15:22:39Z",
    "stage": "forward_test",
    "status": "forward testing on paper",
-   "dsr": 0.2809,
+   "dsr": 0.281,
    "trials_at_test": 513,
    "luck_flag": true,
    "luck_flag_noted": true,
@@ -45651,7 +45675,15 @@
     "start": "2026-12-07",
     "end": "2027-02-05",
     "live": {
-     "days": 0
+     "days": 1,
+     "return": -0.00021709496973043585,
+     "drawdown": -0.00021709496973043585,
+     "max_drawdown": -0.00021709496973043585,
+     "sharpe": 0.0,
+     "worst_day": -0.00021709496973043585,
+     "win_days": 0.0,
+     "rolling_sharpe": 0.0,
+     "equity": 99978.29050302696
     },
     "review": "2026-12-28",
     "checkpoints": {}
@@ -45797,10 +45829,10 @@
      "ann_return": -0.008113738165729077
     }
    },
-   "tested_at": "2026-12-07T20:32:22Z",
+   "tested_at": "2026-12-07T21:55:56Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
-   "dsr": 0.372,
+   "dsr": 0.3721,
    "trials_at_test": 513,
    "luck_flag": true,
    "luck_flag_noted": true
@@ -45907,7 +45939,7 @@
    "tested_at": "2026-12-07T15:07:04Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.144,
+   "dsr": 0.1441,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -46014,7 +46046,7 @@
    "tested_at": "2026-12-07T15:07:05Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.139,
+   "dsr": 0.1391,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -46666,7 +46698,7 @@
    "tested_at": "2026-12-07T15:07:06Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0252,
+   "dsr": 0.0253,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -46772,7 +46804,7 @@
    "tested_at": "2026-12-07T15:07:06Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0472,
+   "dsr": 0.0473,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -47101,7 +47133,7 @@
    "tested_at": "2026-12-07T15:07:06Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0222,
+   "dsr": 0.0223,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -50759,7 +50791,7 @@
    "tested_at": "2026-12-07T15:07:12Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0603,
+   "dsr": 0.0604,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -51740,7 +51772,7 @@
    "tested_at": "2026-12-07T15:07:14Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0497,
+   "dsr": 0.0498,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -51848,7 +51880,7 @@
    "tested_at": "2026-12-07T15:07:14Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.024,
+   "dsr": 0.0241,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -51956,7 +51988,7 @@
    "tested_at": "2026-12-07T15:07:14Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2839,
+   "dsr": 0.284,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -52063,7 +52095,7 @@
    "tested_at": "2026-12-07T15:07:14Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.265,
+   "dsr": 0.2651,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -52171,7 +52203,7 @@
    "tested_at": "2026-12-07T15:07:14Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1242,
+   "dsr": 0.1243,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -52880,7 +52912,7 @@
    "tested_at": "2026-12-07T15:07:16Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0219,
+   "dsr": 0.022,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -53406,7 +53438,7 @@
    "tested_at": "2026-12-07T15:07:17Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0804,
+   "dsr": 0.0805,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -53512,7 +53544,7 @@
    "tested_at": "2026-12-07T15:07:17Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1037,
+   "dsr": 0.1038,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -54146,7 +54178,7 @@
    "tested_at": "2026-12-07T15:07:18Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0481,
+   "dsr": 0.0482,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -54352,7 +54384,7 @@
    "tested_at": "2026-12-07T15:07:19Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0265,
+   "dsr": 0.0266,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -55077,7 +55109,7 @@
    "tested_at": "2026-12-07T15:07:20Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0231,
+   "dsr": 0.0232,
    "trials_at_test": 513,
    "luck_flag": false
   },
@@ -57696,7 +57728,7 @@
    "tested_at": "2026-12-07T15:09:43Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3184,
+   "dsr": 0.3185,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -57822,7 +57854,7 @@
    "tested_at": "2026-12-07T15:09:43Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3681,
+   "dsr": 0.3682,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -57949,7 +57981,7 @@
    "tested_at": "2026-12-07T15:09:43Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1049,
+   "dsr": 0.105,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -58077,7 +58109,7 @@
    "tested_at": "2026-12-07T15:09:43Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1375,
+   "dsr": 0.1376,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -58334,7 +58366,7 @@
    "tested_at": "2026-12-07T15:09:43Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0211,
+   "dsr": 0.0212,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -58430,7 +58462,7 @@
    "tested_at": "2026-12-07T15:09:44Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3879,
+   "dsr": 0.388,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -58526,7 +58558,7 @@
    "tested_at": "2026-12-07T15:09:44Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.253,
+   "dsr": 0.2531,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -58621,7 +58653,7 @@
    "tested_at": "2026-12-07T15:09:44Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3873,
+   "dsr": 0.3874,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -58717,7 +58749,7 @@
    "tested_at": "2026-12-07T15:09:44Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.4041,
+   "dsr": 0.4042,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -58813,7 +58845,7 @@
    "tested_at": "2026-12-07T15:09:44Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3067,
+   "dsr": 0.3068,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -58909,7 +58941,7 @@
    "tested_at": "2026-12-07T15:09:45Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.4585,
+   "dsr": 0.4587,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -59005,7 +59037,7 @@
    "tested_at": "2026-12-07T15:09:45Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3402,
+   "dsr": 0.3403,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -59101,7 +59133,7 @@
    "tested_at": "2026-12-07T15:09:45Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3879,
+   "dsr": 0.388,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -59302,7 +59334,7 @@
    "tested_at": "2026-12-07T15:09:46Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.4343,
+   "dsr": 0.4344,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -59404,7 +59436,7 @@
    "tested_at": "2026-12-07T15:09:46Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3355,
+   "dsr": 0.3356,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -59506,7 +59538,7 @@
    "tested_at": "2026-12-07T15:09:46Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.4108,
+   "dsr": 0.4109,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -59607,7 +59639,7 @@
    "tested_at": "2026-12-07T15:09:46Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.366,
+   "dsr": 0.3661,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -59710,7 +59742,7 @@
    "tested_at": "2026-12-07T15:09:47Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2253,
+   "dsr": 0.2254,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -59813,7 +59845,7 @@
    "tested_at": "2026-12-07T15:09:47Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3044,
+   "dsr": 0.3045,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -59917,7 +59949,7 @@
    "tested_at": "2026-12-07T15:09:47Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2271,
+   "dsr": 0.2272,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -60012,7 +60044,7 @@
    "tested_at": "2026-12-07T15:09:47Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3007,
+   "dsr": 0.3008,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -60108,7 +60140,7 @@
    "tested_at": "2026-12-07T15:09:48Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2393,
+   "dsr": 0.2394,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -60204,7 +60236,7 @@
    "tested_at": "2026-12-07T15:09:48Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3979,
+   "dsr": 0.398,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -60300,7 +60332,7 @@
    "tested_at": "2026-12-07T15:09:48Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3415,
+   "dsr": 0.3416,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -60397,7 +60429,7 @@
    "tested_at": "2026-12-07T15:09:48Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3055,
+   "dsr": 0.3056,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -60493,7 +60525,7 @@
    "tested_at": "2026-12-07T15:09:49Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3735,
+   "dsr": 0.3736,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -60710,7 +60742,7 @@
    "tested_at": "2026-12-07T15:09:49Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2386,
+   "dsr": 0.2387,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -60819,7 +60851,7 @@
    "tested_at": "2026-12-07T15:09:49Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1656,
+   "dsr": 0.1657,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -60927,7 +60959,7 @@
    "tested_at": "2026-12-07T15:09:49Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.118,
+   "dsr": 0.1181,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -61030,7 +61062,7 @@
    "tested_at": "2026-12-07T15:09:49Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1602,
+   "dsr": 0.1603,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -61131,7 +61163,7 @@
    "tested_at": "2026-12-07T15:09:50Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.4002,
+   "dsr": 0.4004,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -61234,7 +61266,7 @@
    "tested_at": "2026-12-07T15:09:50Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2151,
+   "dsr": 0.2152,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -61341,7 +61373,7 @@
    "tested_at": "2026-12-07T15:09:50Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1975,
+   "dsr": 0.1976,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -61447,7 +61479,7 @@
    "tested_at": "2026-12-07T15:09:50Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2581,
+   "dsr": 0.2582,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -61554,7 +61586,7 @@
    "tested_at": "2026-12-07T15:09:50Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3015,
+   "dsr": 0.3016,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -61662,7 +61694,7 @@
    "tested_at": "2026-12-07T15:09:50Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2224,
+   "dsr": 0.2225,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -61769,7 +61801,7 @@
    "tested_at": "2026-12-07T15:09:51Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0982,
+   "dsr": 0.0983,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -63276,7 +63308,7 @@
    "tested_at": "2026-12-07T15:09:54Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0588,
+   "dsr": 0.0589,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -63801,7 +63833,7 @@
    "tested_at": "2026-12-07T15:09:55Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.107,
+   "dsr": 0.1071,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -64906,7 +64938,7 @@
    "tested_at": "2026-12-07T15:09:57Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0672,
+   "dsr": 0.0673,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -65113,7 +65145,7 @@
    "tested_at": "2026-12-07T15:09:58Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1118,
+   "dsr": 0.1119,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -65712,7 +65744,7 @@
    "tested_at": "2026-12-07T15:09:59Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1901,
+   "dsr": 0.1902,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -65823,7 +65855,7 @@
    "tested_at": "2026-12-07T15:09:59Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2327,
+   "dsr": 0.2328,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -65933,7 +65965,7 @@
    "tested_at": "2026-12-07T15:09:59Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1056,
+   "dsr": 0.1057,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -66041,7 +66073,7 @@
    "tested_at": "2026-12-07T15:09:59Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1795,
+   "dsr": 0.1796,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -66476,7 +66508,7 @@
    "tested_at": "2026-12-07T15:10:00Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1206,
+   "dsr": 0.1207,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -66583,7 +66615,7 @@
    "tested_at": "2026-12-07T15:10:00Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2659,
+   "dsr": 0.266,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -66691,7 +66723,7 @@
    "tested_at": "2026-12-07T15:10:00Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.4751,
+   "dsr": 0.4752,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -67422,7 +67454,7 @@
    "tested_at": "2026-12-07T15:10:01Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0094,
+   "dsr": 0.0095,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -67632,7 +67664,7 @@
    "tested_at": "2026-12-07T15:10:02Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0905,
+   "dsr": 0.0906,
    "trials_at_test": 654,
    "luck_flag": false
   },
@@ -72186,7 +72218,7 @@
    "tested_at": "2026-12-07T15:11:53Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3824,
+   "dsr": 0.3825,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -72294,7 +72326,7 @@
    "tested_at": "2026-12-07T15:11:53Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.4312,
+   "dsr": 0.4313,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -72403,7 +72435,7 @@
    "tested_at": "2026-12-07T15:11:53Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3773,
+   "dsr": 0.3774,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -72622,7 +72654,7 @@
    "tested_at": "2026-12-07T15:11:54Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1428,
+   "dsr": 0.1429,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -72719,7 +72751,7 @@
    "tested_at": "2026-12-07T15:11:54Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.4597,
+   "dsr": 0.4598,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -72816,7 +72848,7 @@
    "tested_at": "2026-12-07T15:11:54Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3235,
+   "dsr": 0.3237,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -72912,7 +72944,7 @@
    "tested_at": "2026-12-07T15:11:54Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.462,
+   "dsr": 0.4622,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -73009,7 +73041,7 @@
    "tested_at": "2026-12-07T15:11:54Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.452,
+   "dsr": 0.4521,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -73106,7 +73138,7 @@
    "tested_at": "2026-12-07T15:11:54Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3441,
+   "dsr": 0.3442,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -73203,7 +73235,7 @@
    "tested_at": "2026-12-07T15:11:55Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.4307,
+   "dsr": 0.4308,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -73304,7 +73336,7 @@
    "tested_at": "2026-12-07T15:11:55Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1903,
+   "dsr": 0.1904,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -73404,7 +73436,7 @@
    "tested_at": "2026-12-07T15:11:55Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.5603,
+   "dsr": 0.5605,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -73505,7 +73537,7 @@
    "tested_at": "2026-12-07T15:11:55Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3546,
+   "dsr": 0.3547,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -73602,7 +73634,7 @@
    "tested_at": "2026-12-07T15:11:55Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.4597,
+   "dsr": 0.4598,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -73704,7 +73736,7 @@
    "tested_at": "2026-12-07T15:11:56Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2521,
+   "dsr": 0.2522,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -73806,7 +73838,7 @@
    "tested_at": "2026-12-07T15:11:56Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.4324,
+   "dsr": 0.4325,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -73909,7 +73941,7 @@
    "tested_at": "2026-12-07T15:11:56Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3619,
+   "dsr": 0.362,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -74006,7 +74038,7 @@
    "tested_at": "2026-12-07T15:11:56Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.4307,
+   "dsr": 0.4308,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -74104,7 +74136,7 @@
    "tested_at": "2026-12-07T15:11:56Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2179,
+   "dsr": 0.218,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -74200,7 +74232,7 @@
    "tested_at": "2026-12-07T15:11:57Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.4028,
+   "dsr": 0.4029,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -74296,7 +74328,7 @@
    "tested_at": "2026-12-07T15:11:57Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.5287,
+   "dsr": 0.5288,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -74392,7 +74424,7 @@
    "tested_at": "2026-12-07T15:11:57Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3575,
+   "dsr": 0.3576,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -74488,7 +74520,7 @@
    "tested_at": "2026-12-07T15:11:57Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3864,
+   "dsr": 0.3865,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -74585,7 +74617,7 @@
    "tested_at": "2026-12-07T15:11:57Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2277,
+   "dsr": 0.2278,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -74681,7 +74713,7 @@
    "tested_at": "2026-12-07T15:11:57Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.4621,
+   "dsr": 0.4622,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -74777,7 +74809,7 @@
    "tested_at": "2026-12-07T15:11:58Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.34,
+   "dsr": 0.3401,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -74878,7 +74910,7 @@
    "tested_at": "2026-12-07T15:11:58Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2652,
+   "dsr": 0.2653,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -74979,7 +75011,7 @@
    "tested_at": "2026-12-07T15:11:58Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.4432,
+   "dsr": 0.4433,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -75080,7 +75112,7 @@
    "tested_at": "2026-12-07T15:11:58Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3917,
+   "dsr": 0.3918,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -75177,7 +75209,7 @@
    "tested_at": "2026-12-07T15:11:58Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2423,
+   "dsr": 0.2424,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -75273,7 +75305,7 @@
    "tested_at": "2026-12-07T15:11:59Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3807,
+   "dsr": 0.3808,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -75370,7 +75402,7 @@
    "tested_at": "2026-12-07T15:11:59Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3276,
+   "dsr": 0.3277,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -75467,7 +75499,7 @@
    "tested_at": "2026-12-07T15:11:59Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3323,
+   "dsr": 0.3324,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -75568,7 +75600,7 @@
    "tested_at": "2026-12-07T15:11:59Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0106,
+   "dsr": 0.0107,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -75672,7 +75704,7 @@
    "tested_at": "2026-12-07T15:12:00Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0884,
+   "dsr": 0.0885,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -75881,7 +75913,7 @@
    "tested_at": "2026-12-07T15:12:00Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0672,
+   "dsr": 0.0673,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -76758,7 +76790,7 @@
    "tested_at": "2026-12-07T15:12:01Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1279,
+   "dsr": 0.128,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -77548,7 +77580,7 @@
    "tested_at": "2026-12-07T15:12:02Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1567,
+   "dsr": 0.1568,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -78690,7 +78722,7 @@
    "tested_at": "2026-12-07T15:12:05Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0371,
+   "dsr": 0.0372,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -78894,7 +78926,7 @@
    "tested_at": "2026-12-07T15:12:05Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1548,
+   "dsr": 0.1549,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -80380,7 +80412,7 @@
    "tested_at": "2026-12-07T15:12:07Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0902,
+   "dsr": 0.0903,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -80899,7 +80931,7 @@
    "tested_at": "2026-12-07T15:12:08Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0703,
+   "dsr": 0.0704,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -83391,7 +83423,7 @@
    "tested_at": "2026-12-07T15:12:12Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0062,
+   "dsr": 0.0063,
    "trials_at_test": 795,
    "luck_flag": false
   },
@@ -86335,7 +86367,7 @@
    "tested_at": "2026-12-07T15:13:52Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2972,
+   "dsr": 0.2973,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -86432,7 +86464,7 @@
    "tested_at": "2026-12-07T15:13:52Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.5135,
+   "dsr": 0.5136,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -86529,7 +86561,7 @@
    "tested_at": "2026-12-07T15:13:52Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3598,
+   "dsr": 0.3599,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -86637,7 +86669,7 @@
    "tested_at": "2026-12-07T15:13:55Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3494,
+   "dsr": 0.3496,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -86745,7 +86777,7 @@
    "tested_at": "2026-12-07T15:13:55Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3237,
+   "dsr": 0.3238,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -87060,7 +87092,7 @@
    "tested_at": "2026-12-07T15:13:56Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3807,
+   "dsr": 0.3808,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -87156,7 +87188,7 @@
    "tested_at": "2026-12-07T15:13:56Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2548,
+   "dsr": 0.2549,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -87252,7 +87284,7 @@
    "tested_at": "2026-12-07T15:13:56Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.309,
+   "dsr": 0.3091,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -87348,7 +87380,7 @@
    "tested_at": "2026-12-07T15:13:56Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3288,
+   "dsr": 0.3289,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -87445,7 +87477,7 @@
    "tested_at": "2026-12-07T15:13:56Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2423,
+   "dsr": 0.2424,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -87542,7 +87574,7 @@
    "tested_at": "2026-12-07T15:13:56Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3276,
+   "dsr": 0.3277,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -87639,7 +87671,7 @@
    "tested_at": "2026-12-07T15:13:57Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3323,
+   "dsr": 0.3324,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -87747,7 +87779,7 @@
    "tested_at": "2026-12-07T15:13:57Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3494,
+   "dsr": 0.3496,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -87856,7 +87888,7 @@
    "tested_at": "2026-12-07T15:13:57Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2548,
+   "dsr": 0.2549,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -87960,7 +87992,7 @@
    "tested_at": "2026-12-07T15:13:57Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3024,
+   "dsr": 0.3025,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -88286,7 +88318,7 @@
    "tested_at": "2026-12-07T15:13:57Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2548,
+   "dsr": 0.2549,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -88394,7 +88426,7 @@
    "tested_at": "2026-12-07T15:13:58Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3237,
+   "dsr": 0.3238,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -88614,7 +88646,7 @@
    "tested_at": "2026-12-07T15:13:58Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2034,
+   "dsr": 0.2035,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -88741,7 +88773,7 @@
    "tested_at": "2026-12-07T15:13:58Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2389,
+   "dsr": 0.239,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -88867,7 +88899,7 @@
    "tested_at": "2026-12-07T15:13:58Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3251,
+   "dsr": 0.3252,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -89250,7 +89282,7 @@
    "tested_at": "2026-12-07T15:13:58Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2641,
+   "dsr": 0.2642,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -89479,7 +89511,7 @@
    "tested_at": "2026-12-07T15:13:59Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1745,
+   "dsr": 0.1746,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -89580,7 +89612,7 @@
    "tested_at": "2026-12-07T15:13:59Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.4443,
+   "dsr": 0.4444,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -89683,7 +89715,7 @@
    "tested_at": "2026-12-07T15:13:59Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3911,
+   "dsr": 0.3912,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -89779,7 +89811,7 @@
    "tested_at": "2026-12-07T15:13:59Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3749,
+   "dsr": 0.3751,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -91911,7 +91943,7 @@
    "tested_at": "2026-12-07T15:14:03Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0027,
+   "dsr": 0.0028,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -92737,7 +92769,7 @@
    "tested_at": "2026-12-07T15:14:04Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0036,
+   "dsr": 0.0037,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -93058,7 +93090,7 @@
    "tested_at": "2026-12-07T15:14:05Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0746,
+   "dsr": 0.0747,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -93795,7 +93827,7 @@
    "tested_at": "2026-12-07T15:14:06Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.027,
+   "dsr": 0.0271,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -94423,7 +94455,7 @@
    "tested_at": "2026-12-07T15:14:07Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0098,
+   "dsr": 0.0099,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -95545,7 +95577,7 @@
    "tested_at": "2026-12-07T15:14:09Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0092,
+   "dsr": 0.0093,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -96385,7 +96417,7 @@
    "tested_at": "2026-12-07T15:14:10Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.014,
+   "dsr": 0.0141,
    "trials_at_test": 936,
    "luck_flag": false
   },
@@ -100442,7 +100474,7 @@
    "tested_at": "2026-12-07T15:15:40Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2316,
+   "dsr": 0.2317,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -100549,7 +100581,7 @@
    "tested_at": "2026-12-07T15:22:30Z",
    "stage": "forward_test",
    "status": "forward testing on paper",
-   "dsr": 0.2657,
+   "dsr": 0.2658,
    "trials_at_test": 1044,
    "luck_flag": true,
    "luck_flag_noted": true,
@@ -100557,7 +100589,15 @@
     "start": "2026-12-07",
     "end": "2027-02-05",
     "live": {
-     "days": 0
+     "days": 1,
+     "return": -0.00013427172180180413,
+     "drawdown": -0.00013427172180180413,
+     "max_drawdown": -0.00013427172180180413,
+     "sharpe": 0.0,
+     "worst_day": -0.00013427172180180413,
+     "win_days": 0.0,
+     "rolling_sharpe": 0.0,
+     "equity": 99986.57282781982
     },
     "review": "2026-12-28",
     "checkpoints": {}
@@ -100667,7 +100707,7 @@
    "tested_at": "2026-12-07T15:15:41Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1892,
+   "dsr": 0.1893,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -100775,7 +100815,7 @@
    "tested_at": "2026-12-07T15:15:41Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1482,
+   "dsr": 0.1483,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -100884,7 +100924,7 @@
    "tested_at": "2026-12-07T15:15:41Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2316,
+   "dsr": 0.2317,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -100992,7 +101032,7 @@
    "tested_at": "2026-12-07T15:15:41Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1892,
+   "dsr": 0.1893,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -101100,7 +101140,7 @@
    "tested_at": "2026-12-07T15:15:41Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1482,
+   "dsr": 0.1483,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -101198,7 +101238,7 @@
    "tested_at": "2026-12-07T15:15:41Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1959,
+   "dsr": 0.196,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -101295,7 +101335,7 @@
    "tested_at": "2026-12-07T15:15:41Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3975,
+   "dsr": 0.3976,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -101392,7 +101432,7 @@
    "tested_at": "2026-12-07T15:15:42Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3454,
+   "dsr": 0.3455,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -101495,7 +101535,7 @@
    "tested_at": "2026-12-07T15:15:42Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1609,
+   "dsr": 0.161,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -101596,7 +101636,7 @@
    "tested_at": "2026-12-07T15:15:42Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3281,
+   "dsr": 0.3282,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -101698,7 +101738,7 @@
    "tested_at": "2026-12-07T15:15:42Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2781,
+   "dsr": 0.2782,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -101794,7 +101834,7 @@
    "tested_at": "2026-12-07T15:15:42Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2997,
+   "dsr": 0.2998,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -101891,7 +101931,7 @@
    "tested_at": "2026-12-07T15:15:42Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1959,
+   "dsr": 0.196,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -101987,7 +102027,7 @@
    "tested_at": "2026-12-07T15:15:43Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3491,
+   "dsr": 0.3492,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -102083,7 +102123,7 @@
    "tested_at": "2026-12-07T15:15:43Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3264,
+   "dsr": 0.3265,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -102210,7 +102250,7 @@
    "tested_at": "2026-12-07T15:15:43Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2198,
+   "dsr": 0.2199,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -102336,7 +102376,7 @@
    "tested_at": "2026-12-07T15:15:43Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3251,
+   "dsr": 0.3252,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -102718,7 +102758,7 @@
    "tested_at": "2026-12-07T15:15:43Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2245,
+   "dsr": 0.2246,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -102844,7 +102884,7 @@
    "tested_at": "2026-12-07T15:15:44Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0247,
+   "dsr": 0.0248,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -102953,7 +102993,7 @@
    "tested_at": "2026-12-07T15:15:44Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2316,
+   "dsr": 0.2317,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -103171,7 +103211,7 @@
    "tested_at": "2026-12-07T15:15:44Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1724,
+   "dsr": 0.1725,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -103280,7 +103320,7 @@
    "tested_at": "2026-12-07T15:15:44Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2316,
+   "dsr": 0.2317,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -103498,7 +103538,7 @@
    "tested_at": "2026-12-07T15:15:44Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1724,
+   "dsr": 0.1725,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -105303,7 +105343,7 @@
    "tested_at": "2026-12-07T15:15:49Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.012,
+   "dsr": 0.0121,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -106278,7 +106318,7 @@
    "tested_at": "2026-12-07T15:15:50Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0032,
+   "dsr": 0.0033,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -106385,7 +106425,7 @@
    "tested_at": "2026-12-07T15:15:50Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0171,
+   "dsr": 0.0172,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -106493,7 +106533,7 @@
    "tested_at": "2026-12-07T15:15:50Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0253,
+   "dsr": 0.0254,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -107447,7 +107487,7 @@
    "tested_at": "2026-12-07T15:15:52Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1608,
+   "dsr": 0.1609,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -107872,7 +107912,7 @@
    "tested_at": "2026-12-07T15:15:52Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0432,
+   "dsr": 0.0433,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -107981,7 +108021,7 @@
    "tested_at": "2026-12-07T15:15:53Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0632,
+   "dsr": 0.0633,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -109595,7 +109635,7 @@
    "tested_at": "2026-12-07T15:15:55Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0085,
+   "dsr": 0.0086,
    "trials_at_test": 1044,
    "luck_flag": false
   },
@@ -110214,7 +110254,7 @@
    "tested_at": "2026-12-07T15:17:32Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2223,
+   "dsr": 0.2224,
    "trials_at_test": 1074,
    "luck_flag": false
   },
@@ -110466,7 +110506,7 @@
    "tested_at": "2026-12-07T15:17:32Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1722,
+   "dsr": 0.1723,
    "trials_at_test": 1074,
    "luck_flag": false
   },
@@ -110593,7 +110633,7 @@
    "tested_at": "2026-12-07T15:17:32Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2795,
+   "dsr": 0.2796,
    "trials_at_test": 1074,
    "luck_flag": false
   },
@@ -110846,7 +110886,7 @@
    "tested_at": "2026-12-07T15:17:33Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2223,
+   "dsr": 0.2224,
    "trials_at_test": 1074,
    "luck_flag": false
   },
@@ -111098,7 +111138,7 @@
    "tested_at": "2026-12-07T15:17:33Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1722,
+   "dsr": 0.1723,
    "trials_at_test": 1074,
    "luck_flag": false
   },
@@ -111225,7 +111265,7 @@
    "tested_at": "2026-12-07T15:17:33Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2795,
+   "dsr": 0.2796,
    "trials_at_test": 1074,
    "luck_flag": false
   },
@@ -111545,7 +111585,7 @@
    "tested_at": "2026-12-07T15:17:34Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3355,
+   "dsr": 0.3356,
    "trials_at_test": 1074,
    "luck_flag": false
   },
@@ -111642,7 +111682,7 @@
    "tested_at": "2026-12-07T15:17:34Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2353,
+   "dsr": 0.2354,
    "trials_at_test": 1074,
    "luck_flag": false
   },
@@ -111746,7 +111786,7 @@
    "tested_at": "2026-12-07T15:17:34Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1881,
+   "dsr": 0.1882,
    "trials_at_test": 1074,
    "luck_flag": false
   },
@@ -111848,7 +111888,7 @@
    "tested_at": "2026-12-07T15:17:35Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3294,
+   "dsr": 0.3295,
    "trials_at_test": 1074,
    "luck_flag": false
   },
@@ -111951,7 +111991,7 @@
    "tested_at": "2026-12-07T15:17:35Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2422,
+   "dsr": 0.2423,
    "trials_at_test": 1074,
    "luck_flag": false
   },
@@ -112047,7 +112087,7 @@
    "tested_at": "2026-12-07T15:17:35Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.34,
+   "dsr": 0.3401,
    "trials_at_test": 1074,
    "luck_flag": false
   },
@@ -112143,7 +112183,7 @@
    "tested_at": "2026-12-07T15:17:35Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.293,
+   "dsr": 0.2931,
    "trials_at_test": 1074,
    "luck_flag": false
   },
@@ -112240,7 +112280,7 @@
    "tested_at": "2026-12-07T15:17:36Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3648,
+   "dsr": 0.3649,
    "trials_at_test": 1074,
    "luck_flag": false
   },
@@ -112338,7 +112378,7 @@
    "tested_at": "2026-12-07T15:17:36Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3499,
+   "dsr": 0.35,
    "trials_at_test": 1074,
    "luck_flag": false
   },
@@ -112434,7 +112474,7 @@
    "tested_at": "2026-12-07T15:17:36Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1998,
+   "dsr": 0.1999,
    "trials_at_test": 1074,
    "luck_flag": false
   },
@@ -112529,7 +112569,7 @@
    "tested_at": "2026-12-07T15:17:36Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2488,
+   "dsr": 0.2489,
    "trials_at_test": 1074,
    "luck_flag": false
   },
@@ -112743,7 +112783,7 @@
    "tested_at": "2026-12-07T15:17:37Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2407,
+   "dsr": 0.2408,
    "trials_at_test": 1074,
    "luck_flag": false
   },
@@ -112850,7 +112890,7 @@
    "tested_at": "2026-12-07T15:17:37Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2248,
+   "dsr": 0.2249,
    "trials_at_test": 1074,
    "luck_flag": false
   },
@@ -113057,10 +113097,10 @@
      "ann_return": -0.004469782372834943
     }
    },
-   "tested_at": "2026-12-07T20:32:11Z",
+   "tested_at": "2026-12-07T21:55:49Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
-   "dsr": 0.2657,
+   "dsr": 0.2658,
    "trials_at_test": 1074,
    "luck_flag": true,
    "luck_flag_noted": true
@@ -113167,7 +113207,7 @@
    "tested_at": "2026-12-07T15:17:37Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1909,
+   "dsr": 0.191,
    "trials_at_test": 1074,
    "luck_flag": false
   },
@@ -113382,7 +113422,7 @@
    "tested_at": "2026-12-07T15:17:38Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1424,
+   "dsr": 0.1425,
    "trials_at_test": 1074,
    "luck_flag": false
   },
@@ -113597,7 +113637,7 @@
    "tested_at": "2026-12-07T15:22:30Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1813,
+   "dsr": 0.1814,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -113705,7 +113745,7 @@
    "tested_at": "2026-12-07T15:22:30Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1622,
+   "dsr": 0.1623,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -113812,7 +113852,7 @@
    "tested_at": "2026-12-07T15:22:30Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3209,
+   "dsr": 0.321,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -113920,7 +113960,7 @@
    "tested_at": "2026-12-07T15:22:31Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2284,
+   "dsr": 0.2285,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -114015,7 +114055,7 @@
    "tested_at": "2026-12-07T15:22:31Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3007,
+   "dsr": 0.3008,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -114111,7 +114151,7 @@
    "tested_at": "2026-12-07T15:22:31Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2108,
+   "dsr": 0.2109,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -114206,7 +114246,7 @@
    "tested_at": "2026-12-07T15:22:31Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.249,
+   "dsr": 0.2491,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -114302,7 +114342,7 @@
    "tested_at": "2026-12-07T15:22:31Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.351,
+   "dsr": 0.3512,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -114398,7 +114438,7 @@
    "tested_at": "2026-12-07T15:22:32Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2769,
+   "dsr": 0.277,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -114494,7 +114534,7 @@
    "tested_at": "2026-12-07T15:22:32Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3116,
+   "dsr": 0.3117,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -114590,7 +114630,7 @@
    "tested_at": "2026-12-07T15:22:32Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.347,
+   "dsr": 0.3471,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -114717,7 +114757,7 @@
    "tested_at": "2026-12-07T15:22:32Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1819,
+   "dsr": 0.182,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -114973,7 +115013,7 @@
    "tested_at": "2026-12-07T15:22:32Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0829,
+   "dsr": 0.083,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -115240,7 +115280,7 @@
    "tested_at": "2026-12-07T15:22:33Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2304,
+   "dsr": 0.2305,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -115511,7 +115551,7 @@
    "tested_at": "2026-12-07T15:22:33Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2074,
+   "dsr": 0.2075,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -115628,7 +115668,7 @@
    "tested_at": "2026-12-07T15:22:33Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1579,
+   "dsr": 0.158,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -115862,7 +115902,7 @@
    "tested_at": "2026-12-07T15:22:34Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2255,
+   "dsr": 0.2256,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -115979,7 +116019,7 @@
    "tested_at": "2026-12-07T15:22:34Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2075,
+   "dsr": 0.2076,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -116076,7 +116116,7 @@
    "tested_at": "2026-12-07T15:22:34Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2423,
+   "dsr": 0.2424,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -116172,7 +116212,7 @@
    "tested_at": "2026-12-07T15:22:34Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2548,
+   "dsr": 0.2549,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -116279,7 +116319,7 @@
    "tested_at": "2026-12-07T15:22:34Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1813,
+   "dsr": 0.1814,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -116386,7 +116426,7 @@
    "tested_at": "2026-12-07T15:22:34Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2407,
+   "dsr": 0.2408,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -116493,7 +116533,7 @@
    "tested_at": "2026-12-07T15:22:35Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2066,
+   "dsr": 0.2067,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -116709,7 +116749,7 @@
    "tested_at": "2026-12-07T15:22:35Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2316,
+   "dsr": 0.2317,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -116815,7 +116855,7 @@
    "tested_at": "2026-12-07T15:22:35Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1909,
+   "dsr": 0.191,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -117034,7 +117074,7 @@
    "tested_at": "2026-12-07T15:22:35Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1597,
+   "dsr": 0.1598,
    "trials_at_test": 1107,
    "luck_flag": false
   },
@@ -117130,7 +117170,7 @@
    "tested_at": "2026-12-07T20:30:03Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3864,
+   "dsr": 0.3865,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -117227,7 +117267,7 @@
    "tested_at": "2026-12-07T20:30:03Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1907,
+   "dsr": 0.1908,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -117323,7 +117363,7 @@
    "tested_at": "2026-12-07T20:30:03Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3279,
+   "dsr": 0.328,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -117419,7 +117459,7 @@
    "tested_at": "2026-12-07T20:30:04Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3868,
+   "dsr": 0.3869,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -117515,7 +117555,7 @@
    "tested_at": "2026-12-07T20:30:04Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3121,
+   "dsr": 0.3123,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -117611,7 +117651,7 @@
    "tested_at": "2026-12-07T20:30:04Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3749,
+   "dsr": 0.3751,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -117707,7 +117747,7 @@
    "tested_at": "2026-12-07T20:30:04Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2537,
+   "dsr": 0.2538,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -117803,7 +117843,7 @@
    "tested_at": "2026-12-07T20:30:05Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.319,
+   "dsr": 0.3191,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -117900,7 +117940,7 @@
    "tested_at": "2026-12-07T20:30:05Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.4543,
+   "dsr": 0.4544,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -117997,7 +118037,7 @@
    "tested_at": "2026-12-07T20:30:05Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2888,
+   "dsr": 0.2889,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -118104,7 +118144,7 @@
    "tested_at": "2026-12-07T20:30:05Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2597,
+   "dsr": 0.2598,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -118210,7 +118250,7 @@
    "tested_at": "2026-12-07T20:30:05Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2748,
+   "dsr": 0.2749,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -118318,7 +118358,7 @@
    "tested_at": "2026-12-07T20:30:05Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2398,
+   "dsr": 0.2399,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -118425,7 +118465,7 @@
    "tested_at": "2026-12-07T20:30:06Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.326,
+   "dsr": 0.3261,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -118521,7 +118561,7 @@
    "tested_at": "2026-12-07T20:30:06Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.34,
+   "dsr": 0.3401,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -118617,7 +118657,7 @@
    "tested_at": "2026-12-07T20:30:06Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2593,
+   "dsr": 0.2594,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -118713,7 +118753,7 @@
    "tested_at": "2026-12-07T20:30:06Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2986,
+   "dsr": 0.2987,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -118810,7 +118850,7 @@
    "tested_at": "2026-12-07T20:30:07Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3569,
+   "dsr": 0.357,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -118907,7 +118947,7 @@
    "tested_at": "2026-12-07T20:30:07Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3028,
+   "dsr": 0.3029,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -119003,7 +119043,7 @@
    "tested_at": "2026-12-07T20:30:07Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1998,
+   "dsr": 0.1999,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -119099,7 +119139,7 @@
    "tested_at": "2026-12-07T20:30:07Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2997,
+   "dsr": 0.2998,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -119293,7 +119333,7 @@
    "tested_at": "2026-12-07T20:30:08Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2356,
+   "dsr": 0.2357,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -119389,7 +119429,7 @@
    "tested_at": "2026-12-07T20:30:08Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3237,
+   "dsr": 0.3238,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -119486,7 +119526,7 @@
    "tested_at": "2026-12-07T20:30:08Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2292,
+   "dsr": 0.2293,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -119595,7 +119635,7 @@
    "tested_at": "2026-12-07T20:30:08Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2316,
+   "dsr": 0.2317,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -119814,7 +119854,7 @@
    "tested_at": "2026-12-07T20:30:09Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1597,
+   "dsr": 0.1598,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -119922,7 +119962,7 @@
    "tested_at": "2026-12-07T20:30:09Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1961,
+   "dsr": 0.1962,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -120030,7 +120070,7 @@
    "tested_at": "2026-12-07T20:30:09Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.333,
+   "dsr": 0.3331,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -120363,7 +120403,7 @@
    "tested_at": "2026-12-07T20:30:09Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.101,
+   "dsr": 0.1011,
    "trials_at_test": 1143,
    "luck_flag": false
   },
@@ -120528,8 +120568,8 @@
     "profit_factor": 1.6368521862274414,
     "avg_hold_days": 0.3297380952380952,
     "timeframe": "30m",
-    "bars": 578,
-    "bar_sharpe": 2.7697407143076678,
+    "bars": 579,
+    "bar_sharpe": 2.7673463851745366,
     "sharpe_2x_costs": 1.2223545148271713,
     "cost_bps_one_way": 1.65,
     "annual_cost_drag": 0.07740825459383387,
@@ -120577,9 +120617,9 @@
      "ann_return": 0.7434674000276411
     }
    },
-   "tested_at": "2026-12-07T20:30:15Z",
-   "stage": "rejected",
-   "status": "failed pre-forward tests",
+   "tested_at": "2026-12-07T21:55:57Z",
+   "stage": "candidates",
+   "status": "waiting for more intraday history (Alpaca keys give data back to 2016)",
    "dsr": 0.6657,
    "trials_at_test": 1143,
    "luck_flag": false
@@ -120796,7 +120836,7 @@
    "tested_at": "2026-12-07T20:32:11Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1921,
+   "dsr": 0.1922,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -120905,7 +120945,7 @@
    "tested_at": "2026-12-07T20:32:11Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1088,
+   "dsr": 0.1089,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -121124,7 +121164,7 @@
    "tested_at": "2026-12-07T20:32:12Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1317,
+   "dsr": 0.1318,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -121231,7 +121271,7 @@
    "tested_at": "2026-12-07T20:32:12Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2178,
+   "dsr": 0.2179,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -121337,7 +121377,7 @@
    "tested_at": "2026-12-07T20:32:12Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2776,
+   "dsr": 0.2777,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -121444,7 +121484,7 @@
    "tested_at": "2026-12-07T20:32:12Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2515,
+   "dsr": 0.2516,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -121550,7 +121590,7 @@
    "tested_at": "2026-12-07T20:32:12Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.3796,
+   "dsr": 0.3798,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -121657,7 +121697,7 @@
    "tested_at": "2026-12-07T20:32:13Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2386,
+   "dsr": 0.2387,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -121765,7 +121805,7 @@
    "tested_at": "2026-12-07T20:32:13Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1956,
+   "dsr": 0.1957,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -121872,7 +121912,7 @@
    "tested_at": "2026-12-07T20:32:13Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2386,
+   "dsr": 0.2387,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -121980,7 +122020,7 @@
    "tested_at": "2026-12-07T20:32:13Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1827,
+   "dsr": 0.1828,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -122084,7 +122124,7 @@
    "tested_at": "2026-12-07T20:32:13Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2193,
+   "dsr": 0.2194,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -122179,7 +122219,7 @@
    "tested_at": "2026-12-07T20:32:14Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2449,
+   "dsr": 0.245,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -122275,7 +122315,7 @@
    "tested_at": "2026-12-07T20:32:14Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1185,
+   "dsr": 0.1186,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -122375,7 +122415,7 @@
    "tested_at": "2026-12-07T20:32:14Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2363,
+   "dsr": 0.2364,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -122476,7 +122516,7 @@
    "tested_at": "2026-12-07T20:32:14Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1741,
+   "dsr": 0.1742,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -122576,7 +122616,7 @@
    "tested_at": "2026-12-07T20:32:15Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2774,
+   "dsr": 0.2775,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -122675,7 +122715,7 @@
    "tested_at": "2026-12-07T20:32:15Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2958,
+   "dsr": 0.2959,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -122807,10 +122847,10 @@
      "ann_return": -0.04400377918098989
     }
    },
-   "tested_at": "2026-12-07T20:32:15Z",
+   "tested_at": "2026-12-07T21:55:49Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
-   "dsr": 0.251,
+   "dsr": 0.2511,
    "trials_at_test": 1178,
    "luck_flag": true,
    "luck_flag_noted": true
@@ -122943,10 +122983,10 @@
      "ann_return": -0.03814861924458807
     }
    },
-   "tested_at": "2026-12-07T20:32:16Z",
+   "tested_at": "2026-12-07T21:55:49Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
-   "dsr": 0.4039,
+   "dsr": 0.404,
    "trials_at_test": 1178,
    "luck_flag": true,
    "luck_flag_noted": true
@@ -123084,7 +123124,7 @@
    "tested_at": "2026-12-07T20:32:16Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1552,
+   "dsr": 0.1553,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -123237,10 +123277,10 @@
      "ann_return": -0.044717107833667634
     }
    },
-   "tested_at": "2026-12-07T20:32:16Z",
+   "tested_at": "2026-12-07T21:55:49Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
-   "dsr": 0.4645,
+   "dsr": 0.4646,
    "trials_at_test": 1178,
    "luck_flag": true,
    "luck_flag_noted": true
@@ -123394,10 +123434,10 @@
      "ann_return": -0.04551547413634806
     }
    },
-   "tested_at": "2026-12-07T20:32:17Z",
+   "tested_at": "2026-12-07T21:55:50Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
-   "dsr": 0.5326,
+   "dsr": 0.5327,
    "trials_at_test": 1178,
    "luck_flag": true,
    "luck_flag_noted": true
@@ -123525,7 +123565,7 @@
    "tested_at": "2026-12-07T20:32:17Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2198,
+   "dsr": 0.2199,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -123652,7 +123692,7 @@
    "tested_at": "2026-12-07T20:32:17Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2389,
+   "dsr": 0.239,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -123775,7 +123815,7 @@
    "tested_at": "2026-12-07T20:32:17Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2118,
+   "dsr": 0.2119,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -123902,7 +123942,7 @@
    "tested_at": "2026-12-07T20:32:18Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.0725,
+   "dsr": 0.0726,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -124155,7 +124195,7 @@
    "tested_at": "2026-12-07T20:32:18Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1539,
+   "dsr": 0.154,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -124390,7 +124430,7 @@
    "tested_at": "2026-12-07T20:32:18Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.1865,
+   "dsr": 0.1866,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -124607,7 +124647,7 @@
    "tested_at": "2026-12-07T20:32:19Z",
    "stage": "rejected",
    "status": "failed pre-forward tests",
-   "dsr": 0.2006,
+   "dsr": 0.2007,
    "trials_at_test": 1178,
    "luck_flag": false
   },
@@ -124718,9 +124758,2867 @@
    "dsr": 0.0982,
    "trials_at_test": 1178,
    "luck_flag": false
+  },
+  "evo1163_evo1146_evo875_sbcorr_spy_tlt": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:50Z",
+     "event": "rejected: Backtest: 31 trades < 100"
+    }
+   ],
+   "meta": {
+    "name": "evo1163_evo1146_evo875_sbcorr_spy_tlt",
+    "description": "60/40 SPY/TLT while their 63-day correlation is negative; otherwise half in each only if above its 200-day on  | mutation: add overlay (half size in high-volatility markets) | mutation: trend 200 -> 300 | mutation: add overlay (sized to 10% target volatility).",
+    "source": "Ilmanen, 'Stock-Bond Correlations' (J. Fixed Income 2003) https://doi.org/10.3905/jfi.2003.319353",
+    "symbols": [
+     "SPY",
+     "TLT"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "eq": "SPY",
+     "bond": "TLT",
+     "trend": 300
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: 31 trades < 100"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": true,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 1.4662832177568972,
+    "cagr": 0.05577917314429981,
+    "sharpe": 1.0236923942092355,
+    "sortino": 1.3159793636636827,
+    "max_drawdown": -0.09369041465484707,
+    "volatility": 0.05447955104318485,
+    "best_day": 0.014744784830679434,
+    "worst_day": -0.021383755128102734,
+    "days": 4191,
+    "skew": -0.5991097508531757,
+    "kurtosis": 6.0442538316639975,
+    "years": 16.63,
+    "trades": 31,
+    "win_rate": 0.3870967741935484,
+    "avg_trade": 0.13937325353914704,
+    "profit_factor": 7.982938671886855,
+    "avg_hold_days": 237.8709677419355
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.995,
+    "return_p5": 0.762471887283873,
+    "return_p50": 1.4771417239089935,
+    "return_p95": 2.4333814489664847,
+    "dd_p50": -0.0967628569627762,
+    "dd_p95": -0.1527142694292665,
+    "trade_shuffle_dd_p95": -0.36049979580090363,
+    "passed": true,
+    "reasons": []
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.1988380434981687,
+     "ann_return": 0.06737467256372226
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 1.408963773267844,
+     "ann_return": 0.08097311330793923
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -5.944427416070912,
+     "ann_return": -0.19333260566902072
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": -0.9167839826324128,
+     "ann_return": -0.03816060781549658
+    }
+   },
+   "tested_at": "2026-12-07T21:55:50Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.276,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1164_evo1146_evo875_sbcorr_spy_tlt": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:50Z",
+     "event": "rejected: Backtest: Sharpe 0.89 < 1.0; Backtest: 61 trades < 100"
+    }
+   ],
+   "meta": {
+    "name": "evo1164_evo1146_evo875_sbcorr_spy_tlt",
+    "description": "60/40 SPY/TLT while their 63-day correlation is negative; otherwise half in each only if above its 200-day on  | mutation: add overlay (half size in high-volatility markets) | mutation: trend 200 -> 300 | mutation: add overlay (only while SPY is above its 200-day).",
+    "source": "Ilmanen, 'Stock-Bond Correlations' (J. Fixed Income 2003) https://doi.org/10.3905/jfi.2003.319353",
+    "symbols": [
+     "SPY",
+     "TLT"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "eq": "SPY",
+     "bond": "TLT",
+     "trend": 300
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.89 < 1.0",
+    "Backtest: 61 trades < 100"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": true,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 1.5825703068083468,
+    "cagr": 0.058708064162874773,
+    "sharpe": 0.8882831351038617,
+    "sortino": 1.1668942098531607,
+    "max_drawdown": -0.1584097564506397,
+    "volatility": 0.06674131717017251,
+    "best_day": 0.022086312500060587,
+    "worst_day": -0.02702896853732437,
+    "days": 4191,
+    "skew": -0.5002770273136438,
+    "kurtosis": 5.813121743240015,
+    "years": 16.63,
+    "trades": 61,
+    "win_rate": 0.32786885245901637,
+    "avg_trade": 0.03553832256559133,
+    "profit_factor": 3.3593939751782735,
+    "avg_hold_days": 110.95081967213115
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.957,
+    "return_p5": 0.7273215771224216,
+    "return_p50": 1.595057879739773,
+    "return_p95": 2.922015993648706,
+    "dd_p50": -0.12419108435039294,
+    "dd_p95": -0.19532536284840252,
+    "trade_shuffle_dd_p95": -0.383551237617997,
+    "passed": true,
+    "reasons": []
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.0986247368930697,
+     "ann_return": 0.07015315040110767
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 1.3179781929055834,
+     "ann_return": 0.10050950122374344
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -5.8920225724825475,
+     "ann_return": -0.2106539979474589
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": -1.2727202348866913,
+     "ann_return": -0.06853572040520313
+    }
+   },
+   "tested_at": "2026-12-07T21:55:50Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.1268,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1165_evo1146_evo875_sbcorr_spy_tlt": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:50Z",
+     "event": "rejected: Backtest: 46 trades < 100; Monte Carlo: only 95% of simulations stayed within 20% drawdown"
+    }
+   ],
+   "meta": {
+    "name": "evo1165_evo1146_evo875_sbcorr_spy_tlt",
+    "description": "60/40 SPY/TLT while their 63-day correlation is negative; otherwise half in each only if above its 200-day on  | mutation: add overlay (half size in high-volatility markets) | mutation: trend 200 -> 300 | mutation: n 63 -> 32.",
+    "source": "Ilmanen, 'Stock-Bond Correlations' (J. Fixed Income 2003) https://doi.org/10.3905/jfi.2003.319353",
+    "symbols": [
+     "SPY",
+     "TLT"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "eq": "SPY",
+     "bond": "TLT",
+     "trend": 300,
+     "n": 32
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: 46 trades < 100",
+    "Monte Carlo: only 95% of simulations stayed within 20% drawdown"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 2.5568726376447963,
+    "cagr": 0.07861996152435324,
+    "sharpe": 1.0690385785847694,
+    "sortino": 1.3964936143626812,
+    "max_drawdown": -0.1496786037377006,
+    "volatility": 0.07332176530179657,
+    "best_day": 0.03268297413395573,
+    "worst_day": -0.02746369754588098,
+    "days": 4225,
+    "skew": -0.39603033382223096,
+    "kurtosis": 6.659071459308979,
+    "years": 16.77,
+    "trades": 46,
+    "win_rate": 0.41304347826086957,
+    "avg_trade": 0.07059918846609628,
+    "profit_factor": 5.028178542502202,
+    "avg_hold_days": 159.80434782608697
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.948,
+    "return_p5": 1.2097523184937637,
+    "return_p50": 2.563602878000457,
+    "return_p95": 4.671738184232915,
+    "dd_p50": -0.12420567592202914,
+    "dd_p95": -0.20014184414402567,
+    "trade_shuffle_dd_p95": -0.3487013071202095,
+    "passed": false,
+    "reasons": [
+     "only 95% of simulations stayed within 20% drawdown"
+    ]
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.1696238756886992,
+     "ann_return": 0.07430117094498892
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 1.8541658615603474,
+     "ann_return": 0.14432685843304977
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -5.687219433737531,
+     "ann_return": -0.2908365445585937
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": -0.6157482650708678,
+     "ann_return": -0.05585427814709518
+    }
+   },
+   "tested_at": "2026-12-07T21:55:50Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.3381,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1166_evo1146_evo875_sbcorr_spy_tlt": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:50Z",
+     "event": "rejected: Backtest: Sharpe 0.99 < 1.0; Backtest: 27 trades < 100; Monte Carlo: only 93% of simulations stayed within 20% drawdown; Black day: 2022 bear market: lost 16.3% over the event (> 15%)"
+    }
+   ],
+   "meta": {
+    "name": "evo1166_evo1146_evo875_sbcorr_spy_tlt",
+    "description": "60/40 SPY/TLT while their 63-day correlation is negative; otherwise half in each only if above its 200-day on  | mutation: add overlay (half size in high-volatility markets) | mutation: trend 200 -> 300 | mutation: n 63 -> 94.",
+    "source": "Ilmanen, 'Stock-Bond Correlations' (J. Fixed Income 2003) https://doi.org/10.3905/jfi.2003.319353",
+    "symbols": [
+     "SPY",
+     "TLT"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "eq": "SPY",
+     "bond": "TLT",
+     "trend": 300,
+     "n": 94
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.99 < 1.0",
+    "Backtest: 27 trades < 100",
+    "Monte Carlo: only 93% of simulations stayed within 20% drawdown",
+    "Black day: 2022 bear market: lost 16.3% over the event (> 15%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false
+   },
+   "backtest": {
+    "total_return": 2.225680950882901,
+    "cagr": 0.07350313077843507,
+    "sharpe": 0.9886492458477991,
+    "sortino": 1.2922206910548248,
+    "max_drawdown": -0.17884120621056665,
+    "volatility": 0.07456578545639235,
+    "best_day": 0.03268297413395573,
+    "worst_day": -0.02746369754588098,
+    "days": 4161,
+    "skew": -0.3949414521300012,
+    "kurtosis": 6.668488060499552,
+    "years": 16.51,
+    "trades": 27,
+    "win_rate": 0.2962962962962963,
+    "avg_trade": 0.16227611219490723,
+    "profit_factor": 7.0742301203207445,
+    "avg_hold_days": 271.77777777777777
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.93,
+    "return_p5": 1.082575727690185,
+    "return_p50": 2.286398647367748,
+    "return_p95": 4.269082919693681,
+    "dd_p50": -0.1341390860471779,
+    "dd_p95": -0.20901622293766534,
+    "trade_shuffle_dd_p95": -0.4275369389241378,
+    "passed": false,
+    "reasons": [
+     "only 93% of simulations stayed within 20% drawdown"
+    ]
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.0941602019459422,
+     "ann_return": 0.06982705395824561
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 1.9064218768063337,
+     "ann_return": 0.14821202914585163
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -5.030724683043454,
+     "ann_return": -0.14963948683801281
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": -0.8489449476570982,
+     "ann_return": -0.08386885477854092
+    }
+   },
+   "tested_at": "2026-12-07T21:55:50Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.2306,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1167_evo1145_evo875_sbcorr_spy_tlt": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:50Z",
+     "event": "rejected: Backtest: 37 trades < 100"
+    }
+   ],
+   "meta": {
+    "name": "evo1167_evo1145_evo875_sbcorr_spy_tlt",
+    "description": "60/40 SPY/TLT while their 63-day correlation is negative; otherwise half in each only if above its 200-day on  | mutation: add overlay (half size in high-volatility markets) | mutation: trend 200 -> 100 | mutation: add overlay (sized to 10% target volatility).",
+    "source": "Ilmanen, 'Stock-Bond Correlations' (J. Fixed Income 2003) https://doi.org/10.3905/jfi.2003.319353",
+    "symbols": [
+     "SPY",
+     "TLT"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "eq": "SPY",
+     "bond": "TLT",
+     "trend": 100
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: 37 trades < 100"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": true,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 1.5336418349286154,
+    "cagr": 0.05749113380218396,
+    "sharpe": 1.0521491771207172,
+    "sortino": 1.3846266923314663,
+    "max_drawdown": -0.13141703227125667,
+    "volatility": 0.05454958742255645,
+    "best_day": 0.014744784830679434,
+    "worst_day": -0.021383755128102734,
+    "days": 4191,
+    "skew": -0.49185303683572895,
+    "kurtosis": 5.703314402820945,
+    "years": 16.63,
+    "trades": 37,
+    "win_rate": 0.43243243243243246,
+    "avg_trade": 0.08386075047495334,
+    "profit_factor": 5.089609023172067,
+    "avg_hold_days": 201.83783783783784
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.994,
+    "return_p5": 0.8040928265074108,
+    "return_p50": 1.5457330440026502,
+    "return_p95": 2.531944997360988,
+    "dd_p50": -0.09641475357967189,
+    "dd_p95": -0.14805122914829044,
+    "trade_shuffle_dd_p95": -0.35911350834951716,
+    "passed": true,
+    "reasons": []
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.3337948318081523,
+     "ann_return": 0.07560459892131124
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 1.3390861475085973,
+     "ann_return": 0.07591279092059809
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -4.256349097973813,
+     "ann_return": -0.20695350468273316
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": -1.0906257369701364,
+     "ann_return": -0.04479512149677966
+    }
+   },
+   "tested_at": "2026-12-07T21:55:50Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.3147,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1168_evo1145_evo875_sbcorr_spy_tlt": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:51Z",
+     "event": "rejected: Backtest: Sharpe 0.94 < 1.0; Backtest: 63 trades < 100"
+    }
+   ],
+   "meta": {
+    "name": "evo1168_evo1145_evo875_sbcorr_spy_tlt",
+    "description": "60/40 SPY/TLT while their 63-day correlation is negative; otherwise half in each only if above its 200-day on  | mutation: add overlay (half size in high-volatility markets) | mutation: trend 200 -> 100 | mutation: add overlay (only while SPY is above its 200-day).",
+    "source": "Ilmanen, 'Stock-Bond Correlations' (J. Fixed Income 2003) https://doi.org/10.3905/jfi.2003.319353",
+    "symbols": [
+     "SPY",
+     "TLT"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "eq": "SPY",
+     "bond": "TLT",
+     "trend": 100
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.94 < 1.0",
+    "Backtest: 63 trades < 100"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": true,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 1.779886468760913,
+    "cagr": 0.06340533639327983,
+    "sharpe": 0.9382252667189082,
+    "sortino": 1.2554980053397178,
+    "max_drawdown": -0.19974182637039495,
+    "volatility": 0.06799791142053675,
+    "best_day": 0.022086312500060587,
+    "worst_day": -0.02702896853732437,
+    "days": 4191,
+    "skew": -0.40771106629229203,
+    "kurtosis": 5.630438835955962,
+    "years": 16.63,
+    "trades": 63,
+    "win_rate": 0.3333333333333333,
+    "avg_trade": 0.036521310998079204,
+    "profit_factor": 3.4130466502099095,
+    "avg_hold_days": 108.85714285714286
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.968,
+    "return_p5": 0.8485760545430986,
+    "return_p50": 1.7942822432949617,
+    "return_p95": 3.2839121997159384,
+    "dd_p50": -0.1226170422477591,
+    "dd_p95": -0.18840314145135292,
+    "trade_shuffle_dd_p95": -0.3561205266577817,
+    "passed": true,
+    "reasons": []
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.2094537781943913,
+     "ann_return": 0.08011502904162528
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 1.266757741329434,
+     "ann_return": 0.09562218531536229
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -4.346204923565661,
+     "ann_return": -0.3166810778534854
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": -1.0003263781714193,
+     "ann_return": -0.0544158529150538
+    }
+   },
+   "tested_at": "2026-12-07T21:55:51Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.1728,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1169_evo1145_evo875_sbcorr_spy_tlt": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:51Z",
+     "event": "rejected: Backtest: Sharpe 0.99 < 1.0; Backtest: max drawdown 21.8% > 20%; Backtest: 47 trades < 100; Monte Carlo: only 93% of simulations stayed within 20% drawdown"
+    }
+   ],
+   "meta": {
+    "name": "evo1169_evo1145_evo875_sbcorr_spy_tlt",
+    "description": "60/40 SPY/TLT while their 63-day correlation is negative; otherwise half in each only if above its 200-day on  | mutation: add overlay (half size in high-volatility markets) | mutation: trend 200 -> 100 | mutation: n 63 -> 32.",
+    "source": "Ilmanen, 'Stock-Bond Correlations' (J. Fixed Income 2003) https://doi.org/10.3905/jfi.2003.319353",
+    "symbols": [
+     "SPY",
+     "TLT"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "eq": "SPY",
+     "bond": "TLT",
+     "trend": 100,
+     "n": 32
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.99 < 1.0",
+    "Backtest: max drawdown 21.8% > 20%",
+    "Backtest: 47 trades < 100",
+    "Monte Carlo: only 93% of simulations stayed within 20% drawdown"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 2.346510120663984,
+    "cagr": 0.07470503321800481,
+    "sharpe": 0.9934360311274911,
+    "sortino": 1.3120024891683908,
+    "max_drawdown": -0.2177469013244916,
+    "volatility": 0.07539563504391085,
+    "best_day": 0.03268297413395573,
+    "worst_day": -0.02746369754588098,
+    "days": 4225,
+    "skew": -0.36509666781662414,
+    "kurtosis": 6.389867842437296,
+    "years": 16.77,
+    "trades": 47,
+    "win_rate": 0.3829787234042553,
+    "avg_trade": 0.0658595581285348,
+    "profit_factor": 4.011386632716758,
+    "avg_hold_days": 159.04255319148936
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.934,
+    "return_p5": 1.092860769668848,
+    "return_p50": 2.3840415239632353,
+    "return_p95": 4.428653767419869,
+    "dd_p50": -0.13475242404350551,
+    "dd_p95": -0.2098544432826237,
+    "trade_shuffle_dd_p95": -0.3973474704937096,
+    "passed": false,
+    "reasons": [
+     "only 93% of simulations stayed within 20% drawdown"
+    ]
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.1997197309608587,
+     "ann_return": 0.07992987542266665
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 1.809562594429597,
+     "ann_return": 0.14024287394686422
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -4.114153017770717,
+     "ann_return": -0.39292108398930736
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": -0.9310353078021449,
+     "ann_return": -0.08640233871170067
+    }
+   },
+   "tested_at": "2026-12-07T21:55:51Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.2345,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1170_evo1145_evo875_sbcorr_spy_tlt": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:51Z",
+     "event": "rejected: Backtest: Sharpe 0.99 < 1.0; Backtest: max drawdown 23.8% > 20%; Backtest: 32 trades < 100; Monte Carlo: only 92% of simulations stayed within 20% drawdown; Black day: 2022 bear market: lost 16.3% over the event (> 15%)"
+    }
+   ],
+   "meta": {
+    "name": "evo1170_evo1145_evo875_sbcorr_spy_tlt",
+    "description": "60/40 SPY/TLT while their 63-day correlation is negative; otherwise half in each only if above its 200-day on  | mutation: add overlay (half size in high-volatility markets) | mutation: trend 200 -> 100 | mutation: n 63 -> 94.",
+    "source": "Ilmanen, 'Stock-Bond Correlations' (J. Fixed Income 2003) https://doi.org/10.3905/jfi.2003.319353",
+    "symbols": [
+     "SPY",
+     "TLT"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "eq": "SPY",
+     "bond": "TLT",
+     "trend": 100,
+     "n": 94
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.99 < 1.0",
+    "Backtest: max drawdown 23.8% > 20%",
+    "Backtest: 32 trades < 100",
+    "Monte Carlo: only 92% of simulations stayed within 20% drawdown",
+    "Black day: 2022 bear market: lost 16.3% over the event (> 15%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false
+   },
+   "backtest": {
+    "total_return": 2.331528615836159,
+    "cagr": 0.0756042986701908,
+    "sharpe": 0.9864134152542938,
+    "sortino": 1.30970545075953,
+    "max_drawdown": -0.2376609936066234,
+    "volatility": 0.07689641711545489,
+    "best_day": 0.03268297413395573,
+    "worst_day": -0.02746369754588098,
+    "days": 4161,
+    "skew": -0.3505840723110079,
+    "kurtosis": 6.336749401700828,
+    "years": 16.51,
+    "trades": 32,
+    "win_rate": 0.40625,
+    "avg_trade": 0.13979929100279842,
+    "profit_factor": 6.6906747746115975,
+    "avg_hold_days": 234.65625
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.92,
+    "return_p5": 1.1559731008690526,
+    "return_p50": 2.371078883722956,
+    "return_p95": 4.514893901347993,
+    "dd_p50": -0.13786855684838178,
+    "dd_p95": -0.21426536507228078,
+    "trade_shuffle_dd_p95": -0.4083172807128077,
+    "passed": false,
+    "reasons": [
+     "only 92% of simulations stayed within 20% drawdown"
+    ]
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.1709986501937493,
+     "ann_return": 0.07945423235469816
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 1.833325289762845,
+     "ann_return": 0.14148475672507552
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -3.4686545405794953,
+     "ann_return": -0.30678622745463324
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": -0.7812172609892072,
+     "ann_return": -0.07830778134002543
+    }
+   },
+   "tested_at": "2026-12-07T21:55:51Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.2275,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1171_evo990_evo897_breadth_industries_200_50": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:51Z",
+     "event": "rejected: Backtest: Sharpe 0.98 < 1.0; Backtest: max drawdown 21.0% > 20%; Monte Carlo: only 90% of simulations stayed within 20% drawdown"
+    }
+   ],
+   "meta": {
+    "name": "evo1171_evo990_evo897_breadth_industries_200_50",
+    "description": "Hold SPY when more than 50% of industries are above their 200-day average, else IEF on  | mutation: add overlay (only while SPY is above its 200-day) | mutation: add overlay (sized to 10% target volatility) | mutation: add overlay (half size in high-volatility markets).",
+    "source": "Zweig, 'Winning on Wall Street' (1986); Keller & Keuning breadth momentum (2017) https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3002624",
+    "symbols": [
+     "SMH",
+     "XBI",
+     "KRE",
+     "XHB",
+     "XRT",
+     "XME",
+     "XOP",
+     "IBB",
+     "KBE",
+     "ITB",
+     "SPY",
+     "IEF"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "members": [
+      "SMH",
+      "XBI",
+      "KRE",
+      "XHB",
+      "XRT",
+      "XME",
+      "XOP",
+      "IBB",
+      "KBE",
+      "ITB"
+     ],
+     "n": 200,
+     "threshold": 0.5,
+     "risk_on": [
+      "SPY"
+     ],
+     "risk_off": [
+      "IEF"
+     ]
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.98 < 1.0",
+    "Backtest: max drawdown 21.0% > 20%",
+    "Monte Carlo: only 90% of simulations stayed within 20% drawdown"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 2.8322662489608983,
+    "cagr": 0.08318250169552166,
+    "sharpe": 0.9826848703886477,
+    "sortino": 1.277307059866457,
+    "max_drawdown": -0.20996530571228855,
+    "volatility": 0.08500656639444139,
+    "best_day": 0.022609743377963343,
+    "worst_day": -0.036509103144712854,
+    "days": 4237,
+    "skew": -0.5596870783751108,
+    "kurtosis": 6.453564064500752,
+    "years": 16.81,
+    "trades": 143,
+    "win_rate": 0.46153846153846156,
+    "avg_trade": 0.015206123761323197,
+    "profit_factor": 4.009184341288006,
+    "avg_hold_days": 29.412587412587413
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.9,
+    "return_p5": 1.2921020785673483,
+    "return_p50": 2.871736591092538,
+    "return_p95": 5.613367797802903,
+    "dd_p50": -0.14229034254445466,
+    "dd_p95": -0.22266601443592549,
+    "trade_shuffle_dd_p95": -0.18690948474530808,
+    "passed": false,
+    "reasons": [
+     "only 90% of simulations stayed within 20% drawdown"
+    ]
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.2930800643585858,
+     "ann_return": 0.1128896317674906
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 0.5083064545908181,
+     "ann_return": 0.046279663395997706
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": 0.6361293479282015,
+     "ann_return": 0.06422156685922975
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": 0.5647792309325769,
+     "ann_return": 0.03490650540082472
+    }
+   },
+   "tested_at": "2026-12-07T21:55:51Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.2224,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1172_evo990_evo897_breadth_industries_200_50": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:51Z",
+     "event": "rejected: Backtest: Sharpe 0.97 < 1.0; Backtest: max drawdown 20.0% > 20%"
+    }
+   ],
+   "meta": {
+    "name": "evo1172_evo990_evo897_breadth_industries_200_50",
+    "description": "Hold SPY when more than 50% of industries are above their 200-day average, else IEF on  | mutation: add overlay (only while SPY is above its 200-day) | mutation: add overlay (sized to 10% target volatility) | mutation: tighter 7% vol target.",
+    "source": "Zweig, 'Winning on Wall Street' (1986); Keller & Keuning breadth momentum (2017) https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3002624",
+    "symbols": [
+     "SMH",
+     "XBI",
+     "KRE",
+     "XHB",
+     "XRT",
+     "XME",
+     "XOP",
+     "IBB",
+     "KBE",
+     "ITB",
+     "SPY",
+     "IEF"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "members": [
+      "SMH",
+      "XBI",
+      "KRE",
+      "XHB",
+      "XRT",
+      "XME",
+      "XOP",
+      "IBB",
+      "KBE",
+      "ITB"
+     ],
+     "n": 200,
+     "threshold": 0.5,
+     "risk_on": [
+      "SPY"
+     ],
+     "risk_off": [
+      "IEF"
+     ]
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.97 < 1.0",
+    "Backtest: max drawdown 20.0% > 20%"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": true,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 2.090667629167918,
+    "cagr": 0.0694152491187543,
+    "sharpe": 0.9680289107290502,
+    "sortino": 1.2847435600764046,
+    "max_drawdown": -0.20034505706757677,
+    "volatility": 0.0720205992364763,
+    "best_day": 0.020296457363364162,
+    "worst_day": -0.03216744531456872,
+    "days": 4237,
+    "skew": -0.6101929774438732,
+    "kurtosis": 5.977347657018449,
+    "years": 16.81,
+    "trades": 143,
+    "win_rate": 0.46153846153846156,
+    "avg_trade": 0.015206123761323197,
+    "profit_factor": 4.009184341288006,
+    "avg_hold_days": 29.412587412587413
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.954,
+    "return_p5": 0.97041381349743,
+    "return_p50": 2.103785111476416,
+    "return_p95": 3.965721766169568,
+    "dd_p50": -0.12611848039619644,
+    "dd_p95": -0.19716830611516273,
+    "trade_shuffle_dd_p95": -0.18690948474530808,
+    "passed": true,
+    "reasons": []
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.211512416445592,
+     "ann_return": 0.08633812740585106
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 0.4239347391205252,
+     "ann_return": 0.03157200820395521
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": 1.036233715891578,
+     "ann_return": 0.07967403723251308
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": 0.990201048976168,
+     "ann_return": 0.07016221880342477
+    }
+   },
+   "tested_at": "2026-12-07T21:55:51Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.2055,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1173_evo990_evo897_breadth_industries_200_50": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:51Z",
+     "event": "rejected: Backtest: Sharpe 0.81 < 1.0; Monte Carlo: only 73% of simulations stayed within 20% drawdown"
+    }
+   ],
+   "meta": {
+    "name": "evo1173_evo990_evo897_breadth_industries_200_50",
+    "description": "Hold SPY when more than 50% of industries are above their 200-day average, else IEF on  | mutation: add overlay (only while SPY is above its 200-day) | mutation: add overlay (sized to 10% target volatility) | mutation: n 200 -> 100.",
+    "source": "Zweig, 'Winning on Wall Street' (1986); Keller & Keuning breadth momentum (2017) https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3002624",
+    "symbols": [
+     "SMH",
+     "XBI",
+     "KRE",
+     "XHB",
+     "XRT",
+     "XME",
+     "XOP",
+     "IBB",
+     "KBE",
+     "ITB",
+     "SPY",
+     "IEF"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "members": [
+      "SMH",
+      "XBI",
+      "KRE",
+      "XHB",
+      "XRT",
+      "XME",
+      "XOP",
+      "IBB",
+      "KBE",
+      "ITB"
+     ],
+     "n": 100,
+     "threshold": 0.5,
+     "risk_on": [
+      "SPY"
+     ],
+     "risk_off": [
+      "IEF"
+     ]
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.81 < 1.0",
+    "Monte Carlo: only 73% of simulations stayed within 20% drawdown"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 2.085292035474946,
+    "cagr": 0.06930453116341817,
+    "sharpe": 0.8119503114705299,
+    "sortino": 1.0573631249112105,
+    "max_drawdown": -0.17163721516836594,
+    "volatility": 0.08723304759529871,
+    "best_day": 0.022609743377963343,
+    "worst_day": -0.03590910314471285,
+    "days": 4237,
+    "skew": -0.5993301468790114,
+    "kurtosis": 6.452480487116918,
+    "years": 16.81,
+    "trades": 242,
+    "win_rate": 0.47520661157024796,
+    "avg_trade": 0.006585397410161906,
+    "profit_factor": 2.327230286938691,
+    "avg_hold_days": 17.107438016528924
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.73,
+    "return_p5": 0.7350266095183777,
+    "return_p50": 2.0668901240422057,
+    "return_p95": 4.524081455053783,
+    "dd_p50": -0.16853215311126674,
+    "dd_p95": -0.26771230270086044,
+    "trade_shuffle_dd_p95": -0.21488010665210924,
+    "passed": false,
+    "reasons": [
+     "only 73% of simulations stayed within 20% drawdown"
+    ]
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.1965282146161231,
+     "ann_return": 0.10198686876056555
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 0.1535104970588413,
+     "ann_return": 0.014476063128122801
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": 0.8350188118605529,
+     "ann_return": 0.08205001749973992
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": 0.7222085531088949,
+     "ann_return": 0.0593898769251104
+    }
+   },
+   "tested_at": "2026-12-07T21:55:51Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0729,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1174_evo990_evo897_breadth_industries_200_50": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:51Z",
+     "event": "rejected: Backtest: Sharpe 0.92 < 1.0; Monte Carlo: only 77% of simulations stayed within 20% drawdown"
+    }
+   ],
+   "meta": {
+    "name": "evo1174_evo990_evo897_breadth_industries_200_50",
+    "description": "Hold SPY when more than 50% of industries are above their 200-day average, else IEF on  | mutation: add overlay (only while SPY is above its 200-day) | mutation: add overlay (sized to 10% target volatility) | mutation: n 200 -> 300.",
+    "source": "Zweig, 'Winning on Wall Street' (1986); Keller & Keuning breadth momentum (2017) https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3002624",
+    "symbols": [
+     "SMH",
+     "XBI",
+     "KRE",
+     "XHB",
+     "XRT",
+     "XME",
+     "XOP",
+     "IBB",
+     "KBE",
+     "ITB",
+     "SPY",
+     "IEF"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "members": [
+      "SMH",
+      "XBI",
+      "KRE",
+      "XHB",
+      "XRT",
+      "XME",
+      "XOP",
+      "IBB",
+      "KBE",
+      "ITB"
+     ],
+     "n": 300,
+     "threshold": 0.5,
+     "risk_on": [
+      "SPY"
+     ],
+     "risk_off": [
+      "IEF"
+     ]
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.92 < 1.0",
+    "Monte Carlo: only 77% of simulations stayed within 20% drawdown"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 2.847591573310237,
+    "cagr": 0.08343964920649216,
+    "sharpe": 0.9248651304799992,
+    "sortino": 1.2362935494071121,
+    "max_drawdown": -0.189298845168147,
+    "volatility": 0.09116557829996307,
+    "best_day": 0.022609743377963343,
+    "worst_day": -0.03474023131957647,
+    "days": 4237,
+    "skew": -0.5488507701851025,
+    "kurtosis": 5.537107858493279,
+    "years": 16.81,
+    "trades": 118,
+    "win_rate": 0.5254237288135594,
+    "avg_trade": 0.017143157675426655,
+    "profit_factor": 4.627047706616201,
+    "avg_hold_days": 35.58474576271186
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.769,
+    "return_p5": 1.2031171490308812,
+    "return_p50": 2.81390779243028,
+    "return_p95": 5.880756092323543,
+    "dd_p50": -0.16486972154064217,
+    "dd_p95": -0.2567722446925634,
+    "trade_shuffle_dd_p95": -0.1772128106825311,
+    "passed": false,
+    "reasons": [
+     "only 77% of simulations stayed within 20% drawdown"
+    ]
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.2362191417442434,
+     "ann_return": 0.10758858800696741
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 0.6631412083897193,
+     "ann_return": 0.06699503110191693
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": 1.2763613729344294,
+     "ann_return": 0.14134524906441923
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": 0.0944740930216256,
+     "ann_return": 0.008215964180280162
+    }
+   },
+   "tested_at": "2026-12-07T21:55:51Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.159,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1175_evo990_evo897_breadth_industries_200_50": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:51Z",
+     "event": "rejected: Backtest: Sharpe 0.62 < 1.0; Backtest: max drawdown 20.1% > 20%; Monte Carlo: only 64% of simulations stayed within 20% drawdown"
+    }
+   ],
+   "meta": {
+    "name": "evo1175_evo990_evo897_breadth_industries_200_50",
+    "description": "Hold SPY when more than 50% of industries are above their 200-day average, else IEF on  | mutation: add overlay (only while SPY is above its 200-day) | mutation: add overlay (sized to 10% target volatility) | mutation: threshold 0.5 -> 0.75.",
+    "source": "Zweig, 'Winning on Wall Street' (1986); Keller & Keuning breadth momentum (2017) https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3002624",
+    "symbols": [
+     "SMH",
+     "XBI",
+     "KRE",
+     "XHB",
+     "XRT",
+     "XME",
+     "XOP",
+     "IBB",
+     "KBE",
+     "ITB",
+     "SPY",
+     "IEF"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "members": [
+      "SMH",
+      "XBI",
+      "KRE",
+      "XHB",
+      "XRT",
+      "XME",
+      "XOP",
+      "IBB",
+      "KBE",
+      "ITB"
+     ],
+     "n": 200,
+     "threshold": 0.75,
+     "risk_on": [
+      "SPY"
+     ],
+     "risk_off": [
+      "IEF"
+     ]
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.62 < 1.0",
+    "Backtest: max drawdown 20.1% > 20%",
+    "Monte Carlo: only 64% of simulations stayed within 20% drawdown"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 1.2478853311404152,
+    "cagr": 0.04935427259149683,
+    "sharpe": 0.6161914419571528,
+    "sortino": 0.8338827394824374,
+    "max_drawdown": -0.20072734909969436,
+    "volatility": 0.08390964900390424,
+    "best_day": 0.022609743377963343,
+    "worst_day": -0.03485607597284224,
+    "days": 4237,
+    "skew": -0.4588216638769598,
+    "kurtosis": 5.722511650893995,
+    "years": 16.81,
+    "trades": 214,
+    "win_rate": 0.4766355140186916,
+    "avg_trade": 0.00532242623638272,
+    "profit_factor": 2.304193830928325,
+    "avg_hold_days": 19.77570093457944
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 0.995,
+    "within_dd_pct": 0.644,
+    "return_p5": 0.38039052295069004,
+    "return_p50": 1.2622059118355804,
+    "return_p95": 2.8375481048299123,
+    "dd_p50": -0.1796329094068959,
+    "dd_p95": -0.2902871969518049,
+    "trade_shuffle_dd_p95": -0.24912586919324478,
+    "passed": false,
+    "reasons": [
+     "only 64% of simulations stayed within 20% drawdown"
+    ]
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 0.7033561006791014,
+     "ann_return": 0.05778571044999187
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 0.05962533747178909,
+     "ann_return": 0.005187851361922886
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": 0.7205129675935619,
+     "ann_return": 0.07518642442911817
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": 1.155707701271404,
+     "ann_return": 0.09886659821709447
+    }
+   },
+   "tested_at": "2026-12-07T21:55:51Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0119,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1176_evo1055_evo933_ratio_xly_xlp_200_spy": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:52Z",
+     "event": "rejected: Backtest: Sharpe 0.93 < 1.0; Monte Carlo: only 89% of simulations stayed within 20% drawdown"
+    }
+   ],
+   "meta": {
+    "name": "evo1176_evo1055_evo933_ratio_xly_xlp_200_spy",
+    "description": "Risk-on when the cyclical/defensive (XLY/XLP) ratio is above its 200-day average: hold SPY, else IEF on  | mutation: add overlay (only while SPY is above its 200-day) | mutation: add overlay (half size in high-volatility markets) | mutation: add overlay (sized to 10% target volatility).",
+    "source": "Gilchrist & Zakrajsek, 'Credit Spreads and Business Cycle Fluctuations' (AER 2012); Stangl, Jacobsen & Visaltanachoti, sector rotation https://doi.org/10.1257/aer.102.4.1692",
+    "symbols": [
+     "XLY",
+     "XLP",
+     "SPY",
+     "IEF"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "num": "XLY",
+     "den": "XLP",
+     "n": 200,
+     "risk_on": [
+      "SPY"
+     ],
+     "risk_off": [
+      "IEF"
+     ]
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.93 < 1.0",
+    "Monte Carlo: only 89% of simulations stayed within 20% drawdown"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 2.428076295059941,
+    "cagr": 0.07602580357511513,
+    "sharpe": 0.9348256288169469,
+    "sortino": 1.220148601156703,
+    "max_drawdown": -0.16334485002627375,
+    "volatility": 0.08199502285243847,
+    "best_day": 0.022609743377963343,
+    "worst_day": -0.03441451945283369,
+    "days": 4237,
+    "skew": -0.510903278750227,
+    "kurtosis": 6.465712180904294,
+    "years": 16.81,
+    "trades": 137,
+    "win_rate": 0.5474452554744526,
+    "avg_trade": 0.013816140765952608,
+    "profit_factor": 3.6398838681372157,
+    "avg_hold_days": 30.423357664233578
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.89,
+    "return_p5": 1.1232890893420029,
+    "return_p50": 2.4833948670913646,
+    "return_p95": 4.866982935876486,
+    "dd_p50": -0.14554813533691946,
+    "dd_p95": -0.2269632522968045,
+    "trade_shuffle_dd_p95": -0.20019961042186943,
+    "passed": false,
+    "reasons": [
+     "only 89% of simulations stayed within 20% drawdown"
+    ]
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.3036811741739565,
+     "ann_return": 0.11036088949545654
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 0.3521888269504875,
+     "ann_return": 0.03010979125537037
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": 0.6137895241086879,
+     "ann_return": 0.06854628322563208
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": 0.47918266747886806,
+     "ann_return": 0.02978001008467849
+    }
+   },
+   "tested_at": "2026-12-07T21:55:52Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.1688,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1177_evo1055_evo933_ratio_xly_xlp_200_spy": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:52Z",
+     "event": "rejected: Backtest: Sharpe 0.95 < 1.0; Monte Carlo: only 76% of simulations stayed within 20% drawdown"
+    }
+   ],
+   "meta": {
+    "name": "evo1177_evo1055_evo933_ratio_xly_xlp_200_spy",
+    "description": "Risk-on when the cyclical/defensive (XLY/XLP) ratio is above its 200-day average: hold SPY, else IEF on  | mutation: add overlay (only while SPY is above its 200-day) | mutation: add overlay (half size in high-volatility markets) | mutation: n 200 -> 100.",
+    "source": "Gilchrist & Zakrajsek, 'Credit Spreads and Business Cycle Fluctuations' (AER 2012); Stangl, Jacobsen & Visaltanachoti, sector rotation https://doi.org/10.1257/aer.102.4.1692",
+    "symbols": [
+     "XLY",
+     "XLP",
+     "SPY",
+     "IEF"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "num": "XLY",
+     "den": "XLP",
+     "n": 100,
+     "risk_on": [
+      "SPY"
+     ],
+     "risk_off": [
+      "IEF"
+     ]
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.95 < 1.0",
+    "Monte Carlo: only 76% of simulations stayed within 20% drawdown"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 3.111670271216359,
+    "cagr": 0.08729603710019362,
+    "sharpe": 0.953891788474342,
+    "sortino": 1.1890028760288,
+    "max_drawdown": -0.181729546960949,
+    "volatility": 0.09222224613040494,
+    "best_day": 0.025629641441572426,
+    "worst_day": -0.05764910058081296,
+    "days": 4257,
+    "skew": -0.7073364875098263,
+    "kurtosis": 8.810708298849011,
+    "years": 16.89,
+    "trades": 226,
+    "win_rate": 0.5132743362831859,
+    "avg_trade": 0.007461359273440192,
+    "profit_factor": 2.7072408953057994,
+    "avg_hold_days": 18.075221238938052
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.762,
+    "return_p5": 1.2199065233401263,
+    "return_p50": 3.0887639413987826,
+    "return_p95": 6.1921286563469415,
+    "dd_p50": -0.16700772948339748,
+    "dd_p95": -0.25488853978192455,
+    "trade_shuffle_dd_p95": -0.17607781107379508,
+    "passed": false,
+    "reasons": [
+     "only 76% of simulations stayed within 20% drawdown"
+    ]
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.4618092637802886,
+     "ann_return": 0.13158745292927587
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 0.6634324727808705,
+     "ann_return": 0.07127454738142076
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -3.507113600176733,
+     "ann_return": -0.3465617382886864
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": -0.3561085872221861,
+     "ann_return": -0.02425171168558924
+    }
+   },
+   "tested_at": "2026-12-07T21:55:52Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.19,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1178_evo1055_evo933_ratio_xly_xlp_200_spy": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:52Z",
+     "event": "rejected: Backtest: Sharpe 0.79 < 1.0; Monte Carlo: only 57% of simulations stayed within 20% drawdown"
+    }
+   ],
+   "meta": {
+    "name": "evo1178_evo1055_evo933_ratio_xly_xlp_200_spy",
+    "description": "Risk-on when the cyclical/defensive (XLY/XLP) ratio is above its 200-day average: hold SPY, else IEF on  | mutation: add overlay (only while SPY is above its 200-day) | mutation: add overlay (half size in high-volatility markets) | mutation: n 200 -> 300.",
+    "source": "Gilchrist & Zakrajsek, 'Credit Spreads and Business Cycle Fluctuations' (AER 2012); Stangl, Jacobsen & Visaltanachoti, sector rotation https://doi.org/10.1257/aer.102.4.1692",
+    "symbols": [
+     "XLY",
+     "XLP",
+     "SPY",
+     "IEF"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "num": "XLY",
+     "den": "XLP",
+     "n": 300,
+     "risk_on": [
+      "SPY"
+     ],
+     "risk_off": [
+      "IEF"
+     ]
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.79 < 1.0",
+    "Monte Carlo: only 57% of simulations stayed within 20% drawdown"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 2.2964615527584673,
+    "cagr": 0.07316546916438016,
+    "sharpe": 0.787051525698197,
+    "sortino": 1.0078815924095101,
+    "max_drawdown": -0.1884509085892322,
+    "volatility": 0.09554191646573194,
+    "best_day": 0.025629641441572426,
+    "worst_day": -0.05764910058081296,
+    "days": 4257,
+    "skew": -0.6313358488633639,
+    "kurtosis": 7.769757561484418,
+    "years": 16.89,
+    "trades": 124,
+    "win_rate": 0.47580645161290325,
+    "avg_trade": 0.013068183218003702,
+    "profit_factor": 3.3826265799318476,
+    "avg_hold_days": 33.54032258064516
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 0.998,
+    "within_dd_pct": 0.569,
+    "return_p5": 0.6893003037836127,
+    "return_p50": 2.1993440739123002,
+    "return_p95": 5.052572131330823,
+    "dd_p50": -0.18987060122192395,
+    "dd_p95": -0.31022083973662135,
+    "trade_shuffle_dd_p95": -0.23035814054577017,
+    "passed": false,
+    "reasons": [
+     "only 57% of simulations stayed within 20% drawdown"
+    ]
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 0.9820356481211439,
+     "ann_return": 0.08924879157808016
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 0.697516438823211,
+     "ann_return": 0.07938775374209474
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -0.38407153321234666,
+     "ann_return": -0.04623704954949091
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": -0.16118954821432727,
+     "ann_return": -0.011253425131906842
+    }
+   },
+   "tested_at": "2026-12-07T21:55:52Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0597,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1179_evo1069_evo866_sbcorr_spy_ief": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:52Z",
+     "event": "rejected: Backtest: 24 trades < 100"
+    }
+   ],
+   "meta": {
+    "name": "evo1179_evo1069_evo866_sbcorr_spy_ief",
+    "description": "60/40 SPY/IEF while their 63-day correlation is negative; otherwise half in each only if above its 200-day on  | mutation: add overlay (sized to 10% target volatility) | mutation: tighter 7% vol target | mutation: add overlay (half size in high-volatility markets).",
+    "source": "Ilmanen, 'Stock-Bond Correlations' (J. Fixed Income 2003) https://doi.org/10.3905/jfi.2003.319353",
+    "symbols": [
+     "SPY",
+     "IEF"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "eq": "SPY",
+     "bond": "IEF"
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: 24 trades < 100"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": true,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 0.9310016186233536,
+    "cagr": 0.040360322593065545,
+    "sharpe": 1.0021991580295033,
+    "sortino": 1.2580561214127595,
+    "max_drawdown": -0.08330019553642032,
+    "volatility": 0.04029409306208766,
+    "best_day": 0.013545887661084256,
+    "worst_day": -0.02097385633041846,
+    "days": 4191,
+    "skew": -0.7147535167210297,
+    "kurtosis": 7.5135061695589975,
+    "years": 16.63,
+    "trades": 24,
+    "win_rate": 0.5416666666666666,
+    "avg_trade": 0.1675331773960871,
+    "profit_factor": 14.1871905870744,
+    "avg_hold_days": 314.2083333333333
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 1.0,
+    "return_p5": 0.5032931509376551,
+    "return_p50": 0.9199584368576205,
+    "return_p95": 1.4977948424276175,
+    "dd_p50": -0.07245301173962049,
+    "dd_p95": -0.11464015576489184,
+    "trade_shuffle_dd_p95": -0.2017791349844115,
+    "passed": true,
+    "reasons": []
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.3368928172937093,
+     "ann_return": 0.057403430991714896
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 1.1318376851808587,
+     "ann_return": 0.04741904749611339
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -7.268227849170119,
+     "ann_return": -0.15159456453491207
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": -1.535102668132206,
+     "ann_return": -0.03874910856304383
+    }
+   },
+   "tested_at": "2026-12-07T21:55:52Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.2489,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1180_evo1069_evo866_sbcorr_spy_ief": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:52Z",
+     "event": "rejected: Backtest: Sharpe 0.94 < 1.0; Backtest: 54 trades < 100"
+    }
+   ],
+   "meta": {
+    "name": "evo1180_evo1069_evo866_sbcorr_spy_ief",
+    "description": "60/40 SPY/IEF while their 63-day correlation is negative; otherwise half in each only if above its 200-day on  | mutation: add overlay (sized to 10% target volatility) | mutation: tighter 7% vol target | mutation: add overlay (only while SPY is above its 200-day).",
+    "source": "Ilmanen, 'Stock-Bond Correlations' (J. Fixed Income 2003) https://doi.org/10.3905/jfi.2003.319353",
+    "symbols": [
+     "SPY",
+     "IEF"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "eq": "SPY",
+     "bond": "IEF"
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.94 < 1.0",
+    "Backtest: 54 trades < 100"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": true,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 0.8797639937383039,
+    "cagr": 0.03867939697169143,
+    "sharpe": 0.9415439388690073,
+    "sortino": 1.2024982142461125,
+    "max_drawdown": -0.08816749848261485,
+    "volatility": 0.04121200861700011,
+    "best_day": 0.013545887661084256,
+    "worst_day": -0.02097385633041846,
+    "days": 4191,
+    "skew": -0.7239878646645174,
+    "kurtosis": 7.125103589908843,
+    "years": 16.63,
+    "trades": 54,
+    "win_rate": 0.37037037037037035,
+    "avg_trade": 0.04047340506491338,
+    "profit_factor": 4.47007554469758,
+    "avg_hold_days": 128.92592592592592
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.999,
+    "return_p5": 0.4733181444118204,
+    "return_p50": 0.8735645840231612,
+    "return_p95": 1.440937631823601,
+    "dd_p50": -0.07684729191100276,
+    "dd_p95": -0.12094457912631218,
+    "trade_shuffle_dd_p95": -0.2423638217008654,
+    "passed": true,
+    "reasons": []
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.3056390769580326,
+     "ann_return": 0.0560039608576287
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 0.8391937569656216,
+     "ann_return": 0.03782591390967643
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -5.854178209539415,
+     "ann_return": -0.1138334461721193
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": -0.8751432211802285,
+     "ann_return": -0.023234914179482244
+    }
+   },
+   "tested_at": "2026-12-07T21:55:52Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.1786,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1181_evo1088_evo932_ratio_xly_xlp_200_spy": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:52Z",
+     "event": "rejected: Backtest: Sharpe 0.93 < 1.0; Monte Carlo: only 89% of simulations stayed within 20% drawdown"
+    }
+   ],
+   "meta": {
+    "name": "evo1181_evo1088_evo932_ratio_xly_xlp_200_spy",
+    "description": "Risk-on when the cyclical/defensive (XLY/XLP) ratio is above its 200-day average: hold SPY, else IEF on  | mutation: add overlay (half size in high-volatility markets) | mutation: add overlay (only while SPY is above its 200-day) | mutation: add overlay (sized to 10% target volatility).",
+    "source": "Gilchrist & Zakrajsek, 'Credit Spreads and Business Cycle Fluctuations' (AER 2012); Stangl, Jacobsen & Visaltanachoti, sector rotation https://doi.org/10.1257/aer.102.4.1692",
+    "symbols": [
+     "XLY",
+     "XLP",
+     "SPY",
+     "IEF"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "num": "XLY",
+     "den": "XLP",
+     "n": 200,
+     "risk_on": [
+      "SPY"
+     ],
+     "risk_off": [
+      "IEF"
+     ]
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.93 < 1.0",
+    "Monte Carlo: only 89% of simulations stayed within 20% drawdown"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 2.428076295059941,
+    "cagr": 0.07602580357511513,
+    "sharpe": 0.9348256288169469,
+    "sortino": 1.220148601156703,
+    "max_drawdown": -0.16334485002627375,
+    "volatility": 0.08199502285243847,
+    "best_day": 0.022609743377963343,
+    "worst_day": -0.03441451945283369,
+    "days": 4237,
+    "skew": -0.510903278750227,
+    "kurtosis": 6.465712180904294,
+    "years": 16.81,
+    "trades": 137,
+    "win_rate": 0.5474452554744526,
+    "avg_trade": 0.013816140765952608,
+    "profit_factor": 3.6398838681372157,
+    "avg_hold_days": 30.423357664233578
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.89,
+    "return_p5": 1.1232890893420029,
+    "return_p50": 2.4833948670913646,
+    "return_p95": 4.866982935876486,
+    "dd_p50": -0.14554813533691946,
+    "dd_p95": -0.2269632522968045,
+    "trade_shuffle_dd_p95": -0.20019961042186943,
+    "passed": false,
+    "reasons": [
+     "only 89% of simulations stayed within 20% drawdown"
+    ]
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.3036811741739565,
+     "ann_return": 0.11036088949545654
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 0.3521888269504875,
+     "ann_return": 0.03010979125537037
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": 0.6137895241086879,
+     "ann_return": 0.06854628322563208
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": 0.47918266747886806,
+     "ann_return": 0.02978001008467849
+    }
+   },
+   "tested_at": "2026-12-07T21:55:52Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.1688,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1182_evo1088_evo932_ratio_xly_xlp_200_spy": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:52Z",
+     "event": "rejected: Backtest: Sharpe 0.95 < 1.0; Monte Carlo: only 76% of simulations stayed within 20% drawdown"
+    }
+   ],
+   "meta": {
+    "name": "evo1182_evo1088_evo932_ratio_xly_xlp_200_spy",
+    "description": "Risk-on when the cyclical/defensive (XLY/XLP) ratio is above its 200-day average: hold SPY, else IEF on  | mutation: add overlay (half size in high-volatility markets) | mutation: add overlay (only while SPY is above its 200-day) | mutation: n 200 -> 100.",
+    "source": "Gilchrist & Zakrajsek, 'Credit Spreads and Business Cycle Fluctuations' (AER 2012); Stangl, Jacobsen & Visaltanachoti, sector rotation https://doi.org/10.1257/aer.102.4.1692",
+    "symbols": [
+     "XLY",
+     "XLP",
+     "SPY",
+     "IEF"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "num": "XLY",
+     "den": "XLP",
+     "n": 100,
+     "risk_on": [
+      "SPY"
+     ],
+     "risk_off": [
+      "IEF"
+     ]
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.95 < 1.0",
+    "Monte Carlo: only 76% of simulations stayed within 20% drawdown"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 3.111670271216359,
+    "cagr": 0.08729603710019362,
+    "sharpe": 0.953891788474342,
+    "sortino": 1.1890028760288,
+    "max_drawdown": -0.181729546960949,
+    "volatility": 0.09222224613040494,
+    "best_day": 0.025629641441572426,
+    "worst_day": -0.05764910058081296,
+    "days": 4257,
+    "skew": -0.7073364875098263,
+    "kurtosis": 8.810708298849011,
+    "years": 16.89,
+    "trades": 226,
+    "win_rate": 0.5132743362831859,
+    "avg_trade": 0.007461359273440192,
+    "profit_factor": 2.7072408953057994,
+    "avg_hold_days": 18.075221238938052
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.762,
+    "return_p5": 1.2199065233401263,
+    "return_p50": 3.0887639413987826,
+    "return_p95": 6.1921286563469415,
+    "dd_p50": -0.16700772948339748,
+    "dd_p95": -0.25488853978192455,
+    "trade_shuffle_dd_p95": -0.17607781107379508,
+    "passed": false,
+    "reasons": [
+     "only 76% of simulations stayed within 20% drawdown"
+    ]
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.4618092637802886,
+     "ann_return": 0.13158745292927587
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 0.6634324727808705,
+     "ann_return": 0.07127454738142076
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -3.507113600176733,
+     "ann_return": -0.3465617382886864
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": -0.3561085872221861,
+     "ann_return": -0.02425171168558924
+    }
+   },
+   "tested_at": "2026-12-07T21:55:52Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.19,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1183_evo1088_evo932_ratio_xly_xlp_200_spy": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:52Z",
+     "event": "rejected: Backtest: Sharpe 0.79 < 1.0; Monte Carlo: only 57% of simulations stayed within 20% drawdown"
+    }
+   ],
+   "meta": {
+    "name": "evo1183_evo1088_evo932_ratio_xly_xlp_200_spy",
+    "description": "Risk-on when the cyclical/defensive (XLY/XLP) ratio is above its 200-day average: hold SPY, else IEF on  | mutation: add overlay (half size in high-volatility markets) | mutation: add overlay (only while SPY is above its 200-day) | mutation: n 200 -> 300.",
+    "source": "Gilchrist & Zakrajsek, 'Credit Spreads and Business Cycle Fluctuations' (AER 2012); Stangl, Jacobsen & Visaltanachoti, sector rotation https://doi.org/10.1257/aer.102.4.1692",
+    "symbols": [
+     "XLY",
+     "XLP",
+     "SPY",
+     "IEF"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "num": "XLY",
+     "den": "XLP",
+     "n": 300,
+     "risk_on": [
+      "SPY"
+     ],
+     "risk_off": [
+      "IEF"
+     ]
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.79 < 1.0",
+    "Monte Carlo: only 57% of simulations stayed within 20% drawdown"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 2.2964615527584673,
+    "cagr": 0.07316546916438016,
+    "sharpe": 0.787051525698197,
+    "sortino": 1.0078815924095101,
+    "max_drawdown": -0.1884509085892322,
+    "volatility": 0.09554191646573194,
+    "best_day": 0.025629641441572426,
+    "worst_day": -0.05764910058081296,
+    "days": 4257,
+    "skew": -0.6313358488633639,
+    "kurtosis": 7.769757561484418,
+    "years": 16.89,
+    "trades": 124,
+    "win_rate": 0.47580645161290325,
+    "avg_trade": 0.013068183218003702,
+    "profit_factor": 3.3826265799318476,
+    "avg_hold_days": 33.54032258064516
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 0.998,
+    "within_dd_pct": 0.569,
+    "return_p5": 0.6893003037836127,
+    "return_p50": 2.1993440739123002,
+    "return_p95": 5.052572131330823,
+    "dd_p50": -0.18987060122192395,
+    "dd_p95": -0.31022083973662135,
+    "trade_shuffle_dd_p95": -0.23035814054577017,
+    "passed": false,
+    "reasons": [
+     "only 57% of simulations stayed within 20% drawdown"
+    ]
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 0.9820356481211439,
+     "ann_return": 0.08924879157808016
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 0.697516438823211,
+     "ann_return": 0.07938775374209474
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -0.38407153321234666,
+     "ann_return": -0.04623704954949091
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": -0.16118954821432727,
+     "ann_return": -0.011253425131906842
+    }
+   },
+   "tested_at": "2026-12-07T21:55:52Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0597,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1184_evo1107_evo1065_ratio_xli_xlu_200_spy": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:52Z",
+     "event": "rejected: Backtest: Sharpe 0.95 < 1.0; Backtest: max drawdown 24.0% > 20%; Monte Carlo: only 88% of simulations stayed within 20% drawdown"
+    }
+   ],
+   "meta": {
+    "name": "evo1184_evo1107_evo1065_ratio_xli_xlu_200_spy",
+    "description": "Risk-on when the industrials/utilities (XLI/XLU) ratio is above its 200-day average: hold SPY, else IEF on  | mutation: n 200 -> 100 | mutation: add overlay (only while SPY is above its 200-day) | mutation: add overlay (sized to 10% target volatility).",
+    "source": "Gilchrist & Zakrajsek, 'Credit Spreads and Business Cycle Fluctuations' (AER 2012); Stangl, Jacobsen & Visaltanachoti, sector rotation https://doi.org/10.1257/aer.102.4.1692",
+    "symbols": [
+     "XLI",
+     "XLU",
+     "SPY",
+     "IEF"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "num": "XLI",
+     "den": "XLU",
+     "n": 100,
+     "risk_on": [
+      "SPY"
+     ],
+     "risk_off": [
+      "IEF"
+     ]
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.95 < 1.0",
+    "Backtest: max drawdown 24.0% > 20%",
+    "Monte Carlo: only 88% of simulations stayed within 20% drawdown"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 2.5064152029592868,
+    "cagr": 0.07747280172323667,
+    "sharpe": 0.9486518360181064,
+    "sortino": 1.282026669130687,
+    "max_drawdown": -0.2404453343501426,
+    "volatility": 0.08223705179768519,
+    "best_day": 0.022609743377963343,
+    "worst_day": -0.03474023131957647,
+    "days": 4237,
+    "skew": -0.4370399492395107,
+    "kurtosis": 6.229358487775409,
+    "years": 16.81,
+    "trades": 195,
+    "win_rate": 0.5025641025641026,
+    "avg_trade": 0.008424925437113548,
+    "profit_factor": 2.7600867873010357,
+    "avg_hold_days": 21.184615384615384
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.879,
+    "return_p5": 1.0676466607453827,
+    "return_p50": 2.496973654298542,
+    "return_p95": 5.0417214402955,
+    "dd_p50": -0.14836252376245668,
+    "dd_p95": -0.2310625502140843,
+    "trade_shuffle_dd_p95": -0.23204501350461817,
+    "passed": false,
+    "reasons": [
+     "only 88% of simulations stayed within 20% drawdown"
+    ]
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.1974140013391485,
+     "ann_return": 0.09864344534485578
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 0.6962360960198375,
+     "ann_return": 0.058699206164691334
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -6.0262495239804865,
+     "ann_return": -0.398004196395439
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": 0.7366231114102965,
+     "ann_return": 0.060923595484711775
+    }
+   },
+   "tested_at": "2026-12-07T21:55:52Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.1828,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1185_evo1107_evo1065_ratio_xli_xlu_200_spy": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:53Z",
+     "event": "rejected: Backtest: Sharpe 0.96 < 1.0; Backtest: max drawdown 23.9% > 20%; Monte Carlo: only 82% of simulations stayed within 20% drawdown"
+    }
+   ],
+   "meta": {
+    "name": "evo1185_evo1107_evo1065_ratio_xli_xlu_200_spy",
+    "description": "Risk-on when the industrials/utilities (XLI/XLU) ratio is above its 200-day average: hold SPY, else IEF on  | mutation: n 200 -> 100 | mutation: add overlay (only while SPY is above its 200-day) | mutation: add overlay (half size in high-volatility markets).",
+    "source": "Gilchrist & Zakrajsek, 'Credit Spreads and Business Cycle Fluctuations' (AER 2012); Stangl, Jacobsen & Visaltanachoti, sector rotation https://doi.org/10.1257/aer.102.4.1692",
+    "symbols": [
+     "XLI",
+     "XLU",
+     "SPY",
+     "IEF"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "num": "XLI",
+     "den": "XLU",
+     "n": 100,
+     "risk_on": [
+      "SPY"
+     ],
+     "risk_off": [
+      "IEF"
+     ]
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.96 < 1.0",
+    "Backtest: max drawdown 23.9% > 20%",
+    "Monte Carlo: only 82% of simulations stayed within 20% drawdown"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 2.959227677758081,
+    "cagr": 0.084867049684209,
+    "sharpe": 0.9599802373475554,
+    "sortino": 1.2380416715706304,
+    "max_drawdown": -0.2387243266303295,
+    "volatility": 0.08899912225250592,
+    "best_day": 0.025629641441572426,
+    "worst_day": -0.05764910058081296,
+    "days": 4257,
+    "skew": -0.5493552754993485,
+    "kurtosis": 8.661869187147863,
+    "years": 16.89,
+    "trades": 195,
+    "win_rate": 0.5025641025641026,
+    "avg_trade": 0.00852875524028129,
+    "profit_factor": 2.7817783103949445,
+    "avg_hold_days": 21.287179487179486
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.819,
+    "return_p5": 1.2560525869025059,
+    "return_p50": 2.9979160479320415,
+    "return_p95": 5.723595753262555,
+    "dd_p50": -0.15764719684091677,
+    "dd_p95": -0.25039349326339344,
+    "trade_shuffle_dd_p95": -0.2326869242224963,
+    "passed": false,
+    "reasons": [
+     "only 82% of simulations stayed within 20% drawdown"
+    ]
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.2530702580691055,
+     "ann_return": 0.1134066615480171
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 0.8693254313513432,
+     "ann_return": 0.08542659239316452
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -6.492994587477427,
+     "ann_return": -0.5481633963222076
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": 0.07157649537288754,
+     "ann_return": 0.004679987763683049
+    }
+   },
+   "tested_at": "2026-12-07T21:55:53Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.1957,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1186_evo1141_evo875_sbcorr_spy_tlt": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:53Z",
+     "event": "rejected: Backtest: Sharpe 0.89 < 1.0; Backtest: 66 trades < 100"
+    }
+   ],
+   "meta": {
+    "name": "evo1186_evo1141_evo875_sbcorr_spy_tlt",
+    "description": "60/40 SPY/TLT while their 63-day correlation is negative; otherwise half in each only if above its 200-day on  | mutation: add overlay (half size in high-volatility markets) | mutation: add overlay (sized to 10% target volatility) | mutation: add overlay (only while SPY is above its 200-day).",
+    "source": "Ilmanen, 'Stock-Bond Correlations' (J. Fixed Income 2003) https://doi.org/10.3905/jfi.2003.319353",
+    "symbols": [
+     "SPY",
+     "TLT"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "eq": "SPY",
+     "bond": "TLT"
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.89 < 1.0",
+    "Backtest: 66 trades < 100"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": true,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 1.147138943732608,
+    "cagr": 0.04701853112557908,
+    "sharpe": 0.8930955465884247,
+    "sortino": 1.1609333188315298,
+    "max_drawdown": -0.1097892456245928,
+    "volatility": 0.053026640482566445,
+    "best_day": 0.014744784830679434,
+    "worst_day": -0.021383755128102734,
+    "days": 4191,
+    "skew": -0.536999091827666,
+    "kurtosis": 6.12963465223169,
+    "years": 16.63,
+    "trades": 66,
+    "win_rate": 0.3181818181818182,
+    "avg_trade": 0.0325160796732913,
+    "profit_factor": 3.1425680759638306,
+    "avg_hold_days": 103.0
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.989,
+    "return_p5": 0.5748661391462728,
+    "return_p50": 1.16180886695064,
+    "return_p95": 2.0022044666128522,
+    "dd_p50": -0.1001793480535399,
+    "dd_p95": -0.1575956151332033,
+    "trade_shuffle_dd_p95": -0.39700758624031157,
+    "passed": true,
+    "reasons": []
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.199723581861136,
+     "ann_return": 0.06804045427705689
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 0.9135328042857241,
+     "ann_return": 0.05156248768568035
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -7.070851778188969,
+     "ann_return": -0.1997422601649382
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": -1.1488454372003185,
+     "ann_return": -0.03134476766554346
+    }
+   },
+   "tested_at": "2026-12-07T21:55:53Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.1311,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1187_evo1141_evo875_sbcorr_spy_tlt": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:53Z",
+     "event": "rejected: Backtest: Sharpe 0.95 < 1.0; Backtest: 39 trades < 100"
+    }
+   ],
+   "meta": {
+    "name": "evo1187_evo1141_evo875_sbcorr_spy_tlt",
+    "description": "60/40 SPY/TLT while their 63-day correlation is negative; otherwise half in each only if above its 200-day on  | mutation: add overlay (half size in high-volatility markets) | mutation: add overlay (sized to 10% target volatility) | mutation: tighter 7% vol target.",
+    "source": "Ilmanen, 'Stock-Bond Correlations' (J. Fixed Income 2003) https://doi.org/10.3905/jfi.2003.319353",
+    "symbols": [
+     "SPY",
+     "TLT"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "eq": "SPY",
+     "bond": "TLT"
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.95 < 1.0",
+    "Backtest: 39 trades < 100"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": true,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 0.9032579810465386,
+    "cagr": 0.03945542968587934,
+    "sharpe": 0.9500462970894683,
+    "sortino": 1.1969617657607727,
+    "max_drawdown": -0.07370839280095431,
+    "volatility": 0.04164848289734003,
+    "best_day": 0.01176559372549897,
+    "worst_day": -0.020333272938477333,
+    "days": 4191,
+    "skew": -0.718882073854021,
+    "kurtosis": 7.346572099513617,
+    "years": 16.63,
+    "trades": 39,
+    "win_rate": 0.38461538461538464,
+    "avg_trade": 0.10666581099328609,
+    "profit_factor": 6.508950551839777,
+    "avg_hold_days": 189.25641025641025
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.999,
+    "return_p5": 0.4465450407478093,
+    "return_p50": 0.9088951561902384,
+    "return_p95": 1.4754432041596561,
+    "dd_p50": -0.07773475802040264,
+    "dd_p95": -0.12531099842390478,
+    "trade_shuffle_dd_p95": -0.38089932843802415,
+    "passed": true,
+    "reasons": []
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.2121621770394142,
+     "ann_return": 0.0541968323246628
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 1.1182686787539504,
+     "ann_return": 0.04746247656958812
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -7.655507895125107,
+     "ann_return": -0.18910457249154708
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": -0.8961022313841409,
+     "ann_return": -0.024702608311417955
+    }
+   },
+   "tested_at": "2026-12-07T21:55:53Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.1876,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1188_evo1141_evo875_sbcorr_spy_tlt": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:53Z",
+     "event": "rejected: Backtest: Sharpe 0.98 < 1.0; Backtest: 46 trades < 100"
+    }
+   ],
+   "meta": {
+    "name": "evo1188_evo1141_evo875_sbcorr_spy_tlt",
+    "description": "60/40 SPY/TLT while their 63-day correlation is negative; otherwise half in each only if above its 200-day on  | mutation: add overlay (half size in high-volatility markets) | mutation: add overlay (sized to 10% target volatility) | mutation: n 63 -> 32.",
+    "source": "Ilmanen, 'Stock-Bond Correlations' (J. Fixed Income 2003) https://doi.org/10.3905/jfi.2003.319353",
+    "symbols": [
+     "SPY",
+     "TLT"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "eq": "SPY",
+     "bond": "TLT",
+     "n": 32
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.98 < 1.0",
+    "Backtest: 46 trades < 100"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": true,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 1.3813579427635467,
+    "cagr": 0.053114753095806266,
+    "sharpe": 0.9759912342169218,
+    "sortino": 1.260200290955922,
+    "max_drawdown": -0.11629061800242768,
+    "volatility": 0.05455682313951771,
+    "best_day": 0.014744784830679434,
+    "worst_day": -0.021383755128102734,
+    "days": 4225,
+    "skew": -0.5455461384675766,
+    "kurtosis": 5.847566588216699,
+    "years": 16.77,
+    "trades": 46,
+    "win_rate": 0.41304347826086957,
+    "avg_trade": 0.06807203112816924,
+    "profit_factor": 4.341556952748221,
+    "avg_hold_days": 161.6086956521739
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.995,
+    "return_p5": 0.6650317304117295,
+    "return_p50": 1.3624259561029308,
+    "return_p95": 2.3448534483306176,
+    "dd_p50": -0.09902943242051576,
+    "dd_p95": -0.157372155728899,
+    "trade_shuffle_dd_p95": -0.40758475947360595,
+    "passed": true,
+    "reasons": []
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.1593818400708908,
+     "ann_return": 0.06641404710602872
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 1.2723574421407118,
+     "ann_return": 0.07303381625316224
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -7.870801900956622,
+     "ann_return": -0.2758021566725254
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": -1.17937362440322,
+     "ann_return": -0.04329821829147946
+    }
+   },
+   "tested_at": "2026-12-07T21:55:53Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.2146,
+   "trials_at_test": 1205,
+   "luck_flag": false
+  },
+  "evo1189_evo1141_evo875_sbcorr_spy_tlt": {
+   "history": [
+    {
+     "at": "2026-12-07T21:55:53Z",
+     "event": "rejected: Backtest: Sharpe 0.92 < 1.0; Backtest: 35 trades < 100"
+    }
+   ],
+   "meta": {
+    "name": "evo1189_evo1141_evo875_sbcorr_spy_tlt",
+    "description": "60/40 SPY/TLT while their 63-day correlation is negative; otherwise half in each only if above its 200-day on  | mutation: add overlay (half size in high-volatility markets) | mutation: add overlay (sized to 10% target volatility) | mutation: n 63 -> 94.",
+    "source": "Ilmanen, 'Stock-Bond Correlations' (J. Fixed Income 2003) https://doi.org/10.3905/jfi.2003.319353",
+    "symbols": [
+     "SPY",
+     "TLT"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "eq": "SPY",
+     "bond": "TLT",
+     "n": 94
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.92 < 1.0",
+    "Backtest: 35 trades < 100"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": true,
+    "black_day": true
+   },
+   "backtest": {
+    "total_return": 1.2469074867071037,
+    "cagr": 0.05025033955306912,
+    "sharpe": 0.9244334069759437,
+    "sortino": 1.2060659766109667,
+    "max_drawdown": -0.12369015833517338,
+    "volatility": 0.054658706827005236,
+    "best_day": 0.014744784830679434,
+    "worst_day": -0.021383755128102734,
+    "days": 4161,
+    "skew": -0.5354891618825603,
+    "kurtosis": 5.853140728920119,
+    "years": 16.51,
+    "trades": 35,
+    "win_rate": 0.3142857142857143,
+    "avg_trade": 0.12176827055437861,
+    "profit_factor": 6.195583027299571,
+    "avg_hold_days": 211.22857142857143
+   },
+   "monte_carlo": {
+    "simulations": 1000,
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.992,
+    "return_p5": 0.6017088506865901,
+    "return_p50": 1.2631850602353831,
+    "return_p95": 2.210565159404061,
+    "dd_p50": -0.10257924190160678,
+    "dd_p95": -0.1610399241262454,
+    "trade_shuffle_dd_p95": -0.443142339081883,
+    "passed": true,
+    "reasons": []
+   },
+   "black_day": {
+    "passed": true,
+    "events_covered": 8
+   },
+   "regime_perf": {
+    "bull_calm": {
+     "days": 2151,
+     "sharpe": 1.127918947382199,
+     "ann_return": 0.06446634541131512
+    },
+    "bull_volatile": {
+     "days": 1297,
+     "sharpe": 1.3111030769273444,
+     "ann_return": 0.07479241186492082
+    },
+    "bear_calm": {
+     "days": 40,
+     "sharpe": -7.092677068871066,
+     "ann_return": -0.20088263770900036
+    },
+    "bear_volatile": {
+     "days": 571,
+     "sharpe": -1.2370627099901066,
+     "ann_return": -0.04983537295366095
+    }
+   },
+   "tested_at": "2026-12-07T21:55:53Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.1607,
+   "trials_at_test": 1205,
+   "luck_flag": false
   }
  },
- "updated": "2026-12-07T20:32:23Z",
+ "updated": "2026-12-07T21:55:57Z",
  "runs": [
   {
    "at": "2026-12-07T02:11:14Z",
@@ -124879,10 +127777,22 @@
    "checkpoints": 0,
    "luck_flags": 20,
    "trials": 1178
+  },
+  {
+   "at": "2026-12-07T21:55:57Z",
+   "queued": 27,
+   "tested": 43,
+   "promoted": 0,
+   "rejected": 27,
+   "approved": 0,
+   "rundowns": 0,
+   "checkpoints": 0,
+   "luck_flags": 20,
+   "trials": 1205
   }
  ],
  "multiple_testing": {
-  "trials": 1178,
+  "trials": 1205,
   "sharpe_needed_to_beat_luck": 1.17,
   "threshold": 0.95,
   "flagged": [
@@ -124909,10 +127819,10 @@
   ]
  },
  "backlog": {
-  "rejected": 1142,
+  "rejected": 1169,
   "passed tests, waiting for a slot": 15,
   "forward testing": 5,
-  "queued": 27
+  "queued": 26
  },
  "passes": {
   "clean": [],
