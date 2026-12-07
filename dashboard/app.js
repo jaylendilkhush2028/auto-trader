@@ -102,7 +102,7 @@ function render() {
     ["Account equity", usd(acct.equity), acct.simulated !== false ? "simulated until keys are added" : "Alpaca paper"],
     ["Today", pct(dayPL, 2), dayPL == null ? "" : usd(acct.equity - acct.last_equity)],
     ["Candidates", by.candidates.length, "waiting to be tested"],
-    ["Forward testing", by.forward_test.length, "3 weeks on paper"],
+    ["Forward testing", by.forward_test.length, "up to 2 months on paper"],
     ["Approved", by.approved.length, "used by the combiner"],
     ["Rejected", by.rejected.length, "failed a test"],
   ].map(([l, v, s]) => `<div class="kpi"><div class="label">${l}</div><div class="value">${v}</div><div class="sub">${s}</div></div>`).join("");
@@ -161,7 +161,7 @@ function render() {
   document.querySelectorAll("a.sopen").forEach((a) => (a.onclick = (e) => { e.preventDefault(); openStrategy(a.dataset.name); }));
 
   $("#reports").innerHTML = (d.reports || []).length ? `<ul>${d.reports.map((r) => `<li><a href="../reports/${encodeURIComponent(r)}">${esc(r)}</a></li>`).join("")}</ul>`
-    : '<div class="empty">The first rundown arrives 3 weeks after a strategy starts forward testing.</div>';
+    : '<div class="empty">The first rundown arrives at a strategy&rsquo;s 3-week review.</div>';
 }
 
 function card(s) {
@@ -170,7 +170,10 @@ function card(s) {
   if (s.stage === "forward_test" && s.forward) {
     const st = new Date(s.forward.start), en = new Date(s.forward.end), now = new Date();
     const p = Math.max(0, Math.min(1, (now - st) / (en - st)));
-    extra = `<div class="row"><span>Live ${pct(s.live?.return, 2)}</span><span>ends ${esc(s.forward.end)}</span></div><div class="progress"><div style="width:${p * 100}%"></div></div>`;
+    const cps = s.forward.checkpoints || {};
+    const cp = (k, lbl) => (cps[k] ? `${lbl} ${cps[k].passed ? "✓" : "✗"}` : `${lbl} …`);
+    extra = `<div class="row"><span>Live ${pct(s.live?.return, 2)}</span><span>ends ${esc(s.forward.end)}</span></div><div class="progress"><div style="width:${p * 100}%"></div></div>` +
+      `<div class="muted">${cp("day3", "3-day")} · ${cp("week3", "3-week")} · ${cp("month2", "2-month")}${s.forward_warning ? " · <b>3-day check failed</b>" : ""}</div>`;
   }
   if (s.stage === "approved" && s.live) extra = `<div class="row"><span>Live ${pct(s.live.return, 2)}</span><span>DD ${pct(s.live.max_drawdown)}</span></div>`;
   return `<div class="scard ${SEL === s.name ? "sel" : ""}" data-name="${esc(s.name)}" role="button" tabindex="0" title="Click for full test results"><div class="nm">${esc(s.name)}</div>
@@ -218,7 +221,7 @@ function renderDetail() {
     const key = k === "backtest" ? `Sharpe ${num(b.sharpe)} · DD ${pct(b.max_drawdown)}`
       : k === "monte_carlo" ? `${pct(mc.profitable_pct, 0)} profitable · ${pct(mc.within_dd_pct, 0)} in DD limit`
       : k === "black_day" ? `${(bd.events || []).filter((e) => e.covered).length} crash events checked`
-      : fw.start ? `${esc(fw.start)} → ${esc(fw.end)}` : "3 weeks on paper after passing the first three";
+      : fw.start ? `${esc(fw.start)} → ${esc(fw.end)}` : "2 months on paper (3-day check, 3-week review) after passing the first three";
     const why = k === "forward" ? (v === false ? (s.reasons || []).filter((r) => !/^(Backtest|Monte Carlo|Black day):/.test(r)) : []) : reasonsFor(s, lbl);
     return `<a class="ttile ${v === true ? "ok" : v === false ? "ko" : ""}" href="#sec-${k}"><div class="row"><b>${label}</b>${verdict(v)}</div>
       <div class="muted">${key}</div>${why.length ? `<ul class="reasons">${why.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}</a>`;
@@ -284,7 +287,7 @@ function renderDetail() {
         ["Worst day", pct(lv.worst_day, 2), "≤ " + pct(fwRules.max_daily_loss, 0), lv.days ? -lv.worst_day <= fwRules.max_daily_loss : undefined],
         ["Sharpe", num(lv.sharpe)], ["Winning days", pct(lv.win_days, 0)]])}</div>
         <div>${s.live_history?.length ? `<h4>Sleeve equity</h4><div id="d-live" class="chart small"></div>` : '<div class="empty">Daily results appear after the first paper trading day.</div>'}</div></div>
-        ${s.rundown ? `<details open><summary>3-week rundown</summary><pre class="md">${esc(s.rundown)}</pre></details>` : ""}`
+        ${s.rundown ? `<details open><summary>Forward-test rundown</summary><pre class="md">${esc(s.rundown)}</pre></details>` : ""}`
       : `<div class="empty">${s.stage === "rejected" ? "Not reached: it failed an earlier test, so it never traded on paper." : "Starts once the backtest, Monte Carlo and black-day tests all pass."}</div>`}
     </section>
 

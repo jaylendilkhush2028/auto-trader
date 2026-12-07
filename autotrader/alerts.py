@@ -90,13 +90,19 @@ def after_pipeline(summary: dict) -> list[str]:
         sent += send(f"✅ Strategy passed: {name}",
                      [f"Passed backtest, Monte Carlo and black-day tests{luck}.",
                       _fmt_stats(r.get("backtest", {})),
-                      f"3-week paper forward test runs {fw.get('start', '?')} to {fw.get('end', '?')}."])
+                      f"Paper forward test {fw.get('start', '?')} to {fw.get('end', '?')}: 3-day check, 3-week review, 2-month final."])
     for name in summary.get("approved", []):
         r = recs.get(name, {})
         lv = (r.get("forward") or {}).get("live", {})
         sent += send(f"🏁 Strategy approved: {name}",
-                     [f"Passed its 3-week forward test (paper return {lv.get('return', 0):.2%}). "
+                     [f"Passed its 2-month forward test (paper return {lv.get('return', 0):.2%}). "
                       "The combiner can now use it.", f"Rundown: {(r.get('forward') or {}).get('rundown', 'reports/')}"])
+    for name in summary.get("review_passed", []):
+        r = recs.get(name, {})
+        lv = (r.get("forward") or {}).get("live", {})
+        sent += send(f"📈 3-week review passed: {name}",
+                     [f"Paper return so far {lv.get('return', 0):.2%}. It keeps forward testing to the 2-month final.",
+                      f"Rundown: {(r.get('forward') or {}).get('rundown', 'reports/')}"])
     done = {os.path.basename(str(p)) for p in summary.get("rundowns", [])}
     for name, r in recs.items():
         fw = r.get("forward") or {}
