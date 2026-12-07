@@ -19,6 +19,7 @@ def main(argv=None):
     qp.add_argument("--n", type=int, default=None, help="how many backlog ideas should be waiting")
     sub.add_parser("backlog", help="summarise research/backlog.jsonl")
     sub.add_parser("dashboard", help="rebuild state/dashboard.json")
+    sub.add_parser("snapshot", help="write a single self-contained dashboard file to dist/dashboard.html")
     sv = sub.add_parser("serve", help="serve the dashboard locally")
     sv.add_argument("--port", type=int, default=8000)
     kp = sub.add_parser("kill", help="halt trading (and flatten on next run)")
@@ -61,6 +62,9 @@ def main(argv=None):
     elif a.cmd == "dashboard":
         from . import dashboard_data
         dashboard_data.build()
+    elif a.cmd == "snapshot":
+        from . import dashboard_data
+        print(dashboard_data.snapshot())
     elif a.cmd == "serve":
         import functools
         import http.server
