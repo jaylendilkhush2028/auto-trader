@@ -46,6 +46,23 @@
     <div id="scatter" class="fig"></div>
   </section>
 
+  <section class="block" id="network">
+    <div class="head"><h2>How the strategies connect</h2><p id="net-sub">Each dot is a strategy, coloured by the kind of rule it uses and sized by its Sharpe. Lines show where one strategy was bred from another, where two were blended, and where two make and lose money at the same times. Dashed lines with moving sparks are new pairings the system has just queued for testing.</p></div>
+    <div class="toolbar net-tools">
+      <div id="net-view" class="seg" role="tablist" aria-label="Which strategies to show"></div>
+      <label class="net-sel">Size dots by <select id="net-size" aria-label="Size dots by"></select></label>
+      <div id="net-edges" class="net-edges" aria-label="Line types"></div>
+      <input id="net-q" type="search" placeholder="Find a strategy" aria-label="Find a strategy on the map">
+    </div>
+    <div class="legend" id="net-legend"></div>
+    <div id="net-fig" class="fig net-fig"><canvas id="net-canvas" role="img" aria-label="Network map of strategies"></canvas>
+      <div class="net-zoom"><button type="button" data-z="1.25" aria-label="Zoom in">+</button><button type="button" data-z="0.8" aria-label="Zoom out">−</button><button type="button" data-z="0" aria-label="Reset view">⟲</button></div></div>
+    <p class="muted" id="net-note"></p>
+    <h3 style="margin-top:18px">Pairings the system is trying</h3>
+    <p class="muted" id="net-why">After every run it looks for two decent strategies built from different rules whose returns are close to unrelated, estimates how a 50/50 equal-risk blend of the two would have done, and queues the best few. Each one then faces the same backtest, Monte Carlo, crash-day and paper tests as everything else, and counts toward the luck check.</p>
+    <div id="net-props" class="scroll"></div>
+  </section>
+
   <section class="block">
     <div class="head"><h2>All strategies</h2><p id="ex-sub"></p></div>
     <div class="toolbar">

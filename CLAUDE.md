@@ -34,6 +34,11 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
   small parameter steps), queued first. `parent` / `generation` fields trace lineage; max 3 generations.
   Every child counts as a trial in the deflated-Sharpe check.
 
+- Strategy network (`autotrader/network.py`, dashboard section "How the strategies connect"): nodes = strategies,
+  edges = bred-from, blended-with, and monthly-return correlation >= 0.8. After each run it queues up to
+  `network.proposals_per_run` equal-risk blends of two tested ideas (Sharpe >= 0.6, different rules, correlation <= 0.3),
+  ranked by estimated blend Sharpe; names start `net`, `origin: "network"`. Writes `state/network.json`. Not a gate.
+
 ## Intraday strategies (hourly / minute)
 - Set `timeframe = "1h"` (or "30m", "15m", "5m", "1m") on a strategy; `data` then holds regular-hours bars
   in New York time. Helpers (session open, previous close, VWAP, last-bar mask) are in `autotrader/intraday.py`.

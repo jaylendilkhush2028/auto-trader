@@ -271,6 +271,7 @@ function render() {
 
   renderForward(fwd.concat(appr), S.filter(isWaiting));
   renderScatter(T);
+  renderNetwork(d);
   renderExplorer();
   renderAccount(d, acct, sim);
   renderResearch(d);
@@ -426,4 +427,234 @@ let SRC = "../state/dashboard.json";
     if (!window.DASHBOARD_DATA) setInterval(() => { if (document.hidden) return;
       load(SRC).then((n) => { if (n.generated !== DATA.generated) { DATA = n; render(); } }).catch(() => {}); }, 5 * 60 * 1000); })
   .catch((e) => { $("#finding").textContent = "Couldn't load the results"; $("#finding-sub").textContent = `state/dashboard.json didn't load (${e.message}). Run python -m autotrader pipeline first.`; });
+
+// ---- strategy network ---------------------------------------------------------
+// Force-directed map: dots = strategies (colour = kind of rule, size = Sharpe), lines = bred-from,
+// blended-with, moves-together, and pairings the system just queued (animated). Positions persist
+// across re-renders so the map doesn't jump when new data arrives.
+const KINDS = [["regime", "Regime switch", "--k1"], ["mr", "Mean reversion", "--k2"], ["xs", "Rotation / momentum", "--k3"],
+  ["trend", "Trend following", "--k4"], ["blend", "Blend of rules", "--k5"], ["cal", "Calendar", "--k6"],
+  ["pairs", "Pairs", "--k7"], ["other", "Hand-written / ML", "--k0"]];
+const EDGE_TYPES = [["lineage", "Bred from"], ["blend", "Blended with"], ["similar", "Moves together"], ["proposed", "Just queued"]];
+const REG_LABEL = { bull_calm: "Bull, calm", bull_volatile: "Bull, volatile", bear_calm: "Bear, calm", bear_volatile: "Bear, volatile" };
+const NET = { view: "strong", size: "overall", show: { lineage: true, blend: true, similar: true, proposed: true }, q: "",
+  pos: new Map(), k: 1, tx: 0, ty: 0, hover: null, raf: 0, alpha: 0, key: "", nodes: [], edges: [], adj: new Map(), t0: performance.now() };
+const kindOf = (n) => (KINDS.some((k) => k[0] === n.kind) ? n.kind : "other");
+
+function netSharpe(n) {
+  if (NET.size === "overall") return n.sharpe;
+  const r = NET.size === "now" ? DATA.network?.regime_now : NET.size;
+  return n.regime?.[r] ?? null;
+}
+
+function renderNetwork(d) {
+  const net = d.network || {}, el = $("#net-fig");
+  el.hidden = !(net.nodes && net.nodes.length);
+  if (el.hidden) { $("#net-note").textContent = "The map appears after the next pipeline run."; renderNetProposals(net); return; }
+  const strong = (n) => (n.sharpe ?? -9) >= 0.8 || n.passed || n.stage === "forward_test" || n.stage === "approved" || n.stage === "queued";
+  const nStrong = net.nodes.filter(strong).length;
+  $("#net-view").innerHTML = [["strong", `Strongest (${nStrong})`], ["all", `All (${net.nodes.length.toLocaleString()})`]]
+    .map(([k, l]) => `<button type="button" role="tab" aria-selected="${NET.view === k}" data-v="${k}">${l}</button>`).join("");
+  $("#net-view").querySelectorAll("button").forEach((b) => (b.onclick = () => { NET.view = b.dataset.v; renderNetwork(DATA); }));
+  const rn = net.regime_now;
+  const sizes = [["overall", "Overall Sharpe"], ...(rn ? [["now", `Sharpe in today's market (${REG_LABEL[rn] || rn})`]] : []),
+    ...Object.entries(REG_LABEL).map(([k, l]) => [k, `Sharpe in ${l.toLowerCase()} markets`])];
+  $("#net-size").innerHTML = sizes.map(([k, l]) => `<option value="${k}" ${NET.size === k ? "selected" : ""}>${esc(l)}</option>`).join("");
+  $("#net-size").onchange = (e) => { NET.size = e.target.value; netDraw(); };
+  const ecol = netEdgeStyle();
+  $("#net-edges").innerHTML = EDGE_TYPES.map(([k, l]) => { const s = ecol[k];
+    return `<label><input type="checkbox" data-e="${k}" ${NET.show[k] ? "checked" : ""}><i style="border-top-color:${s.c};border-top-style:${s.dash ? "dashed" : "solid"}"></i>${l}</label>`; }).join("");
+  $("#net-edges").querySelectorAll("input").forEach((c) => (c.onchange = () => { NET.show[c.dataset.e] = c.checked; netDraw(); }));
+  $("#net-q").oninput = (e) => { NET.q = e.target.value.trim().toLowerCase(); netDraw(); };
+
+  // nodes + edges for this view
+  let nodes = NET.view === "all" ? net.nodes : net.nodes.filter(strong);
+  const ids = new Set(nodes.map((n) => n.id));
+  const edges = (net.edges || []).filter((e) => ids.has(e.s) && ids.has(e.t));
+  const deg = new Map(); edges.forEach((e) => { deg.set(e.s, (deg.get(e.s) || 0) + 1); deg.set(e.t, (deg.get(e.t) || 0) + 1); });
+  const counts = {}; nodes.forEach((n) => (counts[kindOf(n)] = (counts[kindOf(n)] || 0) + 1));
+  $("#net-legend").innerHTML = KINDS.filter(([k]) => counts[k]).map(([k, l, v]) => `<span><i class="dot" style="background:${css(v)}"></i>${l} (${counts[k]})</span>`).join("") +
+    `<span><i class="dot" style="background:transparent;border:2px solid ${css("--ink")}"></i>Passed every test</span>`;
+  const key = NET.view + ":" + net.generated;
+  NET.nodes = nodes; NET.edges = edges; NET.adj = new Map();
+  edges.forEach((e) => { (NET.adj.get(e.s) || NET.adj.set(e.s, new Set()).get(e.s)).add(e.t); (NET.adj.get(e.t) || NET.adj.set(e.t, new Set()).get(e.t)).add(e.s); });
+  const ns = nodes.length, linked = edges.length;
+  $("#net-note").textContent = `${ns.toLocaleString()} strategies and ${linked.toLocaleString()} links shown. ` +
+    `"Moves together" means monthly returns correlate at ${num(net.settings?.similar_corr ?? 0.8, 1)} or more. ${net.note || ""} Drag to move around, use + and − to zoom, click a dot to open it.`;
+  netSetup(el);
+  if (key !== NET.key) { NET.key = key; netLayout(); } else netDraw();
+  renderNetProposals(net);
+}
+
+function netEdgeStyle() {
+  return { lineage: { c: css("--muted"), a: 0.55, w: 1 }, blend: { c: css("--k5"), a: 0.8, w: 1.6 },
+    similar: { c: css("--muted"), a: 0.22, w: 1, dash: [3, 3] }, proposed: { c: css("--good"), a: 0.95, w: 2, dash: [6, 4] } };
+}
+
+function netSetup(el) {
+  const cv = $("#net-canvas");
+  if (!cv || cv.dataset.ready) return;
+  cv.dataset.ready = "1";
+  let drag = null, moved = false;
+  const pt = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener("pointerdown", (e) => { NET.fit = false; drag = [...pt(e), NET.tx, NET.ty]; moved = false; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", (e) => {
+    const [x, y] = pt(e);
+    if (drag) { const dx = x - drag[0], dy = y - drag[1]; if (Math.abs(dx) + Math.abs(dy) > 3) { moved = true; cv.classList.add("dragging"); }
+      NET.tx = drag[2] + dx; NET.ty = drag[3] + dy; netDraw(); return; }
+    const n = netPick(x, y);
+    if (n !== NET.hover) { NET.hover = n; netDraw(); }
+    if (n) {
+      const s = netSharpe(n), links = NET.adj.get(n.id)?.size || 0;
+      const reg = Object.entries(n.regime || {}).map(([k, v]) => `${REG_LABEL[k] || k} ${num(v)}`).join(" · ");
+      showTip(`<b>${esc(n.id)}</b><div class="muted">${esc(KINDS.find((k) => k[0] === kindOf(n))[1])}${n.family ? " · " + esc(n.family.replace(/_/g, " ")) : ""}${n.gen ? ` · generation ${n.gen}` : ""}</div>
+        Sharpe <b>${num(n.sharpe)}</b>${NET.size !== "overall" ? ` · shown <b>${num(s)}</b>` : ""} · drawdown <b>${pct(n.dd)}</b> · ${links} link${links === 1 ? "" : "s"}
+        <div class="muted">${n.passed ? "Passed every test" : n.stage === "queued" ? "Queued for testing" : esc(n.stage || "")}${reg ? "<br>" + reg : ""}</div>`, e.clientX, e.clientY);
+    } else hideTip();
+  });
+  const end = (e) => { if (drag && !moved) { const n = netPick(...pt(e)); if (n && DATA.strategies.some((s) => s.name === n.id)) { hideTip(); openStrategy(n.id); } }
+    drag = null; cv.classList.remove("dragging"); };
+  cv.addEventListener("pointerup", end);
+  cv.addEventListener("pointerleave", () => { if (!drag) { NET.hover = null; hideTip(); netDraw(); } });
+  el.querySelectorAll(".net-zoom button").forEach((b) => (b.onclick = () => {
+    const z = +b.dataset.z, W = cv.clientWidth, H = cv.clientHeight;
+    if (!z) { NET.fit = true; netFit(); } else { NET.fit = false; const cx = W / 2, cy = H / 2; NET.tx = cx - (cx - NET.tx) * z; NET.ty = cy - (cy - NET.ty) * z; NET.k *= z; }
+    netDraw(); }));
+  // only animate while the map is on screen
+  NET.visible = true;
+  if ("IntersectionObserver" in window) new IntersectionObserver((es) => { NET.visible = es[0].isIntersecting; if (NET.visible) netLoop(); }).observe(el);
+}
+
+function netRadius(n) { const s = netSharpe(n); return s == null ? 2.5 : 2.5 + Math.max(0, Math.min(1.6, s)) * 5; }
+
+// world coordinates: cluster per kind on a ring, so each kind of rule forms its own island
+function netLayout() {
+  // each kind of rule gets its own island; islands sit on a ring spaced by their size so they don't overlap
+  const present = KINDS.map((k) => k[0]).map((k) => [k, NET.nodes.filter((n) => kindOf(n) === k).length]).filter((x) => x[1]);
+  const rad = present.map(([, c]) => 14 * Math.sqrt(c) + 20), circ = rad.reduce((a, r) => a + 2 * r, 0), R = present.length > 1 ? circ / (2 * Math.PI) : 0;
+  NET.centers = {}; let acc = 0;
+  present.forEach(([k], i) => { acc += rad[i]; const a = (acc / circ) * Math.PI * 2 - Math.PI / 2; acc += rad[i];
+    NET.centers[k] = [Math.cos(a) * R * 1.15, Math.sin(a) * R * 0.95]; });
+  NET.nodes.forEach((n) => { if (!NET.pos.has(n.id)) { const c = NET.centers[kindOf(n)];
+    NET.pos.set(n.id, { x: c[0] + (Math.random() - 0.5) * 60, y: c[1] + (Math.random() - 0.5) * 60, vx: 0, vy: 0 }); } });
+  NET.alpha = 1; NET.fit = true;
+  netLoop();
+}
+
+// fit the whole map in the box (until the person pans or zooms)
+function netFit() {
+  const cv = $("#net-canvas"), W = cv.clientWidth, H = cv.clientHeight; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const n of NET.nodes) { const p = NET.pos.get(n.id); if (!p) continue; x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
+  if (x1 <= x0) return;
+  const pad = 36, k = Math.min((W - 2 * pad) / (x1 - x0 || 1), (H - 2 * pad - 14) / (y1 - y0 || 1), 3);
+  NET.k = k; NET.tx = W / 2 - k * (x0 + x1) / 2; NET.ty = H / 2 + 7 - k * (y0 + y1) / 2;
+}
+
+function netTick() {
+  const P = NET.pos, nodes = NET.nodes, a = NET.alpha, cell = 28, grid = new Map();
+  for (const n of nodes) { const p = P.get(n.id), k = ((p.x / cell) | 0) + "," + ((p.y / cell) | 0); (grid.get(k) || grid.set(k, []).get(k)).push(p); }
+  for (const n of nodes) {   // short-range repulsion (grid neighbours only, so 1,000+ dots stay fast)
+    const p = P.get(n.id), gx = (p.x / cell) | 0, gy = (p.y / cell) | 0;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      const L = grid.get((gx + i) + "," + (gy + j)); if (!L) continue;
+      for (const q of L) { if (q === p) continue; let dx = p.x - q.x, dy = p.y - q.y, d2 = dx * dx + dy * dy || 0.01;
+        if (d2 < cell * cell) { const f = (a * 30) / d2; p.vx += dx * f; p.vy += dy * f; } }
+    }
+    const c = NET.centers[kindOf(n)]; p.vx += (c[0] - p.x) * 0.012 * a; p.vy += (c[1] - p.y) * 0.012 * a;   // pull to its island
+  }
+  for (const e of NET.edges) {   // springs: lineage/blend pull tight, "moves together" pulls loosely
+    const p = P.get(e.s), q = P.get(e.t), L = e.type === "similar" ? 60 : 30, s = e.type === "similar" ? 0.004 : 0.02;
+    const dx = q.x - p.x, dy = q.y - p.y, d = Math.sqrt(dx * dx + dy * dy) || 1, f = ((d - L) / d) * s * a;
+    p.vx += dx * f; p.vy += dy * f; q.vx -= dx * f; q.vy -= dy * f;
+  }
+  for (const n of nodes) { const p = P.get(n.id); p.vx *= 0.6; p.vy *= 0.6; p.x += Math.max(-8, Math.min(8, p.vx)); p.y += Math.max(-8, Math.min(8, p.vy)); }
+  NET.alpha *= 0.985;
+}
+
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function netLoop() {
+  if (NET.raf) return;
+  if (REDUCED && NET.alpha > 0.02) { while (NET.alpha > 0.02) netTick(); if (NET.fit) netFit(); }
+  const step = () => {
+    NET.raf = 0;
+    if (!NET.visible || !$("#net-canvas")) return;
+    if (NET.alpha > 0.02) { netTick(); netTick(); }
+    if (NET.fit) netFit();
+    netDraw();
+    const sparks = !REDUCED && NET.show.proposed && NET.edges.some((e) => e.type === "proposed");
+    if (NET.alpha > 0.02 || sparks) NET.raf = requestAnimationFrame(step);
+  };
+  NET.raf = requestAnimationFrame(step);
+}
+
+function netPick(x, y) {   // nearest dot in screen pixels
+  let best = null, bd = 1e9;
+  for (const n of NET.nodes) { const p = NET.pos.get(n.id); if (!p) continue;
+    const d = (p.x * NET.k + NET.tx - x) ** 2 + (p.y * NET.k + NET.ty - y) ** 2, r = Math.max(9, netRadius(n) * Math.sqrt(Math.max(0.6, Math.min(2.5, NET.k))) + 3);
+    if (d < r * r && d < bd) { bd = d; best = n; } }
+  return best;
+}
+
+function netDraw() {
+  const cv = $("#net-canvas"); if (!cv || !NET.nodes.length) return;
+  const W = cv.clientWidth, H = cv.clientHeight, dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const g = cv.getContext("2d"), P = NET.pos, st = netEdgeStyle(), hv = NET.hover, nb = hv ? NET.adj.get(hv.id) || new Set() : null;
+  const q = NET.q, match = (n) => q && n.id.toLowerCase().includes(q);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  g.setTransform(dpr * NET.k, 0, 0, dpr * NET.k, dpr * NET.tx, dpr * NET.ty);
+  const t = (performance.now() - NET.t0) / 1000;
+  for (const type of ["similar", "lineage", "blend", "proposed"]) {
+    if (!NET.show[type]) continue;
+    const s = st[type]; g.strokeStyle = s.c; g.lineWidth = s.w / NET.k; g.setLineDash(s.dash ? s.dash.map((v) => v / NET.k) : []);
+    if (type === "proposed") g.lineDashOffset = -t * 12 / NET.k;
+    for (const pass of hv ? [false, true] : [true]) {   // with a hovered dot: faint lines first, its own links on top
+      g.globalAlpha = pass ? s.a : s.a * 0.12; g.beginPath();
+      for (const e of NET.edges) { if (e.type !== type) continue; const p = P.get(e.s), r = P.get(e.t); if (!p || !r) continue;
+        if (hv && (e.s === hv.id || e.t === hv.id) !== pass) continue;
+        g.moveTo(p.x, p.y); g.lineTo(r.x, r.y); }
+      g.stroke();
+    }
+  }
+  g.setLineDash([]); g.globalAlpha = 1;
+  if (NET.show.proposed && !REDUCED) {   // sparks travelling along the new pairings
+    g.fillStyle = css("--good");
+    for (const e of NET.edges) { if (e.type !== "proposed") continue; const p = P.get(e.s), r = P.get(e.t); if (!p || !r) continue;
+      const f = (t * 0.5 + (e.s.length % 7) / 7) % 1; g.beginPath(); g.arc(p.x + (r.x - p.x) * f, p.y + (r.y - p.y) * f, 2.6 / NET.k, 0, 7); g.fill(); }
+  }
+  const ring = css("--ink"), bg = css("--soft");
+  const order = NET.nodes.slice().sort((a, b) => (a.passed - b.passed) || ((a.sharpe ?? 0) - (b.sharpe ?? 0)));
+  for (const n of order) {
+    const p = P.get(n.id); if (!p) continue;
+    const dim = (hv && n !== hv && !nb.has(n.id)) || (q && !match(n));
+    g.globalAlpha = dim ? 0.15 : netSharpe(n) == null || netSharpe(n) < 0 ? 0.55 : 1;
+    const r = netRadius(n) / NET.k * Math.sqrt(Math.max(0.6, Math.min(2.5, NET.k)));   // dots grow slower than the zoom
+    g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.fillStyle = css(KINDS.find((k) => k[0] === kindOf(n))[2]); g.fill();
+    g.lineWidth = 1.5 / NET.k; g.strokeStyle = bg; g.stroke();
+    if (n.passed || n.stage === "forward_test" || n.stage === "approved") { g.beginPath(); g.arc(p.x, p.y, r + 2.5 / NET.k, 0, 7); g.lineWidth = 2 / NET.k; g.strokeStyle = ring; g.stroke(); }
+    if (n.stage === "queued") { g.beginPath(); g.arc(p.x, p.y, r + 2.5 / NET.k, 0, 7); g.setLineDash([2 / NET.k, 2 / NET.k]); g.lineWidth = 1.5 / NET.k; g.strokeStyle = css("--good"); g.stroke(); g.setLineDash([]); }
+  }
+  g.globalAlpha = 1;
+  // island labels (direct labels for each kind) + hovered / searched names
+  g.font = `600 ${12 / NET.k}px Inter, system-ui, sans-serif`; g.textAlign = "center"; g.fillStyle = css("--muted");
+  for (const [k, l] of KINDS) { const ps = NET.nodes.filter((n) => kindOf(n) === k).map((n) => P.get(n.id)).filter(Boolean); if (!ps.length) continue;
+    const xs = ps.map((p) => p.x).sort((a, b) => a - b), ys = ps.map((p) => p.y).sort((a, b) => a - b);   // robust to strays
+    g.fillText(l, xs[xs.length >> 1], ys[Math.floor(ys.length * 0.06)] - 12 / NET.k); }
+  g.fillStyle = css("--ink"); g.font = `600 ${11.5 / NET.k}px Inter, system-ui, sans-serif`;
+  const named = NET.nodes.filter((n) => n === hv || match(n)).slice(0, 12);
+  for (const n of named) { const p = P.get(n.id); g.fillText(n.id, p.x, p.y - (netRadius(n) + 7) / NET.k); }
+}
+
+function renderNetProposals(net) {
+  const P = net.proposals || [], names = new Set((DATA.strategies || []).map((s) => s.name));
+  const link = (n) => n ? (names.has(n) ? `<a href="#" class="sopen" data-n="${esc(n)}">${esc(n)}</a>` : esc(n)) : "–";
+  $("#net-props").innerHTML = table([
+    { h: "Queued", f: (r) => esc(r.added || "") },
+    { h: "Pairing", f: (r) => `<div class="sname">${link(r.name)}</div><div class="reason">${link(r.a)} + ${link(r.b)}</div>` },
+    { h: "Correlation", num: 1, f: (r) => r.corr != null ? (r.corr > 0 ? "+" : "") + num(r.corr) : "–" },
+    { h: "Expected Sharpe", num: 1, f: (r) => num(r.est_sharpe) },
+    { h: "Tested Sharpe", num: 1, f: (r) => r.sharpe != null ? num(r.sharpe) : "–" },
+    { h: "Status", f: (r) => esc(r.status || "") }], P.slice(0, 20), "No pairings yet. The first ones are queued after the next pipeline run.");
+  $("#net-props").querySelectorAll("a.sopen").forEach((a) => (a.onclick = (e) => { e.preventDefault(); openStrategy(a.dataset.n); }));
+}
 }

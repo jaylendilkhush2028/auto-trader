@@ -24,6 +24,19 @@ def _rundown(rec: dict) -> str | None:
     return p.read_text() if p and p.exists() else None
 
 
+def _network(pipe: dict) -> dict:
+    """The strategy map written by the last pipeline run; rebuilt (without queueing anything) if missing."""
+    net = state.read("network.json")
+    if net.get("nodes"):
+        return net
+    try:
+        from . import network
+        return network.build(pipe)
+    except Exception as exc:  # noqa: BLE001  the map must never break the dashboard
+        print(f"[dashboard] network map skipped: {exc}")
+        return {}
+
+
 def build() -> dict:
     cfg = settings()
     pipe = state.read("pipeline.json", {"strategies": {}})
@@ -88,6 +101,7 @@ def build() -> dict:
         "kill": risk.kill_status(), "strategies": strategies, "research": research[::-1],
         "reports": reports, "runs": pipe.get("runs", [])[-30:],
         "backlog": pipe.get("backlog", {}), "multiple_testing": pipe.get("multiple_testing", {}),
+        "network": _network(pipe),
     }
     state.write("dashboard.json", out)
     return out
