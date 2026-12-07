@@ -18,6 +18,7 @@ def main(argv=None):
     qp = sub.add_parser("queue", help="move the next backlog ideas into strategies/candidates/")
     qp.add_argument("--n", type=int, default=None, help="how many backlog ideas should be waiting")
     sub.add_parser("backlog", help="summarise research/backlog.jsonl")
+    sub.add_parser("continue", help="exit 0 if another batch should start right away, 1 if not")
     sub.add_parser("dashboard", help="rebuild state/dashboard.json")
     sub.add_parser("snapshot", help="write a single self-contained dashboard file to dist/dashboard.html")
     sub.add_parser("site", help="build the hostable dashboard folder dist/site/ (for Cloudflare Pages / Netlify)")
@@ -70,6 +71,13 @@ def main(argv=None):
     elif a.cmd == "backlog":
         from . import backlog, state
         print(json.dumps(backlog.sync(state.read("pipeline.json", {"strategies": {}})), indent=1))
+    elif a.cmd == "continue":
+        import sys
+
+        from . import backlog, state
+        go, why = backlog.should_continue(state.read("pipeline.json", {"strategies": {}}))
+        print(("continue: " if go else "stop: ") + why)
+        sys.exit(0 if go else 1)
     elif a.cmd == "dashboard":
         from . import dashboard_data
         dashboard_data.build()

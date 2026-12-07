@@ -18,30 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "research" / "backlog.jsonl"
 sys.path.insert(0, str(ROOT))
 from autotrader.families import FAMILIES  # noqa: E402
-
-U = {
-    "spy": ["SPY"], "qqq": ["QQQ"], "iwm": ["IWM"], "dia": ["DIA"], "tlt": ["TLT"], "gld": ["GLD"],
-    "eem": ["EEM"], "efa": ["EFA"], "ief": ["IEF"], "hyg": ["HYG"], "vnq": ["VNQ"], "dbc": ["DBC"],
-    "idx": ["SPY", "QQQ", "IWM", "DIA"],
-    "sectors": ["XLK", "XLF", "XLE", "XLV", "XLY", "XLP", "XLI", "XLU", "XLB"],
-    "industries": ["SMH", "XBI", "KRE", "XHB", "XRT", "XME", "XOP", "IBB", "KBE", "ITB"],
-    "countries": ["EWJ", "EWG", "EWU", "EWC", "EWA", "EWH", "EWS", "EWT", "EWY", "EWZ", "EWW", "EWL",
-                  "EWP", "EWQ", "EWI", "EWN", "EWD", "FXI"],
-    "bonds": ["TLT", "IEF", "SHY", "LQD", "HYG", "TIP", "AGG", "EMB"],
-    "commod": ["GLD", "SLV", "DBC", "USO", "DBA", "GDX"],
-    "multi": ["SPY", "QQQ", "IWM", "EFA", "EEM", "VNQ", "DBC", "GLD", "TLT", "IEF"],
-    "faber5": ["SPY", "EFA", "IEF", "VNQ", "DBC"],
-    "global_eq": ["SPY", "QQQ", "IWM", "EFA", "EEM", "VNQ"],
-    "style": ["IWD", "IWF", "IWN", "IWO", "MDY", "SPY"],
-    "factors": ["MTUM", "QUAL", "USMV", "VLUE", "SIZE", "SPY"],
-    "defensive": ["XLP", "XLU", "XLV", "TLT", "GLD"],
-}
-UNAME = {"spy": "SPY", "qqq": "QQQ", "iwm": "IWM", "dia": "DIA", "tlt": "TLT", "gld": "GLD", "eem": "EEM",
-         "efa": "EFA", "ief": "IEF", "hyg": "HYG", "vnq": "VNQ", "dbc": "DBC", "idx": "SPY/QQQ/IWM/DIA",
-         "sectors": "the 9 SPDR sectors", "industries": "10 industry ETFs", "countries": "18 country ETFs",
-         "bonds": "8 bond ETFs", "commod": "6 commodity ETFs", "multi": "a 10-ETF multi-asset set",
-         "faber5": "Faber's 5 asset classes", "global_eq": "6 global equity ETFs",
-         "style": "US style ETFs (value/growth/size)", "factors": "US factor ETFs", "defensive": "defensive assets"}
+from autotrader.universes import KIND, U, UNAME  # noqa: E402
 
 D = "https://doi.org/"
 SRC = {
@@ -120,24 +97,6 @@ WHY = {  # one-line economic reason per family
     "regime": "other markets (credit, bonds, breadth, volatility) signal risk before stocks fall",
     "pairs": "two closely related ETFs drift apart on temporary flows and then converge",
 }
-KIND = {f: k for k, fs in {
-    "trend": ["sma_trend", "sma_cross", "sma_band", "tsmom", "trend_ensemble", "donchian", "bollinger_breakout",
-              "keltner_breakout", "macd_trend", "regression_trend", "efficiency_trend", "drawdown_control",
-              "channel_position"],
-    "mr": ["rsi_reversion", "cumulative_rsi", "ibs_reversion", "ibs_rsi_combo", "pctb_reversion", "double_seven",
-           "three_day_lows", "down_streak", "zscore_reversion", "williams_r", "stochastic_reversion",
-           "pullback_in_trend", "lower_band_touch", "capitulation", "vol_spike_reversion", "gap_down_reversion",
-           "nr7_breakout", "weekly_low_reversion", "turnaround_tuesday"],
-    "cal": ["turn_of_month", "mid_month_payday", "opex_week", "day_of_week", "seasonal_switch",
-            "month_end_rebalance_flow", "fomc_cycle"],
-    "xs": ["same_month_seasonality", "xs_momentum", "xs_riskadj_momentum", "xs_13612w", "xs_low_vol",
-           "xs_reversal", "xs_52w_high", "xs_frog_in_pan", "xs_residual_momentum", "xs_long_term_reversal",
-           "xs_momentum_acceleration", "xs_momentum_trend_gate", "generalized_momentum", "protective_aa",
-           "vigilant_aa", "canary_aa", "risk_parity_trend", "min_variance_trend"],
-    "regime": ["relative_strength_switch", "ratio_regime", "lead_lag", "vol_regime", "trend_and_vol",
-               "breadth_regime", "breadth_scaled", "stock_bond_corr_regime"],
-    "pairs": ["pairs_reversion"]}.items() for f in fs}
-
 OV_TXT = {"vol_target": "positions sized to 10% target volatility", "market_trend": "only while SPY is above its 200-day",
           "crash_vol": "half size when market volatility is in its top 20%"}
 
@@ -198,6 +157,11 @@ for fam, short, text, p in MR:
     # bonds rarely sit below a 200-day for long stretches the way stocks do, so drop the trend filter
     tp = {**p, "trend": 0} if "trend" in inspect.signature(FAMILIES[fam]).parameters else p
     add(fam, "tlt", text.replace(" above the 200-day", "").replace(" (above the 200-day)", ""), tp, ["vol_target"], short, 4)
+# the hand-written IBS near-miss (Sharpe 0.96) as a backlog idea, so the evolver can breed from it
+add("ibs_reversion", "idx", "Buy when IBS < 0.2, sell when IBS > 0.8 or after 5 days (the seed ibs_mean_reversion rule)",
+    {}, [], "ibs_plain", 1)
+add("ibs_reversion", "idx", "IBS < 0.2 entry, IBS > 0.8 exit, sized to 15% target volatility (the seed vol_managed_ibs rule)",
+    {}, [["vol_target", {"target": 0.15}]], "ibs_plain15", 1)
 # IBS on other markets (original seed only tested equity indices)
 for uni in ["sectors", "countries", "bonds", "commod", "gld", "eem", "efa"]:
     add("ibs_reversion", uni, "Buy when the close is in the bottom 20% of the day's range (IBS < 0.2), sell when IBS > 0.8 or after 5 days",
@@ -392,7 +356,8 @@ for a, b in PAIRS:
         {"a": a, "b": b, "long_only": True}, [], f"pairlong_{a.lower()}_{b.lower()}", 2, symbols=[a, b])
 
 
-def main(limit: int = 500):
+def main(limit: int = 1000):
+    """Add up to `limit` new ideas (names already in the backlog are skipped)."""
     existing = {}
     if OUT.exists():
         for line in OUT.read_text().splitlines():
@@ -402,14 +367,14 @@ def main(limit: int = 500):
     taken = {p.stem for p in (ROOT / "strategies").glob("*/*.py")}
     seen, uniq = set(), []
     for e in entries:
-        if e["name"] in seen or e["name"] in taken:
+        if e["name"] in seen or e["name"] in taken or e["name"] in existing:
             continue
         seen.add(e["name"])
         uniq.append(e)
     # order: one entry per rule first (so every published idea gets tested), then by priority tier,
     # round-robin across rules so each batch is a mix; cap any one rule at MAX_PER_RULE entries
     from collections import Counter, defaultdict, deque
-    MAX_PER_RULE = 14
+    MAX_PER_RULE = 30  # per rule, counting only newly added entries
     uniq.sort(key=lambda e: e["priority"])
     out, used, per = [], set(), Counter()
     for e in uniq:
@@ -447,4 +412,4 @@ def main(limit: int = 500):
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else 500)
+    main(int(sys.argv[1]) if len(sys.argv) > 1 else 1000)

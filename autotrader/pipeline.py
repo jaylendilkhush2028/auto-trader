@@ -10,7 +10,7 @@ from datetime import date, timedelta
 import numpy as np
 import pandas as pd
 
-from . import backlog, backtest, blackday, ledger, montecarlo, multiple_testing, state
+from . import backlog, backtest, evolve, blackday, ledger, montecarlo, multiple_testing, state
 from .config import settings
 from .data import load_bars
 from .metrics import equity_curve
@@ -173,6 +173,9 @@ def run(retest_all: bool = False) -> dict:
     pipe["runs"] = pipe["runs"][-90:]
     state.write(FILE, pipe)
     pipe["backlog"] = backlog.sync(pipe)
+    summary["evolved"] = evolve.run(pipe)  # breed children from the best near-misses
+    pipe["backlog"] = backlog.sync(pipe)
+    pipe["passes"] = backlog.passes(pipe)
     state.write(FILE, pipe)
     return summary
 

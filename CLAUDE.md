@@ -22,6 +22,14 @@ Alpaca **paper** trading bot. Pipeline: `strategies/candidates/` → backtest + 
   expected from luck alone; every record gets a deflated Sharpe (`dsr`). A pass with `dsr` < 0.95 gets
   `luck_flag: true` and a history note. It is reported, not a gate (Jaylen decides if it becomes one).
 - Generated files are named after the backlog entry; never use the `ml_` prefix (the ML generator owns it).
+- Continuous cycle (Jaylen, 2026-12-07: "test hundreds until you find 10 that work"): after each run,
+  `python -m autotrader continue` decides whether pipeline.yml re-dispatches itself right away. It stops at
+  `research_queue.target_passes` (10) passes WITHOUT a luck flag, when nothing is queued, or after
+  `max_chained_runs_per_day` (12) runs in a UTC day to stay inside free Actions minutes.
+- Evolution (`autotrader/evolve.py`): after each run the 8 best rejected ideas (Sharpe >= 0.6) get up to
+  8 children each (risk overlays, blends with an unrelated near-miss, sibling markets, weekly rebalancing,
+  small parameter steps), queued first. `parent` / `generation` fields trace lineage; max 3 generations.
+  Every child counts as a trial in the deflated-Sharpe check.
 
 ## Daily research routine
 1. `git pull`. Read `research/log.jsonl` and every file in `strategies/*/` so you don't repeat ideas.

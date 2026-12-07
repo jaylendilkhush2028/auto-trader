@@ -786,24 +786,52 @@ OVERLAYS = {"vol_target": overlay_vol_target, "market_trend": overlay_market_tre
             "crash_vol": overlay_crash_vol}
 
 
+def compute(data: MarketData, family: str, symbols: list, params: dict, overlays: list,
+            trade_symbols: list | None = None) -> pd.DataFrame:
+    """Weights for one rule (or a blend of rules) on `data`."""
+    need = list(dict.fromkeys(symbols))
+    d = data.subset(need) if need else data
+    if family == "blend":
+        w = _blend(data, **params)
+    else:
+        p = {k: (tuple(v) if isinstance(v, list) and k in ("lookbacks", "days", "months", "weeks") else v)
+             for k, v in params.items()}
+        w = FAMILIES[family](d, **p)
+        w = w.reindex(columns=d.close.columns).fillna(0.0)
+    for ov in overlays:
+        name, kw = (ov, {}) if isinstance(ov, str) else (ov[0], ov[1])
+        w = OVERLAYS[name](w, data.subset(list(set(need) | {"SPY"})), **kw).reindex(columns=w.columns)
+    tradeable = [s for s in (trade_symbols or w.columns) if s in w.columns]
+    return w[tradeable].fillna(0.0)
+
+
+def _blend(data: MarketData, parts: list, risk_parity: bool = False) -> pd.DataFrame:
+    """Run several rules side by side, each on an equal (or equal-risk) share of the book.
+    Combining unrelated edges is the classic way to lift a portfolio's Sharpe above its parts'."""
+    ws = [compute(data, x["family"], x["symbols"], x.get("params") or {}, x.get("overlays") or [],
+                  x.get("trade_symbols")) for x in parts]
+    cols = list(dict.fromkeys(c for w in ws for c in w.columns))
+    idx = data.close.index
+    ws = [w.reindex(index=idx, columns=cols).fillna(0.0) for w in ws]
+    if risk_parity:
+        # size each part by the inverse of its own trailing 63-day volatility (past data only)
+        rets = data.close[cols].pct_change().fillna(0.0)
+        vols = [((w.shift(1) * rets).sum(axis=1)).rolling(63, min_periods=21).std() for w in ws]
+        inv = [1 / v.replace(0, np.nan) for v in vols]
+        tot = sum(x.fillna(0) for x in inv).replace(0, np.nan)
+        shares = [(x / tot).fillna(1 / len(ws)) for x in inv]
+    else:
+        shares = [pd.Series(1 / len(ws), index=idx)] * len(ws)
+    return sum(w.mul(sh, axis=0) for w, sh in zip(ws, shares))
+
+
 class BacklogStrategy(Strategy):
     """A backlog idea: one family + params + overlays. Subclassed by generated candidate files."""
 
     family: str = ""
     backlog_id: int = 0
     overlays: list = []          # [name] or [[name, {params}]]
+    trade_symbols: list = []     # signal-only symbols (e.g. a leader ETF) are left out of this
 
     def weights(self, data: MarketData) -> pd.DataFrame:
-        need = list(dict.fromkeys(self.symbols))
-        d = data.subset(need) if need else data
-        p = {k: (tuple(v) if isinstance(v, list) and k in ("lookbacks", "days", "months", "weeks") else v)
-             for k, v in self.params.items()}
-        w = FAMILIES[self.family](d, **p)
-        w = w.reindex(columns=d.close.columns).fillna(0.0)
-        for ov in self.overlays:
-            name, kw = (ov, {}) if isinstance(ov, str) else (ov[0], ov[1])
-            w = OVERLAYS[name](w, data.subset(list(set(need) | {"SPY"})), **kw).reindex(columns=w.columns)
-        tradeable = [s for s in (self.trade_symbols or w.columns) if s in w.columns]
-        return w[tradeable].fillna(0.0)
-
-    trade_symbols: list = []     # signal-only symbols (e.g. a leader ETF) are left out of this
+        return compute(data, self.family, self.symbols, self.params, self.overlays, self.trade_symbols)

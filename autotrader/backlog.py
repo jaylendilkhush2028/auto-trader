@@ -79,8 +79,9 @@ def fill(n: int | None = None) -> list[str]:
     room = max(0, n - waiting)
     added = []
     today = date.today().isoformat()
+    order = sorted(range(len(entries)), key=lambda i: (entries[i].get("priority", 2), entries[i].get("id", 0)))
     with LOG.open("a") as log:
-        for e in entries:
+        for e in (entries[i] for i in order):
             if room <= 0:
                 break
             if e.get("status") != "queued":
@@ -100,6 +101,34 @@ def fill(n: int | None = None) -> list[str]:
             room -= 1
     save(entries)
     return added
+
+
+def passes(pipe: dict) -> dict:
+    """Strategies that passed every pre-forward test, split by whether the luck check flags them."""
+    ok, lucky = [], []
+    for name, r in pipe.get("strategies", {}).items():
+        passed = r.get("stage") in ("forward_test", "approved") or str(r.get("status", "")).startswith("passed")
+        if passed:
+            (lucky if r.get("luck_flag") else ok).append(name)
+    return {"clean": ok, "luck_flagged": lucky}
+
+
+def should_continue(pipe: dict) -> tuple[bool, str]:
+    """Whether the pipeline should immediately start another batch (see research_queue in settings)."""
+    cfg = settings().get("research_queue", {})
+    target = cfg.get("target_passes", 10)
+    max_runs = cfg.get("max_chained_runs_per_day", 12)
+    p = passes(pipe)
+    if len(p["clean"]) >= target:
+        return False, f"target reached: {len(p['clean'])} clean passes"
+    queued = sum(1 for e in load() if e.get("status") == "queued")
+    if not queued:
+        return False, "backlog empty: the daily research run will add ideas"
+    today = date.today().isoformat()
+    runs_today = sum(1 for r in pipe.get("runs", []) if str(r.get("at", "")).startswith(today))
+    if runs_today >= max_runs:
+        return False, f"daily cap of {max_runs} runs reached (protects free Actions minutes); resumes tomorrow"
+    return True, f"{queued} ideas queued, {len(p['clean'])}/{target} clean passes, run {runs_today + 1} today"
 
 
 def sync(pipe: dict) -> dict:
