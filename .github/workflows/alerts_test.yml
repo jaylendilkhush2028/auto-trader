@@ -1,6 +1,6 @@
 name: Send test alert
 # Run this by hand (Actions tab -> Send test alert -> Run workflow) after adding the
-# DISCORD_WEBHOOK_URL or TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID secrets.
+# DISCORD_WEBHOOK_URL, TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID, or SMTP_USERNAME + SMTP_PASSWORD + ALERT_EMAIL_TO secrets.
 on:
   workflow_dispatch:
 permissions:
@@ -18,6 +18,11 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
+          SMTP_HOST: ${{ vars.SMTP_HOST }}
+          SMTP_PORT: ${{ vars.SMTP_PORT }}
           DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
         run: |
           out=$(python -m autotrader notify --test); echo "$out"
