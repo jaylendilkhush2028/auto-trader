@@ -49,9 +49,14 @@ def build() -> dict:
     # With hundreds of backlog tests, keep full charts only for live stages and the best rejects
     rej = sorted((x for x in strategies if x["stage"] == "rejected"),
                  key=lambda x: x["backtest"].get("sharpe", 0) or 0, reverse=True)
+    keep_bt = ("sharpe", "cagr", "max_drawdown", "trades", "total_return", "years", "worst_day")
     for x in rej[KEEP_FULL_REJECTED:]:
-        x.update(equity={}, trades_recent=[], live_history=[], regime_perf={}, history=x["history"][-3:],
-                 monte_carlo={k: v for k, v in x["monte_carlo"].items() if k != "fan"})
+        x.update(equity={}, trades_recent=[], live_history=[], regime_perf={}, history=[], yearly={},
+                 monte_carlo={k: x["monte_carlo"].get(k) for k in ("profitable_pct", "within_dd_pct") if k in x["monte_carlo"]},
+                 black_day={"passed": x["black_day"].get("passed")} if x["black_day"] else {},
+                 backtest={k: x["backtest"].get(k) for k in keep_bt if k in x["backtest"]},
+                 reasons=x["reasons"][:4],
+                 meta={"description": x["meta"].get("description", "")[:300], "source": x["meta"].get("source", "")[:200]})
         x.pop("code", None)
     research = []
     rl = ROOT / "research" / "log.jsonl"
