@@ -15,6 +15,9 @@ def main(argv=None):
     tp.add_argument("--force", action="store_true", help="trade even if not near the close")
     bp = sub.add_parser("backtest", help="test one strategy file without moving it")
     bp.add_argument("path")
+    qp = sub.add_parser("queue", help="move the next backlog ideas into strategies/candidates/")
+    qp.add_argument("--n", type=int, default=None, help="how many backlog ideas should be waiting")
+    sub.add_parser("backlog", help="summarise research/backlog.jsonl")
     sub.add_parser("dashboard", help="rebuild state/dashboard.json")
     sv = sub.add_parser("serve", help="serve the dashboard locally")
     sv.add_argument("--port", type=int, default=8000)
@@ -44,6 +47,12 @@ def main(argv=None):
         data = load_market()
         out = test_strategy(s, data, classify(data.close[settings()["universe"]["benchmark"]]))
         print(json.dumps(out, indent=1, default=str))
+    elif a.cmd == "queue":
+        from . import backlog
+        print(json.dumps(backlog.fill(a.n), indent=1))
+    elif a.cmd == "backlog":
+        from . import backlog, state
+        print(json.dumps(backlog.sync(state.read("pipeline.json", {"strategies": {}})), indent=1))
     elif a.cmd == "dashboard":
         from . import dashboard_data
         dashboard_data.build()

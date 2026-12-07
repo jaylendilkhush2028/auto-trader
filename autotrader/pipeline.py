@@ -10,7 +10,7 @@ from datetime import date, timedelta
 import numpy as np
 import pandas as pd
 
-from . import backtest, blackday, ledger, montecarlo, state
+from . import backlog, backtest, blackday, ledger, montecarlo, multiple_testing, state
 from .config import settings
 from .data import load_bars
 from .metrics import equity_curve
@@ -81,9 +81,10 @@ def test_strategy(strategy, data: MarketData, regimes: pd.Series) -> dict:
 def run(retest_all: bool = False) -> dict:
     cfg = settings()
     pipe = state.read(FILE, {"strategies": {}})
+    queued = backlog.fill()  # top up candidates/ with the next untested backlog ideas
     data = load_market()
     regimes = classify(data.close[cfg["universe"]["benchmark"]])
-    summary = {"tested": [], "promoted": [], "rejected": [], "approved": [], "rundowns": []}
+    summary = {"queued": queued, "tested": [], "promoted": [], "rejected": [], "approved": [], "rundowns": []}
 
     # 1) candidates -> tests -> forward_test / rejected
     fwd_count = len(discover("forward_test"))
@@ -156,9 +157,22 @@ def run(retest_all: bool = False) -> dict:
         if strat.name in led["sleeves"]:
             rec["live"] = ledger.stats(led["sleeves"][strat.name])
 
+    # multiple-testing guard: trial count + deflated Sharpe on every record; flag lucky-looking passes
+    mt = multiple_testing.annotate(pipe)
+    for name in mt["flagged"]:
+        rec = pipe["strategies"][name]
+        if not rec.get("luck_flag_noted"):
+            _event(rec, f"luck warning: deflated Sharpe {rec['dsr']:.2f} < {mt['threshold']} after {mt['trials']} trials "
+                        f"(a Sharpe near {mt['sharpe_needed_to_beat_luck']} is expected from luck alone)")
+            rec["luck_flag_noted"] = True
+    summary["luck_flags"] = mt["flagged"]
+    summary["trials"] = mt["trials"]
+
     pipe["updated"] = state.now()
-    pipe.setdefault("runs", []).append({"at": state.now(), **{k: len(v) for k, v in summary.items()}})
+    pipe.setdefault("runs", []).append({"at": state.now(), **{k: (len(v) if isinstance(v, list) else v) for k, v in summary.items()}})
     pipe["runs"] = pipe["runs"][-90:]
+    state.write(FILE, pipe)
+    pipe["backlog"] = backlog.sync(pipe)
     state.write(FILE, pipe)
     return summary
 

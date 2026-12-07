@@ -51,6 +51,10 @@ black_day:
     - {name: "Yen carry unwind",         start: "2024-08-01", end: "2024-08-05"}
     - {name: "Tariff shock",             start: "2025-04-02", end: "2025-04-08"}
 
+research_queue:
+  # Each pipeline run tops strategies/candidates/ up to this many ideas from research/backlog.jsonl.
+  batch_size: 100
+
 forward_test:
   duration_days: 21               # calendar days (3 weeks)
   sleeve_pct: 0.10                # each forward-testing strategy trades 10% of equity

@@ -10,7 +10,15 @@ from autotrader.strategy import discover
 
 
 def all_strategies():
-    return [s for _, s in discover()]
+    """Hand-written strategies in every stage, plus generated backlog ideas that are still live.
+    Rejected backlog ideas are covered entry-by-entry in test_backlog.py."""
+    from autotrader.families import BacklogStrategy
+    return [s for st, s in discover() if not (isinstance(s, BacklogStrategy) and st == "rejected")]
+
+
+def live_strategies():
+    """The full battery is slow, so run it only on strategies that can still trade."""
+    return [s for st, s in discover() if st != "rejected"]
 
 
 def test_strategies_load():
@@ -18,7 +26,8 @@ def test_strategies_load():
     assert {"rsi2_mean_reversion", "ibs_mean_reversion", "turn_of_month"} <= names
 
 
-def test_no_lookahead(market):
+def test_no_lookahead(wide_market):
+    market = wide_market
     """Weights on truncated history must match weights on full history (no future data)."""
     cut = market.close.index[-300]
     trunc = type(market)(*(getattr(market, f).loc[:cut] for f in ("open", "high", "low", "close", "volume")))
@@ -30,18 +39,19 @@ def test_no_lookahead(market):
         assert np.allclose(a.values, b.values), f"{s.name} looks ahead"
 
 
-def test_leverage_capped(market):
+def test_leverage_capped(wide_market):
+    market = wide_market
     for s in all_strategies():
         w = s.target(market.subset(s.symbols))
         assert (w.abs().sum(axis=1) <= 1 + 1e-9).all(), s.name
 
 
-def test_full_battery(market, tmp_path, monkeypatch):
+def test_full_battery(wide_market, tmp_path, monkeypatch):
     monkeypatch.setattr("autotrader.state.RESULTS_DIR", tmp_path)
     monkeypatch.setattr("autotrader.state.STATE_DIR", tmp_path)
-    reg = classify(market.close["SPY"])
-    for s in all_strategies():
-        out = run_battery(s, market, reg)
+    reg = classify(wide_market.close["SPY"])
+    for s in live_strategies():
+        out = run_battery(s, wide_market, reg)
         assert set(out["tests"]) == {"backtest", "monte_carlo", "black_day"}
         assert out["backtest"]["trades"] >= 1, s.name
 
