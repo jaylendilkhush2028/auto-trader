@@ -29,7 +29,10 @@
     <div id="board" class="board"></div>
   </section>
 
-  <section id="detail" class="card hidden"></section>
+  <section class="card">
+    <div class="card-head"><h2>Every strategy, every test</h2><span class="muted">Click a row (or any card above) to see how it did on each test</span></div>
+    <div id="compare"></div>
+  </section>
 
   <div class="grid2">
     <section class="card"><div class="card-head"><h2>Positions</h2></div><div id="positions"></div></section>
@@ -42,6 +45,7 @@
   <section class="card"><div class="card-head"><h2>Research log</h2><span class="muted">New strategy ideas found each day</span></div><div id="research"></div></section>
   <section class="card"><div class="card-head"><h2>Forward-test rundowns</h2></div><div id="reports"></div></section>
 </main>
+<div id="detail" class="overlay hidden"></div>
 <div id="tip" class="tip" role="tooltip"></div>
 <script src="app.js"></script>
 </body>

@@ -8,6 +8,20 @@ from .config import ROOT, settings
 from .strategy import discover
 
 
+def _source(s) -> dict:
+    f = getattr(s, "file", None)
+    try:
+        return {"file": str(f.relative_to(ROOT)), "code": f.read_text()} if f else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _rundown(rec: dict) -> str | None:
+    rel = (rec.get("forward") or {}).get("rundown")
+    p = ROOT / rel if rel else None
+    return p.read_text() if p and p.exists() else None
+
+
 def build() -> dict:
     cfg = settings()
     pipe = state.read("pipeline.json", {"strategies": {}})
@@ -27,6 +41,7 @@ def build() -> dict:
             "forward": rec.get("forward"), "live": ledger.stats(sl) if sl else None,
             "live_history": sl.get("history", [])[-120:] if sl else [],
             "history": rec.get("history", [])[-20:], "tested_at": rec.get("tested_at"),
+            "rundown": _rundown(rec), **_source(s),
         })
     research = []
     rl = ROOT / "research" / "log.jsonl"
@@ -40,13 +55,15 @@ def build() -> dict:
     for r in research:
         st = stage_by_name.get(r.get("name"))
         if st:
+            st.setdefault("research", []).append({k: r.get(k) for k in ("date", "summary", "source", "url")})
             r["status"] = {"candidates": "waiting to be tested", "forward_test": "forward testing",
                            "approved": "approved", "rejected": "rejected"}[st["stage"]]
     reports = sorted(p.name for p in (ROOT / "reports").glob("*.md"))
     out = {
         "generated": state.now(),
         "config": {"capital": cfg["account"]["starting_capital"], "paper": cfg["trading"]["paper"],
-                   "thresholds": {"backtest": cfg["backtest"]["pass"], "monte_carlo": cfg["monte_carlo"]["pass"],
+                   "thresholds": {"backtest": cfg["backtest"]["pass"], "monte_carlo": {**cfg["monte_carlo"]["pass"],
+                                                  "block_size": cfg["monte_carlo"]["block_size"]},
                                   "black_day": {k: v for k, v in cfg["black_day"].items() if k != "events"},
                                   "forward": cfg["forward_test"]["pass"]},
                    "risk": cfg["risk"]},
@@ -56,3 +73,18 @@ def build() -> dict:
     }
     state.write("dashboard.json", out)
     return out
+
+
+def snapshot() -> str:
+    """One HTML file with CSS, JS and data inlined (for sharing without running a server)."""
+    d = ROOT / "dashboard"
+    html = (d / "index.html").read_text()
+    data = json.dumps(build()).replace("</", "<\\/")
+    html = html.replace('<link rel="stylesheet" href="style.css">', "<style>\n" + (d / "style.css").read_text() + "</style>")
+    html = html.replace('<script src="app.js"></script>',
+                        "<script>window.DASHBOARD_DATA = " + data + ";</script>\n<script>\n"
+                        + (d / "app.js").read_text().replace("</script", "<\\/script") + "</script>")
+    out = ROOT / "dist" / "dashboard.html"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(html)
+    return str(out)
