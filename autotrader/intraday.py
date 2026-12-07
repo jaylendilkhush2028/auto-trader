@@ -304,7 +304,11 @@ def load_bars(symbols: list[str], tf: str, refresh: bool = True) -> dict[str, pd
         try:
             if has_alpaca_keys():
                 for s in symbols:   # one symbol at a time keeps memory small for minute bars
-                    since = cached[s].index[-1] - pd.Timedelta(days=3) if s in cached else start
+                    # backfill from `start` once (e.g. the cache only holds Yahoo's short window),
+                    # then only fetch the last few days on later runs
+                    mark = _cache_path(s, tf).with_suffix(".alpaca_backfilled")
+                    since = (cached[s].index[-1] - pd.Timedelta(days=3)
+                             if s in cached and mark.exists() else start)
                     try:
                         got = _fetch_alpaca([s], tf, since.tz_localize("America/New_York").to_pydatetime())
                     except Exception as exc:
@@ -312,6 +316,8 @@ def load_bars(symbols: list[str], tf: str, refresh: bool = True) -> dict[str, pd
                         got = _fetch_alpaca([s], tf, since.tz_localize("America/New_York").to_pydatetime(),
                                             feed="iex")
                     fresh.update(got)
+                    if got.get(s) is not None and len(got[s]):
+                        mark.touch()
             else:
                 fresh = _fetch_yahoo(symbols, tf)
         except Exception as exc:
