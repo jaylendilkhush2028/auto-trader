@@ -55,7 +55,10 @@ jobs:
       - name: Deploy to Cloudflare Pages
         if: steps.host.outputs.host == 'cloudflare'
         run: |
-          npx --yes wrangler pages project create "$PAGES_PROJECT" --production-branch main 2>/dev/null || true
+          npx --yes wrangler whoami || true
+          if ! npx --yes wrangler pages project list | grep -qw "$PAGES_PROJECT"; then
+            npx --yes wrangler pages project create "$PAGES_PROJECT" --production-branch main
+          fi
           npx --yes wrangler pages deploy dist/site --project-name "$PAGES_PROJECT" --branch main --commit-dirty=true
       - name: Deploy to Netlify
         if: steps.host.outputs.host == 'netlify'
