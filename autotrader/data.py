@@ -17,11 +17,11 @@ def _cache_path(symbol: str) -> Path:
     return d / f"{symbol}.csv"
 
 
-def _fetch_yfinance(symbols: list[str], start: str) -> dict[str, pd.DataFrame]:
+def _fetch_yfinance(symbols: list[str], start: str, _retry: int = 2) -> dict[str, pd.DataFrame]:
     import yfinance as yf
 
     raw = yf.download(symbols, start=start, auto_adjust=True, progress=False,
-                      group_by="ticker", threads=True)
+                      group_by="ticker", threads=False)
     out = {}
     for s in symbols:
         try:
@@ -32,6 +32,11 @@ def _fetch_yfinance(symbols: list[str], start: str) -> dict[str, pd.DataFrame]:
         df.index = pd.to_datetime(df.index).tz_localize(None).normalize()
         if len(df):
             out[s] = df
+    missing = [s for s in symbols if s not in out]
+    if missing and _retry > 0:
+        import time
+        time.sleep(3)
+        out.update(_fetch_yfinance(missing, start, _retry - 1))
     return out
 
 

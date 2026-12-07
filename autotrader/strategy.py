@@ -100,5 +100,6 @@ def move(name: str, to_stage: str) -> Path:
         raise FileNotFoundError(name)
     src = STRATEGY_DIR / src_stage / f"{name}.py"
     dst = STRATEGY_DIR / to_stage / f"{name}.py"
+    dst.parent.mkdir(parents=True, exist_ok=True)
     src.rename(dst)
     return dst
