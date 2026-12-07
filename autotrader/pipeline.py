@@ -146,10 +146,9 @@ def run(retest_all: bool = False) -> dict:
                 _event(rec, "passed backtest, Monte Carlo and black-day tests; started forward test "
                             "(3-day check, 3-week review, 2-month final)")
                 summary["promoted"].append(strat.name)
-            elif intraday.is_intraday(strat) and out.get("reasons") and all(
-                    "years of history" in r for r in out["reasons"]):
-                # the only problem is too little intraday history (Yahoo keeps ~2 years of hourly bars):
-                # wait in candidates until Alpaca keys bring the full minute history, don't reject
+            elif intraday.is_intraday(strat) and _short_intraday_history(out):
+                # too little intraday history to judge (Yahoo keeps ~2 years of hourly, 60 days of minute
+                # bars), and not losing money: wait in candidates until Alpaca keys bring the full history
                 rec["stage"] = "candidates"
                 rec["status"] = "waiting for more intraday history (Alpaca keys give data back to 2016)"
             else:
@@ -260,6 +259,16 @@ def run(retest_all: bool = False) -> dict:
     pipe["passes"] = backlog.passes(pipe)
     state.write(FILE, pipe)
     return summary
+
+
+def _short_intraday_history(out: dict) -> bool:
+    """Intraday result that can't be judged yet: history below the minimum, no Alpaca keys (so only
+    Yahoo's short window), and profitable after costs. Short history also makes the trade-count,
+    Monte Carlo and black-day checks fail, so those failures don't count against it here."""
+    from .config import has_alpaca_keys
+    reasons = out.get("reasons") or []
+    short = any("years of history" in r for r in reasons)
+    return short and not has_alpaca_keys() and out.get("backtest", {}).get("total_return", 0) > 0
 
 
 def evaluate_forward(rec: dict, live: dict, min_days: int = 5) -> tuple[bool, list[str]]:
