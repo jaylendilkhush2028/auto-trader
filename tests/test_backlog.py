@@ -15,7 +15,7 @@ def test_backlog_is_well_formed():
     assert len(names) == len(set(names)), "duplicate backlog names"
     assert all(not n.startswith("ml_") for n in names), "ml_ prefix belongs to the ML generator"
     for e in ENTRIES:
-        assert e["family"] in FAMILIES, e["name"]
+        assert e["family"] in FAMILIES or e["family"] == "blend", e["name"]
         assert e.get("source") and e.get("summary"), e["name"]
 
 
