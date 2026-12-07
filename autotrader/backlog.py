@@ -132,8 +132,9 @@ def should_continue(pipe: dict) -> tuple[bool, str]:
     target = cfg.get("target_passes", 10)
     max_runs = cfg.get("max_chained_runs_per_day", 12)
     p = passes(pipe)
-    if len(p["clean"]) >= target:
-        return False, f"target reached: {len(p['clean'])} clean passes"
+    counted = p["clean"] + (p["luck_flagged"] if cfg.get("count_luck_flagged", False) else [])
+    if len(counted) >= target:
+        return False, f"target reached: {len(counted)} passes ({len(p['luck_flagged'])} with a luck warning)"
     queued = sum(1 for e in load() if e.get("status") == "queued")
     if not queued:
         return False, "backlog empty: the daily research run will add ideas"
@@ -141,7 +142,7 @@ def should_continue(pipe: dict) -> tuple[bool, str]:
     runs_today = sum(1 for r in pipe.get("runs", []) if str(r.get("at", "")).startswith(today))
     if runs_today >= max_runs:
         return False, f"daily cap of {max_runs} runs reached (protects free Actions minutes); resumes tomorrow"
-    return True, f"{queued} ideas queued, {len(p['clean'])}/{target} clean passes, run {runs_today + 1} today"
+    return True, f"{queued} ideas queued, {len(counted)}/{target} passes, run {runs_today + 1} today"
 
 
 def sync(pipe: dict) -> dict:
