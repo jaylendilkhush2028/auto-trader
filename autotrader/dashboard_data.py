@@ -45,6 +45,7 @@ def build() -> dict:
             "history": rec.get("history", [])[-20:], "tested_at": rec.get("tested_at"),
             "rundown": _rundown(rec), **_source(s),
             "dsr": rec.get("dsr"), "luck_flag": rec.get("luck_flag", False),
+            "forward_warning": rec.get("forward_warning", False),
         })
     # With hundreds of backlog tests, keep full charts only for live stages and the best rejects
     rej = sorted((x for x in strategies if x["stage"] == "rejected"),

@@ -137,9 +137,11 @@ def run(retest_all: bool = False) -> dict:
                 fwd_keys.add(backlog.idea_key(strat))
                 today = date.today()
                 rec["forward"] = {"start": today.isoformat(),
+                                  "review": (today + timedelta(days=cfg["forward_test"].get("review_days", 21))).isoformat(),
                                   "end": (today + timedelta(days=cfg["forward_test"]["duration_days"])).isoformat()}
                 rec["stage"], rec["status"] = "forward_test", "forward testing on paper"
-                _event(rec, "passed backtest, Monte Carlo and black-day tests; started 3-week forward test")
+                _event(rec, "passed backtest, Monte Carlo and black-day tests; started forward test "
+                            "(3-day check, 3-week review, 2-month final)")
                 summary["promoted"].append(strat.name)
             else:
                 move(strat.name, "rejected")
@@ -149,31 +151,73 @@ def run(retest_all: bool = False) -> dict:
         else:
             rec["stage"] = stage
 
-    # 2) forward_test -> approved / rejected once 3 weeks are up
+    # 2) forward testing with checkpoints (Jaylen, 2026-12-07):
+    #    3 trading days: check the rules, mark a failure but keep running
+    #    3 weeks:        failure -> pulled out (rejected, rundown); pass -> rundown and keep running
+    #    2 months:       final verdict -> approved / rejected (rundown)
+    fcfg = cfg["forward_test"]
+    early_days = fcfg.get("early_check_days", 3)
+    review_days = fcfg.get("review_days", 21)
+    summary.setdefault("checkpoints", [])
     led = ledger.load()
     for _, strat in discover("forward_test"):
         rec = _record(pipe, strat.name)
-        fw = rec.setdefault("forward", {"start": date.today().isoformat(),
-                                        "end": (date.today() + timedelta(days=cfg["forward_test"]["duration_days"])).isoformat()})
+        fw = rec.setdefault("forward", {"start": date.today().isoformat()})
+        start = date.fromisoformat(fw["start"])
+        fw["review"] = fw.get("review") or (start + timedelta(days=review_days)).isoformat()
+        fw["end"] = (start + timedelta(days=fcfg["duration_days"])).isoformat()
+        cps = fw.setdefault("checkpoints", {})
         sl = led["sleeves"].get(strat.name)
         fw["live"] = ledger.stats(sl) if sl else {"days": 0}
-        if date.today().isoformat() < fw["end"]:
+        today = date.today().isoformat()
+
+        if "day3" not in cps and fw["live"].get("days", 0) >= early_days:
+            ok, reasons = evaluate_forward(rec, fw["live"], min_days=early_days)
+            cps["day3"] = {"at": today, "passed": ok, "reasons": reasons}
+            if not ok:
+                rec["forward_warning"] = True
+                _event(rec, "3-day check FAILED (marked, keeps running to the 3-week review): " + "; ".join(reasons))
+            else:
+                _event(rec, "3-day check passed")
+            summary["checkpoints"].append(f"{strat.name}: 3-day {'pass' if ok else 'FAIL'}")
+
+        if "week3" not in cps and today >= fw["review"]:
+            ok, reasons = evaluate_forward(rec, fw["live"])
+            path = write_rundown(strat.name, rec, ok, reasons, label="3-week review")
+            cps["week3"] = {"at": today, "passed": ok, "reasons": reasons,
+                            "rundown": str(path.relative_to(path.parents[1]))}
+            fw["rundown"] = cps["week3"]["rundown"]
+            summary["checkpoints"].append(f"{strat.name}: 3-week {'pass' if ok else 'FAIL'}")
+            if not ok:
+                summary["rundowns"].append(str(path))
+                move(strat.name, "rejected")
+                rec["stage"], rec["status"] = "rejected", "failed forward test (3-week review)"
+                _event(rec, "pulled out at the 3-week review: " + "; ".join(reasons))
+                summary["rejected"].append(strat.name)
+                led["sleeves"].pop(strat.name, None)
+                continue
+            rec["status"] = "forward testing on paper (passed 3-week review, running to 2 months)"
+            _event(rec, "passed the 3-week review; keeps forward testing to 2 months")
+            summary.setdefault("review_passed", []).append(strat.name)
+
+        if today < fw["end"]:
             continue
         ok, reasons = evaluate_forward(rec, fw["live"])
-        path = write_rundown(strat.name, rec, ok, reasons)
+        path = write_rundown(strat.name, rec, ok, reasons, label="2-month final")
         summary["rundowns"].append(str(path))
+        cps["month2"] = {"at": today, "passed": ok, "reasons": reasons}
         fw["rundown"] = str(path.relative_to(path.parents[1]))
         if ok:
             move(strat.name, "approved")
             rec["stage"], rec["status"] = "approved", "approved for the combiner"
-            _event(rec, "passed 3-week forward test; approved")
+            _event(rec, "passed the 2-month forward test; approved")
             summary["approved"].append(strat.name)
             if sl:
                 sl["purpose"] = "approved"
         else:
             move(strat.name, "rejected")
-            rec["stage"], rec["status"] = "rejected", "failed forward test"
-            _event(rec, "rejected after forward test: " + "; ".join(reasons))
+            rec["stage"], rec["status"] = "rejected", "failed forward test (2-month final)"
+            _event(rec, "rejected after the 2-month forward test: " + "; ".join(reasons))
             summary["rejected"].append(strat.name)
             led["sleeves"].pop(strat.name, None)
     ledger.save(led)
@@ -207,10 +251,10 @@ def run(retest_all: bool = False) -> dict:
     return summary
 
 
-def evaluate_forward(rec: dict, live: dict) -> tuple[bool, list[str]]:
+def evaluate_forward(rec: dict, live: dict, min_days: int = 5) -> tuple[bool, list[str]]:
     p = settings()["forward_test"]["pass"]
     reasons = []
-    if live.get("days", 0) < 5:
+    if live.get("days", 0) < min_days:
         reasons.append(f"only {live.get('days', 0)} trading days recorded")
     if -live.get("max_drawdown", 0) > p["max_drawdown"]:
         reasons.append(f"forward drawdown {-live['max_drawdown']:.1%} > {p['max_drawdown']:.0%}")

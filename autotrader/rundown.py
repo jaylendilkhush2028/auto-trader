@@ -1,4 +1,4 @@
-"""3-week forward-test rundown report (markdown in reports/)."""
+"""Forward-test rundown reports (3-week review and 2-month final), markdown in reports/."""
 from __future__ import annotations
 
 from datetime import date
@@ -11,14 +11,14 @@ def _pct(x):
     return "n/a" if x is None else f"{x:.2%}"
 
 
-def write_rundown(name: str, rec: dict, passed: bool, reasons: list[str]) -> Path:
+def write_rundown(name: str, rec: dict, passed: bool, reasons: list[str], label: str = "final") -> Path:
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     fw, live, bt = rec.get("forward", {}), rec.get("forward", {}).get("live", {}), rec.get("backtest", {})
     mc = rec.get("monte_carlo", {})
     lines = [
-        f"# Forward-test rundown: {name}",
+        f"# Forward-test rundown ({label}): {name}",
         "",
-        f"**Verdict: {'APPROVED' if passed else 'REJECTED'}**  ",
+        f"**Verdict: {('APPROVED' if 'final' in label else 'PASSED, keeps running') if passed else ('PULLED OUT' if 'final' not in label else 'REJECTED')}**  ",
         f"Period: {fw.get('start')} to {fw.get('end')} ({live.get('days', 0)} trading days)",
         "",
         f"**Idea:** {rec.get('meta', {}).get('description', '')}  ",
@@ -45,6 +45,7 @@ def write_rundown(name: str, rec: dict, passed: bool, reasons: list[str]) -> Pat
         "",
     ]
     lines += [f"- {r}" for r in reasons] or ["- Met every forward-test rule."]
-    p = REPORTS_DIR / f"{date.today().isoformat()}_{name}_rundown.md"
+    tag = label.split()[0].replace("-", "")
+    p = REPORTS_DIR / f"{date.today().isoformat()}_{name}_{tag}_rundown.md"
     p.write_text("\n".join(lines) + "\n")
     return p
