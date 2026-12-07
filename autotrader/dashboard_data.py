@@ -99,3 +99,15 @@ def snapshot() -> str:
     out.parent.mkdir(exist_ok=True)
     out.write_text(html)
     return str(out)
+
+
+def site() -> str:
+    """dist/site/: index.html + app.js + style.css + dashboard.json, ready for a static host."""
+    import shutil
+    out = ROOT / "dist" / "site"
+    out.mkdir(parents=True, exist_ok=True)
+    for f in ("index.html", "app.js", "style.css"):
+        shutil.copy(ROOT / "dashboard" / f, out / f)
+    (out / "dashboard.json").write_text(json.dumps(build()))
+    (out / "_headers").write_text("/*\n  X-Robots-Tag: noindex\n/dashboard.json\n  Cache-Control: no-store\n")
+    return str(out)

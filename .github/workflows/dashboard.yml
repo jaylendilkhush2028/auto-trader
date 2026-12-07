@@ -1,0 +1,62 @@
+name: Publish dashboard
+# Publishes the dashboard to a free static host so it's viewable online while this repo stays private.
+# Runs after every pipeline / trading / ML run, and hourly while the US market is open
+# (refreshes the paper account + positions; never trades, never commits).
+# Does nothing until ONE host's secrets exist:
+#   Cloudflare Pages: CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID  (optional repo variable PAGES_PROJECT, default auto-trader)
+#   Netlify:          NETLIFY_AUTH_TOKEN + NETLIFY_SITE_ID
+on:
+  workflow_run:
+    workflows: ["Strategy pipeline", "Daily trading (paper)", "ML strategy generator"]
+    types: [completed]
+  schedule:
+    - cron: "10 14-21 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dashboard-publish
+  cancel-in-progress: true
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+      PAGES_PROJECT: ${{ vars.PAGES_PROJECT || 'auto-trader' }}
+    steps:
+      - name: Pick host
+        id: host
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "host=cloudflare" >> "$GITHUB_OUTPUT"
+          elif [ -n "$NETLIFY_AUTH_TOKEN" ] && [ -n "$NETLIFY_SITE_ID" ]; then echo "host=netlify" >> "$GITHUB_OUTPUT"
+          else echo "host=none" >> "$GITHUB_OUTPUT"; echo "::notice::No hosting secrets set, so nothing to publish. See README 'Live dashboard'."
+          fi
+      - uses: actions/checkout@v5
+        if: steps.host.outputs.host != 'none'
+        with: { ref: main }
+      - uses: actions/setup-python@v6
+        if: steps.host.outputs.host != 'none'
+        with: { python-version: "3.12", cache: pip }
+      - if: steps.host.outputs.host != 'none'
+        run: pip install -r requirements.txt
+      - name: Refresh account snapshot (read-only, no orders)
+        if: steps.host.outputs.host != 'none' && github.event_name == 'schedule'
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        run: python -m autotrader refresh
+      - name: Build site
+        if: steps.host.outputs.host != 'none'
+        run: python -m autotrader site
+      - name: Deploy to Cloudflare Pages
+        if: steps.host.outputs.host == 'cloudflare'
+        run: |
+          npx --yes wrangler pages project create "$PAGES_PROJECT" --production-branch main 2>/dev/null || true
+          npx --yes wrangler pages deploy dist/site --project-name "$PAGES_PROJECT" --branch main --commit-dirty=true
+      - name: Deploy to Netlify
+        if: steps.host.outputs.host == 'netlify'
+        run: npx --yes netlify-cli deploy --dir dist/site --prod --site "$NETLIFY_SITE_ID" --auth "$NETLIFY_AUTH_TOKEN"

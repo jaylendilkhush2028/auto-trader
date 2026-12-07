@@ -77,5 +77,23 @@ python -m autotrader serve       # open http://localhost:8000/dashboard/
 Shows each strategy's stage, test results (equity vs SPY, Monte Carlo band, black days, regime
 performance), forward-test progress, paper P&L, positions, orders, combiner allocation and the research log.
 
+### Live dashboard online (repo stays private)
+`.github/workflows/dashboard.yml` builds `dist/site/` (`python -m autotrader site`) and publishes it after
+every pipeline / trading / ML run, plus hourly while the market is open (a read-only account refresh,
+`python -m autotrader refresh`, which never trades or commits). Open pages re-fetch the data every 5 minutes.
+It does nothing until one host's secrets exist:
+- Cloudflare Pages: `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` (repo variable `PAGES_PROJECT`, default `auto-trader`).
+  The site URL is public but unlisted; put Cloudflare Access (Zero Trust, free) in front to require an email login.
+- Netlify: `NETLIFY_AUTH_TOKEN` + `NETLIFY_SITE_ID`.
+Set the repo variable `DASHBOARD_URL` to the site's address so alerts link to it.
+
+## Alerts (Discord / Telegram)
+Pings when a strategy passes the tests, is approved, or fails its forward test; when the paper account
+falls 1%+ in a day or crosses a new 5% drawdown step; when a sleeve loses 2%+ in a day; when the kill
+switch trips or an order fails; and when any Action run fails. Each alert fires once (`state/alerts.json`).
+Secrets: `DISCORD_WEBHOOK_URL`, or `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` (both work together).
+No secrets = no alerts. Thresholds live under `alerts:` in `config/settings.yaml`. Test with
+Actions → "Send test alert" → Run workflow, or locally `python -m autotrader notify --test`.
+
 ## Adding a strategy by hand
 Copy `strategies/_template.py` to `strategies/candidates/my_idea.py`, implement `weights()`, push.
