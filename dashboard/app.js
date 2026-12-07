@@ -1,25 +1,15 @@
 /* Auto Trader dashboard: reads ../state/dashboard.json (written by `python -m autotrader dashboard`). */
+{
 const $ = (s) => document.querySelector(s);
 const pct = (x, d = 1) => (x == null || isNaN(x) ? "–" : (x * 100).toFixed(d) + "%");
 const num = (x, d = 2) => (x == null || isNaN(x) ? "–" : Number(x).toFixed(d));
-const usd = (x) => (x == null ? "–" : x.toLocaleString(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 0 }));
+const usd = (x) => (x == null || isNaN(x) ? "–" : Number(x).toLocaleString(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 0 }));
 const cls = (x) => (x > 0 ? "pos" : x < 0 ? "neg" : "");
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const STAGES = [["candidates", "Candidates"], ["forward_test", "Forward test"], ["approved", "Approved"], ["rejected", "Rejected"]];
-const LABEL = { backtest: "Backtest", monte_carlo: "Monte Carlo", black_day: "Black day" };
-let DATA = null, SEL = null;
-
-// ---- theme toggle -------------------------------------------------------
-$("#theme").onclick = () => {
-  const cur = document.documentElement.dataset.theme ||
-    (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  document.documentElement.dataset.theme = cur === "dark" ? "light" : "dark";
-  try { localStorage.theme = document.documentElement.dataset.theme; } catch (e) {}
-  if (DATA) render();
-};
-try { if (localStorage.theme) document.documentElement.dataset.theme = localStorage.theme; } catch (e) {}
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const css = (v) => getComputedStyle(document.body).getPropertyValue(v).trim();
-
+let DATA = null, SEL = null;
+const UI = { q: "", filter: "all", sort: "sharpe", dir: -1, page: 0 };
+const PAGE = 25;
 // ---- tooltip ----------------------------------------------------------------
 const tip = $("#tip");
 function showTip(html, x, y) { tip.innerHTML = html; tip.style.display = "block";
@@ -85,102 +75,6 @@ function table(cols, rows, empty = "Nothing yet.") {
 const badge = (ok, label) => ok === undefined ? `<span class="badge">○ ${label}</span>`
   : `<span class="badge ${ok ? "good" : "bad"}">${ok ? "✓" : "✕"} ${label}</span>`;
 
-// ---- render -----------------------------------------------------------------
-function render() {
-  const d = DATA, acct = d.account?.account || {}, kill = d.kill || {};
-  const reg = d.account?.regime?.regime || "unknown";
-  $("#badges").innerHTML = [
-    `<span class="badge ${d.config.paper ? "good" : "warn"}">${d.config.paper ? "● Paper trading" : "▲ LIVE"}</span>`,
-    kill.killed ? `<span class="badge bad">■ Kill switch ON: ${esc(kill.reason)}</span>` : `<span class="badge good">✓ Trading enabled</span>`,
-    acct.simulated !== false ? `<span class="badge warn">▲ No Alpaca keys yet (simulated)</span>` : "",
-    `<span class="badge">Regime: ${esc(reg.replace("_", " · "))}</span>`].join("");
-  $("#updated").textContent = "Updated " + new Date(d.generated).toLocaleString();
-
-  const by = Object.fromEntries(STAGES.map(([k]) => [k, d.strategies.filter((s) => s.stage === k)]));
-  const dayPL = acct.equity && acct.last_equity ? acct.equity / acct.last_equity - 1 : null;
-  $("#kpis").innerHTML = [
-    ["Account equity", usd(acct.equity), acct.simulated !== false ? "simulated until keys are added" : "Alpaca paper"],
-    ["Today", pct(dayPL, 2), dayPL == null ? "" : usd(acct.equity - acct.last_equity)],
-    ["Candidates", by.candidates.length, "waiting to be tested"],
-    ["Forward testing", by.forward_test.length, "up to 2 months on paper"],
-    ["Approved", by.approved.length, "used by the combiner"],
-    ["Rejected", by.rejected.length, "failed a test"],
-  ].map(([l, v, s]) => `<div class="kpi"><div class="label">${l}</div><div class="value">${v}</div><div class="sub">${s}</div></div>`).join("");
-
-  const eh = d.equity_history || [];
-  $("#acct-note").textContent = eh.length ? "" : "Starts recording after the first trading run with Alpaca keys.";
-  lineChart($("#acct-chart"), { dates: eh.map((e) => e.date), series: [{ name: "Equity", values: eh.map((e) => e.equity), color: css("--series-1") }] });
-
-  $("#board").innerHTML = STAGES.map(([k, label]) => `<div class="col"><h3><span>${label}</span><span class="muted">${by[k].length}</span></h3>` +
-    (by[k].map(card).join("") || '<div class="empty">None</div>') + `</div>`).join("");
-  document.querySelectorAll(".scard").forEach((c) => { c.onclick = () => openStrategy(c.dataset.name);
-    c.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openStrategy(c.dataset.name); } }; });
-  renderCompare(d);
-  renderDetail();
-
-  const pos = Object.entries(d.account?.positions || {}).map(([s, p]) => ({ s, ...p }));
-  $("#positions").innerHTML = table([
-    { h: "Symbol", f: (r) => r.s }, { h: "Qty", num: 1, f: (r) => num(r.qty, 0) },
-    { h: "Value", num: 1, f: (r) => usd(r.market_value) }, { h: "Unrealized", num: 1, f: (r) => usd(r.unrealized_pl), cls: (r) => cls(r.unrealized_pl) },
-    { h: "%", num: 1, f: (r) => pct(r.unrealized_plpc), cls: (r) => cls(r.unrealized_plpc) }], pos, "No open positions.");
-
-  const al = d.account?.last_run?.allocation || {};
-  const arows = Object.entries(al.weights || {}).map(([n, w]) => ({ n, w }));
-  $("#alloc").innerHTML = `<div class="muted">Regime: ${esc(al.regime || reg)}</div>` +
-    table([{ h: "Strategy", f: (r) => esc(r.n) }, { h: "Weight", num: 1, f: (r) => pct(r.w) }], arows,
-      "The combiner starts once strategies are approved.") +
-    Object.entries(al.benched || {}).map(([n, why]) => `<div class="badge bad" style="margin-top:6px">Benched ${esc(n)}: ${esc(why)}</div>`).join("") +
-    (al.notes || []).map((x) => `<div class="muted">${esc(x)}</div>`).join("");
-
-  $("#orders").innerHTML = table([
-    { h: "Time", f: (r) => esc((r.submitted_at || "").slice(0, 16).replace("T", " ")) }, { h: "Symbol", f: (r) => r.symbol },
-    { h: "Side", f: (r) => r.side }, { h: "Qty", num: 1, f: (r) => num(r.qty, 0) },
-    { h: "Fill", num: 1, f: (r) => (r.filled_avg_price ? "$" + num(r.filled_avg_price) : "–") }, { h: "Status", f: (r) => esc(r.status) }],
-    d.account?.orders || [], "No orders yet.");
-
-  const rk = d.config.risk;
-  $("#risk").innerHTML = table([{ h: "Rule", f: (r) => r[0] }, { h: "Setting", num: 1, f: (r) => r[1] }], [
-    ["Daily loss limit (halts + flattens)", pct(rk.daily_loss_limit_pct)], ["Max position per symbol", pct(rk.max_position_pct, 0)],
-    ["Max gross exposure", pct(rk.max_gross_exposure, 0)], ["Kill switch", kill.killed ? "ON" : "off"],
-    ["Live trading", d.config.paper ? "disabled (paper only)" : "ENABLED"]]) +
-    (d.account?.last_run?.notes || []).map((x) => `<div class="muted">${esc(x)}</div>`).join("");
-
-  $("#research").innerHTML = table([
-    { h: "Date", f: (r) => esc(r.date) }, { h: "Idea", f: (r) => `<b>${d.strategies.some((x) => x.name === r.name) ? `<a href="#strategy=${encodeURIComponent(r.name)}" class="sopen" data-name="${esc(r.name)}">${esc(r.name)}</a>` : esc(r.name)}</b><div class="muted">${esc(r.summary || "")}</div>` },
-    { h: "Source", f: (r) => (r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.source || "link")}</a>` : esc(r.source || "")) },
-    { h: "Outcome", f: (r) => esc(r.status || "") }], d.research || [], "The daily research run will log ideas here.");
-  const bl = d.backlog || {}, mt = d.multiple_testing || {};
-  const blTotal = Object.values(bl).reduce((a, b) => a + b, 0);
-  if (blTotal) {
-    $("#research").insertAdjacentHTML("afterbegin", `<div class="muted" style="margin-bottom:8px">Backlog: ${blTotal} ideas · ` +
-      Object.entries(bl).map(([k, v]) => `${v} ${esc(k)}`).join(" · ") +
-      (mt.trials ? ` · ${mt.trials} strategies tried so far; a backtest Sharpe near ${mt.sharpe_needed_to_beat_luck} is expected from luck alone` : "") +
-      (mt.flagged?.length ? ` · <b>luck warning on ${mt.flagged.map(esc).join(", ")}</b>` : "") + `</div>`);
-  }
-
-  document.querySelectorAll("a.sopen").forEach((a) => (a.onclick = (e) => { e.preventDefault(); openStrategy(a.dataset.name); }));
-
-  $("#reports").innerHTML = (d.reports || []).length ? `<ul>${d.reports.map((r) => `<li><a href="../reports/${encodeURIComponent(r)}">${esc(r)}</a></li>`).join("")}</ul>`
-    : '<div class="empty">The first rundown arrives at a strategy&rsquo;s 3-week review.</div>';
-}
-
-function card(s) {
-  const b = s.backtest || {}, t = s.tests || {};
-  let extra = "";
-  if (s.stage === "forward_test" && s.forward) {
-    const st = new Date(s.forward.start), en = new Date(s.forward.end), now = new Date();
-    const p = Math.max(0, Math.min(1, (now - st) / (en - st)));
-    const cps = s.forward.checkpoints || {};
-    const cp = (k, lbl) => (cps[k] ? `${lbl} ${cps[k].passed ? "✓" : "✗"}` : `${lbl} …`);
-    extra = `<div class="row"><span>Live ${pct(s.live?.return, 2)}</span><span>ends ${esc(s.forward.end)}</span></div><div class="progress"><div style="width:${p * 100}%"></div></div>` +
-      `<div class="muted">${cp("day3", "3-day")} · ${cp("week3", "3-week")} · ${cp("month2", "2-month")}${s.forward_warning ? " · <b>3-day check failed</b>" : ""}</div>`;
-  }
-  if (s.stage === "approved" && s.live) extra = `<div class="row"><span>Live ${pct(s.live.return, 2)}</span><span>DD ${pct(s.live.max_drawdown)}</span></div>`;
-  return `<div class="scard ${SEL === s.name ? "sel" : ""}" data-name="${esc(s.name)}" role="button" tabindex="0" title="Click for full test results"><div class="nm">${esc(s.name)}</div>
-    <div class="row"><span>Sharpe ${num(b.sharpe)}</span><span>CAGR ${pct(b.cagr)}</span><span>DD ${pct(b.max_drawdown)}</span><span>${b.trades ?? "–"} trades</span></div>
-    <div class="tests">${Object.keys(LABEL).map((k) => badge(t[k], LABEL[k])).join("")}</div>${extra}<div class="more">See all test results →</div></div>`;
-}
-
 // ---- strategy detail (modal, deep-linkable via #strategy=<name>) ------------
 const TESTS = [["backtest", "Backtest"], ["monte_carlo", "Monte Carlo"], ["black_day", "Black-day"], ["forward", "Forward test"]];
 const reasonsFor = (s, label) => (s.reasons || []).filter((r) => r.startsWith(label + ":")).map((r) => r.slice(label.length + 1).trim());
@@ -199,7 +93,7 @@ const okCell = (v) => v === undefined || v === null || Number.isNaN(v) ? "" : v 
 const rule = { h: "", f: (r) => okCell(r[3]) };
 const kv = [{ h: "Metric", f: (r) => r[0] }, { h: "Result", num: 1, f: (r) => r[1] }, { h: "Pass rule", num: 1, f: (r) => r[2] || "" }, rule];
 
-function openStrategy(name) { SEL = name; history.replaceState(null, "", name ? "#strategy=" + encodeURIComponent(name) : location.pathname + location.search); render(); }
+function openStrategy(name) { SEL = name; try { history.replaceState(null, "", name ? "#strategy=" + encodeURIComponent(name) : location.pathname + location.search); } catch (e) {} renderDetail(); if (!name) markSel(); }
 addEventListener("keydown", (e) => {
   if (!SEL) return;
   if (e.key === "Escape") openStrategy(null);
@@ -315,24 +209,221 @@ function yearBars(y) {
   return `<div class="ybars">${rows.map(([yr, v]) => `<div class="yb"><span>${esc(yr)}</span><div class="track"><div class="bar ${v < 0 ? "n" : "p"}" style="width:${(Math.abs(v) / mx) * 50}%;${v < 0 ? "right:50%" : "left:50%"}"></div></div><span class="num ${cls(v)}">${pct(v)}</span></div>`).join("")}</div>`;
 }
 
-function renderCompare(d) {
-  const L = d.strategies.slice().sort((a, b) => (b.backtest?.sharpe ?? -9) - (a.backtest?.sharpe ?? -9));
-  const t = (s, k) => { const v = testState(s, k); return v === true ? '<span class="pos">✓</span>' : v === false ? '<span class="neg">✕</span>' : v === "running" ? "●" : '<span class="muted">○</span>'; };
-  $("#compare").innerHTML = table([
-    { h: "Strategy", f: (s) => `<b>${esc(s.name)}</b><div class="muted">${esc(s.stage.replace("_", " "))}</div>` },
-    { h: "Sharpe", num: 1, f: (s) => num(s.backtest?.sharpe) }, { h: "CAGR", num: 1, f: (s) => pct(s.backtest?.cagr) },
-    { h: "Max DD", num: 1, f: (s) => pct(s.backtest?.max_drawdown) }, { h: "Trades", num: 1, f: (s) => s.backtest?.trades ?? "–" },
-    ...TESTS.map(([k, l]) => ({ h: l, f: (s) => t(s, k) })),
-    { h: "Main reason", f: (s) => `<span class="muted">${esc((s.reasons || [])[0] || "")}</span>` }], L, "No strategies yet.");
-  document.querySelectorAll("#compare tbody tr").forEach((tr, j) => { tr.className = "click"; tr.tabIndex = 0; tr.title = "Open full results";
-    tr.onclick = () => openStrategy(L[j].name); tr.onkeydown = (e) => { if (e.key === "Enter") openStrategy(L[j].name); }; });
+// ---- derived facts --------------------------------------------------------
+const passedAll = (s) => !!(s.tests && s.tests.backtest && s.tests.monte_carlo && s.tests.black_day);
+const isWaiting = (s) => s.stage === "candidates" && passedAll(s);
+const tested = (s) => !!(s.tested_at || (s.tests && Object.keys(s.tests).length));
+const FILTERS = [
+  ["all", "All", () => true], ["passed", "Passed tests", passedAll], ["paper", "On paper", (s) => s.stage === "forward_test"],
+  ["approved", "Approved", (s) => s.stage === "approved"], ["waiting", "Waiting", isWaiting],
+  ["rejected", "Rejected", (s) => s.stage === "rejected"], ["queued", "Not tested yet", (s) => !tested(s)]];
+const stagePill = (s) => s.stage === "forward_test" ? '<span class="pill fwd">On paper</span>' : s.stage === "approved" ? '<span class="pill ok">Approved</span>'
+  : isWaiting(s) ? '<span class="pill wait">Waiting</span>' : s.stage === "rejected" ? '<span class="pill rej">Rejected</span>' : '<span class="pill">Queued</span>';
+const dot = (v, l) => v === true ? `<span class="d ok" title="${l}: passed">✓</span>` : v === false ? `<span class="d ko" title="${l}: failed">✕</span>`
+  : v === "running" ? `<span class="d run" title="${l}: running">●</span>` : `<span class="d" title="${l}: not reached">·</span>`;
+
+function markSel() { document.querySelectorAll("[data-name]").forEach((e) => e.classList.toggle("sel", e.dataset.name === SEL)); }
+
+// ---- render ---------------------------------------------------------------
+function render() {
+  const d = DATA, acct = d.account?.account || {}, kill = d.kill || {}, mt = d.multiple_testing || {};
+  const S = d.strategies || [];
+  const reg = d.account?.regime?.regime || "unknown";
+  const sim = acct.simulated !== false;
+  $("#chips").innerHTML = [
+    `<span class="chip ${d.config.paper ? "" : "bad"}"><i></i>${d.config.paper ? "Paper trading" : "LIVE trading"}</span>`,
+    kill.killed ? `<span class="chip bad"><i></i>Kill switch on</span>` : "",
+    sim ? `<span class="chip warn"><i></i>Simulated: no Alpaca keys</span>` : "",
+    `<span class="chip"><i></i>Market: ${esc(reg.replace("_", ", "))}</span>`].join("");
+  $("#updated").textContent = "Updated " + new Date(d.generated).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+
+  const T = S.filter(tested), nT = T.length;
+  const nBT = T.filter((s) => s.tests?.backtest).length;
+  const nMC = T.filter((s) => s.tests?.backtest && s.tests?.monte_carlo).length;
+  const P = S.filter(passedAll), nP = P.length;
+  const fwd = S.filter((s) => s.stage === "forward_test"), appr = S.filter((s) => s.stage === "approved");
+  const everPaper = S.filter((s) => s.forward?.start).length;
+  const luck = P.filter((s) => s.luck_flag).length;
+  const goal = 10;
+
+  $("#finding").textContent = appr.length ? `${appr.length} ${appr.length === 1 ? "strategy is" : "strategies are"} approved and trading together`
+    : fwd.length ? `${fwd.length} ${fwd.length === 1 ? "strategy is" : "strategies are"} now trading on paper`
+    : nP ? `${nP} ${nP === 1 ? "strategy has" : "strategies have"} passed and are waiting to trade` : `No strategy has passed every test yet`;
+  $("#finding-sub").textContent = `${nP.toLocaleString()} of ${nT.toLocaleString()} tested strategies passed the backtest, Monte Carlo and crash-day tests` +
+    (luck ? `, and ${luck} of those carry a luck warning.` : ".") + (sim ? " Orders are simulated until Alpaca keys are added." : "");
+  $("#goal-n").textContent = nP >= goal ? `${nP} passed, goal reached` : `${nP} / ${goal}`;
+  $("#goal-bar").style.width = Math.min(100, (nP / goal) * 100) + "%";
+  const day = acct.equity && acct.last_equity ? acct.equity / acct.last_equity - 1 : null;
+  $("#kpis").innerHTML = [
+    ["Account", usd(acct.equity), sim ? "simulated" : `today ${pct(day, 2)}`],
+    ["Tested", nT.toLocaleString(), `${(d.backlog?.queued ?? 0).toLocaleString()} in the queue`],
+    ["Pass rate", nT ? pct(nP / nT, 1) : "–", "all three tests"],
+    ["Luck bar", mt.sharpe_needed_to_beat_luck != null ? num(mt.sharpe_needed_to_beat_luck) : "–", "Sharpe luck alone can reach"],
+  ].map(([l, v, s]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+
+  const rows = [["Tested", "backtested on 15+ years", nT], ["Backtest", "Sharpe ≥ 1, drawdown ≤ 20%, ≥ 100 trades", nBT],
+    ["Monte Carlo", "1,000 reshuffled histories", nMC], ["Crash days", "2015 to 2025 shocks", nP],
+    ["Paper trading", "3-day, 3-week, 2-month checks", everPaper], ["Approved", "used by the combiner", appr.length]];
+  const base = Math.sqrt(Math.max(nT, 1));
+  $("#funnel").innerHTML = rows.map(([l, s, n], i) => `<div class="frow ${i === rows.length - 1 ? "final" : ""}"><div class="lab">${l}<small>${s}</small></div>
+    <div class="bar"><div style="width:${n ? Math.max(1.5, (Math.sqrt(n) / base) * 100) : 0}%"></div></div><div class="n">${n.toLocaleString()}</div></div>`).join("") +
+    `<div class="funnel-note">Bar lengths use a square-root scale so the small counts stay visible.</div>`;
+
+  renderForward(fwd.concat(appr), S.filter(isWaiting));
+  renderScatter(T);
+  renderExplorer();
+  renderAccount(d, acct, sim);
+  renderResearch(d);
+  renderDetail();
 }
+
+function renderForward(list, waiting) {
+  const now = new Date();
+  $("#forward").innerHTML = list.length ? list.map((s) => {
+    const fw = s.forward || {}, lv = s.live || fw.live || {}, cps = fw.checkpoints || {};
+    const days = fw.start ? Math.max(0, (now - new Date(fw.start + "T00:00:00")) / 864e5) : 0;
+    const step = (k, lbl, len) => { const c = cps[k]; const p = c ? 100 : Math.min(100, (days / len) * 100);
+      return `<div class="step ${c ? (c.passed ? "ok" : "ko") : ""}"><div class="t"><div style="width:${p}%"></div></div>${lbl}${c ? (c.passed ? " ✓" : " ✕") : ""}</div>`; };
+    return `<button class="fcard" data-name="${esc(s.name)}" type="button">
+      <div><div class="nm">${esc(s.name)}</div><div class="idea">${esc(s.meta?.description || "")}</div></div>
+      <div class="fstats"><div><div class="l">Paper return</div><div class="v ${cls(lv.return)}">${lv.days ? pct(lv.return, 2) : "–"}</div></div>
+        <div><div class="l">Backtest Sharpe</div><div class="v">${num(s.backtest?.sharpe)}</div></div>
+        <div><div class="l">Day</div><div class="v">${Math.floor(days)}</div></div></div>
+      <div class="steps">${step("day3", "3 days", 3)}${step("week3", "3 weeks", 21)}${step("month2", "2 months", 60)}</div>
+      ${s.luck_flag ? '<span class="flag">▲ Luck warning: this Sharpe is within what luck can produce</span>' : ""}</button>`;
+  }).join("") : '<div class="empty">Nothing is on paper yet. A strategy starts here as soon as it passes the backtest, Monte Carlo and crash-day tests.</div>';
+  $("#waiting").innerHTML = waiting.length ? `<details class="wait"><summary>${waiting.length} more passed and are waiting for a free slot</summary>
+    <div class="scroll">${table([{ h: "Strategy", f: (s) => `<span class="sname">${esc(s.name)}</span>` }, { h: "Sharpe", num: 1, f: (s) => num(s.backtest?.sharpe) },
+      { h: "CAGR", num: 1, f: (s) => pct(s.backtest?.cagr) }, { h: "Max DD", num: 1, f: (s) => pct(s.backtest?.max_drawdown) },
+      { h: "Why waiting", f: (s) => `<span class="reason">${esc(s.status || "")}</span>` }], waiting, "")}</div></details>` : "";
+  $("#forward").querySelectorAll(".fcard").forEach((b) => (b.onclick = () => openStrategy(b.dataset.name)));
+  bindRows($("#waiting"), waiting);
+}
+
+// ---- scatter: Sharpe x drawdown for every backtest ------------------------------
+function renderScatter(T) {
+  const el = $("#scatter"), th = DATA.config.thresholds.backtest;
+  const pts = T.filter((s) => s.backtest && s.backtest.sharpe != null && s.backtest.max_drawdown != null);
+  const cPass = css("--dot-pass"), cLuck = css("--dot-luck"), cDot = css("--dot");
+  $("#sc-legend").innerHTML = `<span><i class="dot" style="background:${cDot}"></i>Failed (${pts.filter((s) => !passedAll(s)).length})</span>` +
+    `<span><i class="dot" style="background:${cPass}"></i>Passed (${pts.filter((s) => passedAll(s) && !s.luck_flag).length})</span>` +
+    `<span><i class="dot" style="background:${cLuck}"></i>Passed with luck warning (${pts.filter((s) => passedAll(s) && s.luck_flag).length})</span>` +
+    `<span><i class="dot" style="background:${css("--zone")};border:1px solid ${css("--accent")}"></i>Pass zone</span>`;
+  if (!pts.length) { el.innerHTML = '<div class="empty">Shows up after the first batch is tested.</div>'; return; }
+  const W = el.clientWidth || 800, H = el.clientHeight || 420, narrow = W < 520, m = { l: 46, r: 14, t: 10, b: 40 };
+  const xMax = 0.6, yMin = -1, yMax = 2;
+  const X = (dd) => m.l + Math.min(Math.abs(dd), xMax) / xMax * (W - m.l - m.r);
+  const Y = (sh) => m.t + (1 - (Math.max(yMin, Math.min(yMax, sh)) - yMin) / (yMax - yMin)) * (H - m.t - m.b);
+  let g = `<rect x="${X(0)}" y="${Y(yMax)}" width="${X(th.max_drawdown) - X(0)}" height="${Y(th.min_sharpe) - Y(yMax)}" fill="${css("--zone")}" stroke="${css("--accent")}" stroke-dasharray="4 3"/>`;
+  g += `<g class="axis">`;
+  for (let v = yMin; v <= yMax; v += 0.5) g += `<line class="gridline" x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${v.toFixed(1)}</text>`;
+  for (let v = 0; v <= xMax + 1e-9; v += narrow ? 0.2 : 0.1) g += `<text x="${X(v)}" y="${H - m.b + 18}" text-anchor="middle">${Math.round(v * 100)}%</text>`;
+  g += `<text x="${(W + m.l) / 2}" y="${H - 4}" text-anchor="middle">Worst drawdown in the backtest (60%+ shown at the edge)</text>`;
+  g += `<text transform="translate(12 ${(H - m.b) / 2}) rotate(-90)" text-anchor="middle">Sharpe ratio</text></g>`;
+  const order = pts.slice().sort((a, b) => passedAll(a) - passedAll(b));
+  g += order.map((s) => { const p = passedAll(s); const c = p ? (s.luck_flag ? cLuck : cPass) : cDot;
+    return `<circle cx="${X(s.backtest.max_drawdown).toFixed(1)}" cy="${Y(s.backtest.sharpe).toFixed(1)}" r="${p ? 5.5 : 3.5}" fill="${c}" ${p ? `stroke="${css("--bg")}" stroke-width="2"` : 'fill-opacity=".85"'}/>`; }).join("");
+  g += `<circle id="sc-hl" r="9" fill="none" stroke="${css("--ink")}" stroke-width="2" visibility="hidden"/>`;
+  g += `<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent" style="cursor:pointer"/>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sharpe ratio against drawdown for ${pts.length} strategies">${g}</svg>`;
+  const svg = el.querySelector("svg"), hl = svg.querySelector("#sc-hl");
+  const xy = pts.map((s) => [X(s.backtest.max_drawdown), Y(s.backtest.sharpe), s]);
+  const near = (e) => { const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * (W / r.width), py = (e.clientY - r.top) * (H / r.height);
+    let best = null, bd = 400; for (const p of xy) { const dd = (p[0] - px) ** 2 + (p[1] - py) ** 2; if (dd < bd) { bd = dd; best = p; } } return best; };
+  svg.onmousemove = (e) => { const p = near(e); if (!p) { hl.setAttribute("visibility", "hidden"); hideTip(); return; }
+    hl.setAttribute("cx", p[0]); hl.setAttribute("cy", p[1]); hl.setAttribute("visibility", "visible");
+    const s = p[2]; showTip(`<b>${esc(s.name)}</b><div class="muted">${passedAll(s) ? "Passed all three tests" : esc((s.reasons || [])[0] || "Rejected")}</div>
+      Sharpe <b>${num(s.backtest.sharpe)}</b> · drawdown <b>${pct(s.backtest.max_drawdown)}</b> · CAGR <b>${pct(s.backtest.cagr)}</b>`, e.clientX, e.clientY); };
+  svg.onmouseleave = () => { hl.setAttribute("visibility", "hidden"); hideTip(); };
+  svg.onclick = (e) => { const p = near(e); if (p) { hideTip(); openStrategy(p[2].name); } };
+}
+
+// ---- explorer -------------------------------------------------------------
+const SORTS = { name: (s) => s.name, sharpe: (s) => s.backtest?.sharpe ?? -99, cagr: (s) => s.backtest?.cagr ?? -99,
+  dd: (s) => s.backtest?.max_drawdown ?? -99, trades: (s) => s.backtest?.trades ?? -1 };
+function renderExplorer() {
+  const S = DATA.strategies || [];
+  $("#filters").innerHTML = FILTERS.map(([k, l, f]) => `<button role="tab" aria-selected="${UI.filter === k}" data-f="${k}">${l} <span class="muted">${S.filter(f).length.toLocaleString()}</span></button>`).join("");
+  $("#filters").querySelectorAll("button").forEach((b) => (b.onclick = () => { UI.filter = b.dataset.f; UI.page = 0; renderExplorer(); }));
+  const f = FILTERS.find((x) => x[0] === UI.filter)[2], q = UI.q.trim().toLowerCase();
+  let L = S.filter(f);
+  if (q) L = L.filter((s) => (s.name + " " + (s.meta?.description || "") + " " + (s.meta?.symbols || []).join(" ")).toLowerCase().includes(q));
+  const key = SORTS[UI.sort];
+  L.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * UI.dir; });
+  const pages = Math.max(1, Math.ceil(L.length / PAGE)); UI.page = Math.min(UI.page, pages - 1);
+  const view = L.slice(UI.page * PAGE, UI.page * PAGE + PAGE);
+  $("#ex-sub").textContent = `Sorted by ${{ name: "name", sharpe: "Sharpe", cagr: "yearly return", dd: "drawdown", trades: "trade count" }[UI.sort]}. Click a column to sort and a row to see every test result.`;
+  const sh = (k, l, n) => `<th class="sort ${n ? "num" : ""}" data-k="${k}" ${UI.sort === k ? `data-dir="${UI.dir < 0 ? "↓" : "↑"}"` : ""}>${l}</th>`;
+  $("#explorer").innerHTML = view.length ? `<table><thead><tr>${sh("name", "Strategy")}<th>Status</th>${sh("sharpe", "Sharpe", 1)}${sh("cagr", "CAGR", 1)}${sh("dd", "Max DD", 1)}<th class="num hide-sm sort" data-k="trades">Trades</th><th>Tests</th><th class="hide-sm">Main reason</th></tr></thead><tbody>` +
+    view.map((s) => { const b = s.backtest || {}, t = s.tests || {};
+      const fwd = s.stage === "approved" ? true : s.stage === "forward_test" ? "running" : s.forward?.rundown && s.stage === "rejected" ? false : undefined;
+      return `<tr class="click" tabindex="0" data-name="${esc(s.name)}"><td><div class="sname">${esc(s.name)}</div>${s.luck_flag ? '<span class="flag">▲ luck warning</span>' : ""}</td><td>${stagePill(s)}</td>
+        <td class="num">${num(b.sharpe)}</td><td class="num ${cls(b.cagr)}">${pct(b.cagr)}</td><td class="num">${pct(b.max_drawdown)}</td><td class="num hide-sm">${b.trades ?? "–"}</td>
+        <td><span class="dots">${dot(t.backtest, "Backtest")}${dot(t.monte_carlo, "Monte Carlo")}${dot(t.black_day, "Crash days")}${dot(fwd, "Paper")}</span></td>
+        <td class="hide-sm"><span class="reason">${esc(passedAll(s) ? (s.status || "") : (s.reasons || [])[0] || s.status || "")}</span></td></tr>`; }).join("") + `</tbody></table>`
+    : '<div class="empty">No strategies match.</div>';
+  $("#explorer").querySelectorAll("th.sort").forEach((th) => (th.onclick = () => { const k = th.dataset.k; UI.dir = UI.sort === k ? -UI.dir : k === "name" ? 1 : -1; UI.sort = k; renderExplorer(); }));
+  bindRows($("#explorer"));
+  $("#pager").innerHTML = L.length > PAGE ? `<span>${(UI.page * PAGE + 1).toLocaleString()}–${Math.min(L.length, UI.page * PAGE + PAGE).toLocaleString()} of ${L.length.toLocaleString()}</span>
+    <button class="btn" id="pg-prev" ${UI.page ? "" : "disabled"}>Previous</button><button class="btn" id="pg-next" ${UI.page < pages - 1 ? "" : "disabled"}>Next</button>` : "";
+  if ($("#pg-prev")) { $("#pg-prev").onclick = () => { UI.page--; renderExplorer(); }; $("#pg-next").onclick = () => { UI.page++; renderExplorer(); }; }
+}
+function bindRows(root) {
+  root.querySelectorAll("tr.click, tr[data-name]").forEach((tr) => { tr.onclick = () => openStrategy(tr.dataset.name);
+    tr.onkeydown = (e) => { if (e.key === "Enter") openStrategy(tr.dataset.name); }; });
+  if (root.id === "waiting") root.querySelectorAll("tbody tr").forEach((tr, i) => { const n = tr.querySelector(".sname")?.textContent;
+    if (n) { tr.className = "click"; tr.tabIndex = 0; tr.onclick = () => openStrategy(n); tr.onkeydown = (e) => { if (e.key === "Enter") openStrategy(n); }; } });
+}
+
+// ---- account ----------------------------------------------------------------
+function renderAccount(d, acct, sim) {
+  const eh = d.equity_history || [], kill = d.kill || {};
+  $("#acct-sub").textContent = sim ? "Orders are simulated until ALPACA_API_KEY and ALPACA_SECRET_KEY are added as GitHub Actions secrets." : `Alpaca paper account · equity ${usd(acct.equity)}`;
+  lineChart($("#acct-chart"), { dates: eh.map((e) => e.date), series: [{ name: "Equity", values: eh.map((e) => e.equity), color: css("--series-1") }] });
+  if (!eh.length) $("#acct-chart").innerHTML = '<div class="empty">The equity line starts after the first trading day with Alpaca keys.</div>';
+  const pos = Object.entries(d.account?.positions || {}).map(([s, p]) => ({ s, ...p }));
+  $("#positions").innerHTML = table([{ h: "Symbol", f: (r) => esc(r.s) }, { h: "Qty", num: 1, f: (r) => num(r.qty, 0) },
+    { h: "Value", num: 1, f: (r) => usd(r.market_value) }, { h: "Unrealized", num: 1, f: (r) => usd(r.unrealized_pl), cls: (r) => cls(r.unrealized_pl) },
+    { h: "%", num: 1, f: (r) => pct(r.unrealized_plpc), cls: (r) => cls(r.unrealized_plpc) }], pos, "No open positions.");
+  const al = d.account?.last_run?.allocation || {};
+  const aw = Object.entries(al.weights || {});
+  $("#alloc").innerHTML = (aw.length ? `<div class="ybars">${aw.map(([n, w]) => `<div class="yb"><span class="num">${pct(w, 0)}</span><div class="track" style="background:var(--grid);border-radius:3px"><div class="bar p" style="left:0;width:${w * 100}%"></div></div><span class="sname" style="font-size:12.5px">${esc(n)}</span></div>`).join("")}</div>`
+    : '<div class="empty">The combiner starts splitting money once strategies are approved. Until then, each paper-tested strategy gets its own 10% slice.</div>') +
+    Object.entries(al.benched || {}).map(([n, why]) => `<div class="badge bad" style="margin-top:6px">Paused ${esc(n)}: ${esc(why)}</div>`).join("");
+  const rk = d.config.risk;
+  $("#risk").innerHTML = table([{ h: "Rule", f: (r) => r[0] }, { h: "Setting", num: 1, f: (r) => r[1] }], [
+    ["Daily loss limit (sells everything and stops)", pct(rk.daily_loss_limit_pct)], ["Most in one symbol", pct(rk.max_position_pct, 0)],
+    ["Most invested in total", pct(rk.max_gross_exposure, 0)], ["Kill switch", kill.killed ? "ON: " + esc(kill.reason) : "off"],
+    ["Live trading", d.config.paper ? "off (paper only)" : "ON"]]);
+  $("#orders").innerHTML = table([{ h: "Time", f: (r) => esc((r.submitted_at || "").slice(0, 16).replace("T", " ")) }, { h: "Symbol", f: (r) => esc(r.symbol) },
+    { h: "Side", f: (r) => esc(r.side) }, { h: "Qty", num: 1, f: (r) => num(r.qty, 0) },
+    { h: "Fill", num: 1, f: (r) => (r.filled_avg_price ? "$" + num(r.filled_avg_price) : "–") }, { h: "Status", f: (r) => esc(r.status) }],
+    d.account?.orders || [], "No orders yet.");
+}
+
+// ---- research -------------------------------------------------------------
+function renderResearch(d) {
+  const bl = d.backlog || {}, mt = d.multiple_testing || {}, names = new Set((d.strategies || []).map((s) => s.name));
+  const R = (d.research || []).slice(0, 30);
+  $("#rs-sub").textContent = `Newest ${R.length} of ${(d.research || []).length.toLocaleString()} logged ideas.` + (mt.trials ? ` ${mt.trials.toLocaleString()} strategies tried so far.` : "") +
+    (bl.queued != null ? ` ${bl.queued.toLocaleString()} still queued.` : "");
+  $("#research").innerHTML = `<div class="feed">` + table([{ h: "Date", f: (r) => esc(r.date) },
+    { h: "Idea", f: (r) => `<div class="sname">${names.has(r.name) ? `<a href="#" class="sopen" data-n="${esc(r.name)}">${esc(r.name)}</a>` : esc(r.name)}</div><div class="reason" style="max-width:70ch">${esc((r.summary || "").split(" | mutation")[0])}</div>` },
+    { h: "Source", f: (r) => (r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.source || "link")}</a>` : `<span class="muted">${esc(r.source || "")}</span>`) },
+    { h: "Outcome", f: (r) => esc(r.status || "") }], R, "The daily research run will log ideas here.") + `</div>`;
+  $("#research").querySelectorAll("a.sopen").forEach((a) => (a.onclick = (e) => { e.preventDefault(); openStrategy(a.dataset.n); }));
+  $("#reports").innerHTML = (d.reports || []).length ? `<h3 style="margin-top:22px">Forward-test rundowns</h3><ul>${d.reports.map((r) => `<li><a href="../reports/${encodeURIComponent(r)}">${esc(r)}</a></li>`).join("")}</ul>` : "";
+}
+
+$("#q").addEventListener("input", (e) => { UI.q = e.target.value; UI.page = 0; renderExplorer(); });
+let rT = null; addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => DATA && render(), 150); });
 
 const load = (u) => fetch(u, { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
 let SRC = "../state/dashboard.json";
 (window.DASHBOARD_DATA ? Promise.resolve(window.DASHBOARD_DATA) : load(SRC).catch(() => load((SRC = "dashboard.json"))))
-  .then((d) => { DATA = d; const h = decodeURIComponent((location.hash.match(/strategy=([^&]+)/) || [])[1] || ""); if (h) SEL = h; render(); addEventListener("resize", () => render());
+  .then((d) => { DATA = d; const h = decodeURIComponent((location.hash.match(/strategy=([^&]+)/) || [])[1] || ""); if (h) SEL = h; render();
     // Hosted / served copies pick up new data on their own every 5 minutes (snapshots stay fixed).
     if (!window.DASHBOARD_DATA) setInterval(() => { if (document.hidden) return;
       load(SRC).then((n) => { if (n.generated !== DATA.generated) { DATA = n; render(); } }).catch(() => {}); }, 5 * 60 * 1000); })
-  .catch((e) => { $("main").innerHTML = `<div class="card">Could not load state/dashboard.json (${esc(e.message)}). Run <code>python -m autotrader pipeline</code> first.</div>`; });
+  .catch((e) => { $("#finding").textContent = "Couldn't load the results"; $("#finding-sub").textContent = `state/dashboard.json didn't load (${e.message}). Run python -m autotrader pipeline first.`; });
+}

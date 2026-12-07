@@ -4,47 +4,76 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Auto Trader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="viz-root">
-<header>
-  <div class="brand">Auto Trader</div>
-  <div id="badges" class="badges"></div>
+<header class="top">
+  <div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" rx="6" fill="currentColor"/><path d="M4 15l4-4 3 3 7-8" stroke="var(--hero)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Auto Trader</div>
+  <div id="chips" class="chips"></div>
   <div class="spacer"></div>
-  <div id="updated" class="muted"></div>
-  <button id="theme" class="btn" aria-label="Toggle dark mode">Theme</button>
+  <div id="updated" class="updated"></div>
 </header>
 
+<section class="hero band">
+  <div class="hero-in">
+    <div class="hero-text">
+      <h1 id="finding">Loading…</h1>
+      <p id="finding-sub" class="lede"></p>
+      <div class="goal"><div class="goal-head"><span>Goal: 10 strategies that pass every test</span><b id="goal-n"></b></div>
+        <div class="goal-track"><div id="goal-bar"></div></div></div>
+      <div id="kpis" class="kpis"></div>
+    </div>
+    <div class="hero-pic">
+      <div class="pic-title">Where the tested strategies drop out</div>
+      <div id="funnel" class="funnel"></div>
+    </div>
+  </div>
+</section>
+
 <main>
-  <section id="kpis" class="kpis"></section>
-
-  <section class="card">
-    <div class="card-head"><h2>Paper account equity</h2><span class="muted" id="acct-note"></span></div>
-    <div id="acct-chart" class="chart"></div>
+  <section class="block">
+    <div class="head"><h2>On paper right now</h2><p id="fwd-sub">Each passing strategy gets a 10% slice of the paper account. It has a check at 3 days, a review at 3 weeks and a final verdict at 2 months.</p></div>
+    <div id="forward" class="fcards"></div>
+    <div id="waiting"></div>
   </section>
 
-  <section class="card">
-    <div class="card-head"><h2>Strategy pipeline</h2>
-      <span class="muted">Candidates → backtest + Monte Carlo + black-day → 3-week paper forward test → approved</span></div>
-    <div id="board" class="board"></div>
+  <section class="block">
+    <div class="head"><h2>Where every strategy landed</h2><p>Each dot is one backtest. To pass, a strategy has to land in the shaded box (Sharpe at least 1, drawdown at most 20%) and then pass the Monte Carlo and crash tests. Click a dot to open it.</p></div>
+    <div class="legend" id="sc-legend"></div>
+    <div id="scatter" class="fig"></div>
   </section>
 
-  <section class="card">
-    <div class="card-head"><h2>Every strategy, every test</h2><span class="muted">Click a row (or any card above) to see how it did on each test</span></div>
-    <div id="compare"></div>
+  <section class="block">
+    <div class="head"><h2>All strategies</h2><p id="ex-sub"></p></div>
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Search by name, idea or ETF" aria-label="Search strategies">
+      <div id="filters" class="seg" role="tablist"></div>
+    </div>
+    <div id="explorer" class="scroll"></div>
+    <div id="pager" class="pager"></div>
   </section>
 
-  <div class="grid2">
-    <section class="card"><div class="card-head"><h2>Positions</h2></div><div id="positions"></div></section>
-    <section class="card"><div class="card-head"><h2>Combiner allocation</h2></div><div id="alloc"></div></section>
-  </div>
-  <div class="grid2">
-    <section class="card"><div class="card-head"><h2>Recent orders</h2></div><div id="orders"></div></section>
-    <section class="card"><div class="card-head"><h2>Risk guardrails</h2></div><div id="risk"></div></section>
-  </div>
-  <section class="card"><div class="card-head"><h2>Research log</h2><span class="muted">New strategy ideas found each day</span></div><div id="research"></div></section>
-  <section class="card"><div class="card-head"><h2>Forward-test rundowns</h2></div><div id="reports"></div></section>
+  <section class="block">
+    <div class="head"><h2>Paper account</h2><p id="acct-sub"></p></div>
+    <div class="grid2">
+      <div class="panel"><h3>Equity</h3><div id="acct-chart" class="chart"></div></div>
+      <div class="panel"><h3>Positions</h3><div id="positions" class="scroll"></div></div>
+      <div class="panel"><h3>How money is split</h3><div id="alloc"></div></div>
+      <div class="panel"><h3>Safety rules</h3><div id="risk"></div></div>
+    </div>
+    <div class="panel" style="margin-top:16px"><h3>Recent orders</h3><div id="orders" class="scroll"></div></div>
+  </section>
+
+  <section class="block">
+    <div class="head"><h2>Research feed</h2><p id="rs-sub">New ideas logged by the daily research and the idea generators.</p></div>
+    <div id="research" class="scroll"></div>
+    <div id="reports"></div>
+  </section>
 </main>
+<footer class="foot">Paper trading only. Past backtest results don't guarantee future returns.</footer>
 <div id="detail" class="overlay hidden"></div>
 <div id="tip" class="tip" role="tooltip"></div>
 <script src="app.js"></script>
