@@ -88,6 +88,9 @@ SRC = {
     "breadth_scaled": ("Keller & Keuning, 'Protective Asset Allocation' (2016): breadth-scaled exposure", "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2759734"),
     "stock_bond_corr_regime": ("Ilmanen, 'Stock-Bond Correlations' (J. Fixed Income 2003)", D + "10.3905/jfi.2003.319353"),
     "pairs_reversion": ("Gatev, Goetzmann & Rouwenhorst, 'Pairs Trading' (RFS 2006)", D + "10.1093/rfs/hhj020"),
+    "xs_ma_distance": ("Avramov, Kaplanski & Subrahmanyam, 'Moving Average Distance as a Predictor of Equity Returns' (Rev. Financial Economics 2021)", "https://ideas.repec.org/a/wly/revfec/v39y2021i2p127-145.html"),
+    "xs_low_max": ("Bali, Cakici & Whitelaw, 'Maxing Out: Stocks as Lotteries and the Cross-Section of Expected Returns' (JFE 2011)", "https://econpapers.repec.org/RePEc:eee:jfinec:v:99:y:2011:i:2:p:427-446"),
+    "cross_asset_tsmom": ("Pitkajarvi, Suominen & Vaittinen, 'Cross-asset signals and time series momentum' (JFE 2020)", "https://research.vu.nl/en/publications/cross-asset-signals-and-time-series-momentum/"),
 }
 WHY = {  # one-line economic reason per family
     "trend": "investors under-react to news, then herd, so trends persist for months",
@@ -354,6 +357,50 @@ for a, b in PAIRS:
         {"a": a, "b": b}, [], f"pair_{a.lower()}_{b.lower()}", 2, symbols=[a, b])
     add("pairs_reversion", "", f"Long-only {a}/{b} pair: buy whichever leg is 2 std cheap on the 20-day ratio z-score until it reverts",
         {"a": a, "b": b, "long_only": True}, [], f"pairlong_{a.lower()}_{b.lower()}", 2, symbols=[a, b])
+
+# ---------------- added 2026-12-08: moving-average distance, MAX (lottery) effect, cross-asset TSMOM
+SMALL = ("faber5", "factors", "commod", "style")
+for uni, prio in [("sectors", 1), ("countries", 1), ("multi", 1), ("global_eq", 2), ("industries", 2), ("style", 3),
+                  ("factors", 3), ("bonds", 3), ("commod", 3), ("faber5", 2)]:
+    k = 2 if uni in SMALL else 3
+    add("xs_ma_distance", uni, f"Hold the top {k} by 21-day/200-day moving-average ratio (only if above 1), monthly",
+        {"top_k": k}, [], "mad", prio)
+    add("xs_low_max", uni, f"Hold the {k} ETFs with the smallest biggest-one-day-gain over the last month (avoid lottery-like ETFs), monthly",
+        {"top_k": k}, [], "lowmax", prio + 1)
+for uni in ("sectors", "countries", "multi"):
+    add("xs_ma_distance", uni, "Top 3 by 21-day/200-day moving-average ratio, no absolute filter, monthly",
+        {"abs_filter": False}, [], "mad_rel", 2)
+    add("xs_ma_distance", uni, "Top 3 by 10-day/200-day moving-average ratio (only if above 1), monthly",
+        {"short": 10}, [], "mad10", 2)
+    add("xs_ma_distance", uni, "Top 3 by 21-day/100-day moving-average ratio (only if above 1), monthly",
+        {"long": 100}, [], "mad100", 3)
+    add("xs_ma_distance", uni, "Top 3 by 21-day/200-day moving-average ratio (only if above 1), weekly",
+        {"freq": "W"}, [], "mad", 2, tag="wk")
+    add("xs_ma_distance", uni, "Top 3 by 21-day/200-day moving-average ratio (only if above 1), monthly",
+        {}, ["vol_target"], "mad", 2)
+    add("xs_low_max", uni, "Hold the 3 lowest-MAX ETFs (smallest best day last month) among those above their 200-day, monthly",
+        {"trend": 200}, [], "lowmax_trend", 2)
+    add("xs_low_max", uni, "Hold the 3 lowest-MAX ETFs (smallest best day last month), monthly",
+        {}, ["market_trend"], "lowmax", 3)
+for uni in ("multi", "global_eq"):
+    risky = [x for x in U[uni] if x not in ("IEF", "SHY", "TLT")]
+    syms = list(dict.fromkeys(U[uni] + ["IEF"]))
+    add("xs_ma_distance", uni, "Top 3 by 21/200-day moving-average ratio; slots without a ratio above 1 go to IEF",
+        {"risky": risky, "safe": ["IEF"]}, [], "mad_safe", 1, symbols=syms)
+CA = [(["SPY"], "IEF"), (["SPY"], "TLT"), (["QQQ"], "IEF"), (["IWM"], "IEF"), (["EFA"], "IEF"), (["EEM"], "IEF"),
+      (["SPY", "EFA", "EEM"], "IEF"), (["SPY", "QQQ", "IWM"], "TLT")]
+for eqs, bond in CA:
+    tag = "_".join(x.lower() for x in eqs) + "_" + bond.lower()
+    for n, prio in [(252, 1), (126, 2), (63, 3)]:
+        add("cross_asset_tsmom", "", f"Hold {'/'.join(eqs)} only while both stocks and {bond} beat cash over {n} days; hold {bond} when bonds are up and stocks down; else SHY (monthly)",
+            {"equities": eqs, "bond": bond, "cash": "SHY", "n": n}, [], f"xtsmom_{tag}_{n}", prio,
+            symbols=list(dict.fromkeys(eqs + [bond, "SHY"])))
+    add("cross_asset_tsmom", "", f"Cross-asset time-series momentum on {'/'.join(eqs)} and {bond} (12-month signals), weekly rebalancing",
+        {"equities": eqs, "bond": bond, "cash": "SHY", "n": 252, "freq": "W"}, [], f"xtsmom_{tag}_252", 2,
+        symbols=list(dict.fromkeys(eqs + [bond, "SHY"])), tag="wk")
+    add("cross_asset_tsmom", "", f"Cross-asset time-series momentum on {'/'.join(eqs)} and {bond} (12-month signals)",
+        {"equities": eqs, "bond": bond, "cash": "SHY", "n": 252}, ["vol_target"], f"xtsmom_{tag}_252", 2,
+        symbols=list(dict.fromkeys(eqs + [bond, "SHY"])))
 
 
 def main(limit: int = 1000):

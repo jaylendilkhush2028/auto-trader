@@ -525,6 +525,23 @@ def xs_momentum_trend_gate(d, n=126, top_k=3, freq="M", gate="SPY", gate_n=200, 
 
 
 @family
+def xs_ma_distance(d, short=21, long=200, top_k=3, freq="M", abs_filter=True, safe=None, risky=None):
+    """Avramov-Kaplanski-Subrahmanyam MAD: rank on short/long moving-average ratio (21d/200d).
+    Investors anchor on the long average and under-react, so a wide gap keeps drifting."""
+    mad = _sma(d.close, short) / _sma(d.close, long)
+    return _rotate(d, mad, top_k, freq, (mad > 1) if abs_filter else None, safe, risky)
+
+
+@family
+def xs_low_max(d, n=21, top_k=3, freq="M", trend=0, safe=None, risky=None):
+    """Bali-Cakici-Whitelaw MAX effect: lottery-like assets (biggest single-day jump last month)
+    are overpriced and lag; hold the ones with the smallest maximum daily return."""
+    mx = d.close.pct_change().rolling(n, min_periods=n).max()
+    ok = _trend_ok(d, trend) if trend else None
+    return _rotate(d, -mx, top_k, freq, ok, safe, risky)
+
+
+@family
 def generalized_momentum(d, top_k=3, n=84, wr=1.0, wv=0.5, wc=0.5, freq="M", safe=None, risky=None):
     """Keller FAA: rank on momentum (high), volatility (low) and average correlation (low)."""
     c = d.close
@@ -669,6 +686,33 @@ def relative_strength_switch(d, a="SPY", b="TLT", n=63, freq="W", abs_filter=Fal
         for x in s:
             w[x] = neg.astype(float) / len(s)
     return _rebalance(w.where(ra.notna() & rb.notna(), 0.0, axis=0), freq)
+
+
+@family
+def cross_asset_tsmom(d, equities=("SPY",), bond="IEF", cash="SHY", n=252, freq="M"):
+    """Pitkajarvi-Suominen-Vaittinen (JFE 2020): hold stocks only when both the stock and bond
+    trailing excess returns are positive; hold bonds only when bonds are up and stocks are down.
+    Each sleeve not invested sits in cash. Equal sleeves: each equity and the bond."""
+    eqs = [x for x in equities if x in d.close.columns]
+    rf = _ret(d.close[cash], n) if cash in d.close.columns else 0.0
+    xb = _ret(d.close[bond], n) - rf
+    w = pd.DataFrame(0.0, index=d.close.index, columns=d.close.columns)
+    sleeve = 1.0 / (len(eqs) + 1)
+    eq_down_any = pd.Series(False, index=d.close.index)
+    for e in eqs:
+        xe = _ret(d.close[e], n) - rf
+        on = (xe > 0) & (xb > 0)
+        w[e] = on.astype(float) * sleeve
+        eq_down_any |= (xe < 0)
+        if cash in w.columns:
+            w[cash] += (~on & xe.notna() & xb.notna()).astype(float) * sleeve
+    # bond sleeve: bond up and (any / the) equity market down
+    bon = (xb > 0) & eq_down_any
+    w[bond] = w[bond] + bon.astype(float) * sleeve
+    if cash in w.columns:
+        w[cash] += (~bon & xb.notna()).astype(float) * sleeve
+    w = w.where(xb.notna(), 0.0, axis=0)
+    return _rebalance(w, freq)
 
 
 @family

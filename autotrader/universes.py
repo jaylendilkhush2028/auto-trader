@@ -36,10 +36,10 @@ KIND = {f: k for k, fs in {
             "month_end_rebalance_flow", "fomc_cycle"],
     "xs": ["same_month_seasonality", "xs_momentum", "xs_riskadj_momentum", "xs_13612w", "xs_low_vol",
            "xs_reversal", "xs_52w_high", "xs_frog_in_pan", "xs_residual_momentum", "xs_long_term_reversal",
-           "xs_momentum_acceleration", "xs_momentum_trend_gate", "generalized_momentum", "protective_aa",
+           "xs_momentum_acceleration", "xs_momentum_trend_gate", "xs_ma_distance", "xs_low_max", "generalized_momentum", "protective_aa",
            "vigilant_aa", "canary_aa", "risk_parity_trend", "min_variance_trend"],
     "regime": ["relative_strength_switch", "ratio_regime", "lead_lag", "vol_regime", "trend_and_vol",
-               "breadth_regime", "breadth_scaled", "stock_bond_corr_regime"],
+               "breadth_regime", "breadth_scaled", "stock_bond_corr_regime", "cross_asset_tsmom"],
     "pairs": ["pairs_reversion"]}.items() for f in fs}
 
 
