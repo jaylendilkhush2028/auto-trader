@@ -134,7 +134,23 @@ def main(argv=None):
         from . import dashboard_data
         from .config import ROOT
         dashboard_data.build()
-        h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT))
+
+        class Handler(http.server.SimpleHTTPRequestHandler):
+            def do_GET(self):  # details/<name>.json come from memory, not from files in state/
+                path = self.path.split("?")[0]
+                if path.startswith("/state/details/") and path.endswith(".json"):
+                    from urllib.parse import unquote
+                    d = dashboard_data.detail(unquote(path[len("/state/details/"):-5]))
+                    body = json.dumps(d, default=str).encode() if d else b"{}"
+                    self.send_response(200 if d else 404)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+                super().do_GET()
+
+        h = functools.partial(Handler, directory=str(ROOT))
         print(f"Dashboard: http://localhost:{a.port}/dashboard/")
         http.server.ThreadingHTTPServer(("127.0.0.1", a.port), h).serve_forever()
     elif a.cmd == "kill":

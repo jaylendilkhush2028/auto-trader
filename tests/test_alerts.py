@@ -92,6 +92,23 @@ def test_site_build(tmp_state):
     assert "strategies" in json.loads((out / "dashboard.json").read_text())
 
 
+def test_trimmed_strategies_get_detail_files(tmp_state, monkeypatch):
+    """Rejects summarised in dashboard.json keep their full charts in details/<name>.json."""
+    from pathlib import Path
+
+    from autotrader import dashboard_data
+    monkeypatch.setattr(dashboard_data, "KEEP_FULL_REJECTED", 0)
+    out = Path(dashboard_data.site())
+    rows = json.loads((out / "dashboard.json").read_text())["strategies"]
+    trimmed = [r for r in rows if r.get("details")]
+    assert trimmed
+    for r in trimmed:
+        assert r["equity"] == {}
+        full = json.loads((out / "details" / dashboard_data.detail_filename(r["name"])).read_text())
+        assert full["name"] == r["name"] and "details" not in full
+        assert dashboard_data.detail(r["name"])["name"] == r["name"]
+
+
 def test_email_channel(sent, monkeypatch):
     mails = []
     monkeypatch.setattr(alerts, "_email", lambda subj, body: mails.append((subj, body)))

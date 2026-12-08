@@ -103,9 +103,27 @@ addEventListener("keydown", (e) => {
   }
 });
 
+// dashboard.json only summarises most rejected strategies; their full results live in details/<name>.json
+const DETAIL = new Map();  // name -> "loading" | "missing" | full entry
+const detailUrl = (name) => SRC.replace(/dashboard\.json$/, "details/" + name.replace(/[^A-Za-z0-9_-]/g, "") + ".json");
+function withDetail(s) {
+  if (!s.details) return s;
+  const d = DETAIL.get(s.name);
+  if (d && typeof d === "object") return { ...s, ...d, details: false };
+  if (!d) {
+    DETAIL.set(s.name, "loading");
+    (window.DASHBOARD_DATA ? Promise.reject(new Error("snapshot")) : load(detailUrl(s.name)))
+      .then((full) => { DETAIL.set(s.name, full && full.name ? full : "missing"); })
+      .catch(() => DETAIL.set(s.name, "missing"))
+      .finally(() => { if (SEL === s.name) renderDetail(); });
+  }
+  return s;
+}
+
 function renderDetail() {
-  const el = $("#detail"), s = DATA.strategies.find((x) => x.name === SEL);
-  if (!s) { el.classList.add("hidden"); document.body.classList.remove("modal-open"); return; }
+  const el = $("#detail"), s0 = DATA.strategies.find((x) => x.name === SEL);
+  if (!s0) { el.classList.add("hidden"); document.body.classList.remove("modal-open"); return; }
+  const s = withDetail(s0), dstate = s.details ? DETAIL.get(s.name) : null;
   el.classList.remove("hidden"); document.body.classList.add("modal-open");
   const b = s.backtest || {}, mc = s.monte_carlo || {}, bd = s.black_day || {}, th = DATA.config.thresholds, fw = s.forward || {}, lv = s.live || fw.live || {};
   const c1 = css("--series-1"), cb = css("--bench"), m = s.meta || {};
@@ -130,6 +148,8 @@ function renderDetail() {
     <p>${esc(m.description)}</p>
     <div class="muted">Source: ${esc(m.source)}${(s.research || []).map((r) => r.url ? ` · <a href="${esc(r.url)}" target="_blank" rel="noopener">read the paper</a>` : "").join("")}
       · Trades ${esc((m.symbols || []).join(", "))}${s.tested_at ? " · Last tested " + esc(s.tested_at.slice(0, 16).replace("T", " ")) : ""}</div>
+    ${dstate === "loading" ? '<div class="empty">Loading the full backtest, Monte Carlo and black-day results…</div>'
+      : dstate === "missing" ? '<div class="empty">This copy of the dashboard only has the summary numbers for this strategy. The live dashboard (or <code>python -m autotrader serve</code>) shows its full charts.</div>' : ""}
     <div class="tiles">${TESTS.map(tile).join("")}</div>
 
     <section id="sec-backtest"><h3 class="sec">1 · Backtest ${verdict(testState(s, "backtest"))}</h3>
@@ -425,7 +445,7 @@ let SRC = "../state/dashboard.json";
   .then((d) => { DATA = d; const h = decodeURIComponent((location.hash.match(/strategy=([^&]+)/) || [])[1] || ""); if (h) SEL = h; render();
     // Hosted / served copies pick up new data on their own every 5 minutes (snapshots stay fixed).
     if (!window.DASHBOARD_DATA) setInterval(() => { if (document.hidden) return;
-      load(SRC).then((n) => { if (n.generated !== DATA.generated) { DATA = n; render(); } }).catch(() => {}); }, 5 * 60 * 1000); })
+      load(SRC).then((n) => { if (n.generated !== DATA.generated) { DATA = n; DETAIL.clear(); render(); } }).catch(() => {}); }, 5 * 60 * 1000); })
   .catch((e) => { $("#finding").textContent = "Couldn't load the results"; $("#finding-sub").textContent = `state/dashboard.json didn't load (${e.message}). Run python -m autotrader pipeline first.`; });
 
 // ---- strategy network ---------------------------------------------------------

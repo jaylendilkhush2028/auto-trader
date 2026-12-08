@@ -8,6 +8,8 @@ from .config import ROOT, settings
 from .strategy import discover
 
 KEEP_FULL_REJECTED = 30
+DETAILS_DIR = "details"  # per-strategy detail files, next to dashboard.json, loaded when a strategy is opened
+_FULL: dict[str, dict] = {}  # full entries of the strategies trimmed from the last build (for `serve` / `site`)
 
 
 def _source(s) -> dict:
@@ -61,11 +63,16 @@ def build() -> dict:
             "dsr": rec.get("dsr"), "luck_flag": rec.get("luck_flag", False),
             "forward_warning": rec.get("forward_warning", False),
         })
-    # With hundreds of backlog tests, keep full charts only for live stages and the best rejects
+    # With hundreds of backlog tests, dashboard.json keeps full charts only for live stages and the best
+    # rejects; every other strategy keeps summary numbers there, and its full results (curves, Monte Carlo,
+    # black-day, trades, code) go to details/<name>.json, which the dashboard loads when it's opened.
     rej = sorted((x for x in strategies if x["stage"] == "rejected"),
                  key=lambda x: x["backtest"].get("sharpe", 0) or 0, reverse=True)
     keep_bt = ("sharpe", "cagr", "max_drawdown", "trades", "total_return", "years", "worst_day")
+    _FULL.clear()
     for x in rej[KEEP_FULL_REJECTED:]:
+        _FULL[x["name"]] = dict(x)
+        x["details"] = True
         x.update(equity={}, trades_recent=[], live_history=[], regime_perf={}, history=[], yearly={},
                  monte_carlo={k: x["monte_carlo"].get(k) for k in ("profitable_pct", "within_dd_pct") if k in x["monte_carlo"]},
                  black_day={"passed": x["black_day"].get("passed")} if x["black_day"] else {},
@@ -86,6 +93,8 @@ def build() -> dict:
         st = stage_by_name.get(r.get("name"))
         if st:
             st.setdefault("research", []).append({k: r.get(k) for k in ("date", "summary", "source", "url")})
+            if st.get("details"):
+                _FULL[st["name"]]["research"] = st["research"]
             r["status"] = {"candidates": "waiting to be tested", "forward_test": "forward testing",
                            "approved": "approved", "rejected": "rejected"}[st["stage"]]
     reports = sorted(p.name for p in (ROOT / "reports").glob("*.md"))
@@ -107,6 +116,29 @@ def build() -> dict:
     return out
 
 
+def detail(name: str) -> dict | None:
+    """Full results of one strategy that dashboard.json only summarises (None if it isn't trimmed)."""
+    if not _FULL:
+        build()
+    return _FULL.get(name)
+
+
+def detail_filename(name: str) -> str:
+    return "".join(c for c in name if c.isalnum() or c in "_-") + ".json"
+
+
+def write_details(folder) -> int:
+    """Write details/<name>.json for every trimmed strategy into folder; returns how many."""
+    import shutil
+    from pathlib import Path
+    d = Path(folder) / DETAILS_DIR
+    shutil.rmtree(d, ignore_errors=True)
+    d.mkdir(parents=True)
+    for name, x in _FULL.items():
+        (d / detail_filename(name)).write_text(json.dumps(x, separators=(",", ":"), default=str))
+    return len(_FULL)
+
+
 def snapshot() -> str:
     """One HTML file with CSS, JS and data inlined (for sharing without running a server)."""
     d = ROOT / "dashboard"
@@ -123,12 +155,13 @@ def snapshot() -> str:
 
 
 def site() -> str:
-    """dist/site/: index.html + app.js + style.css + dashboard.json, ready for a static host."""
+    """dist/site/: index.html + app.js + style.css + dashboard.json + details/, ready for a static host."""
     import shutil
     out = ROOT / "dist" / "site"
     out.mkdir(parents=True, exist_ok=True)
     for f in ("index.html", "app.js", "style.css"):
         shutil.copy(ROOT / "dashboard" / f, out / f)
     (out / "dashboard.json").write_text(json.dumps(build()))
-    (out / "_headers").write_text("/*\n  X-Robots-Tag: noindex\n/dashboard.json\n  Cache-Control: no-store\n")
+    write_details(out)
+    (out / "_headers").write_text("/*\n  X-Robots-Tag: noindex\n/dashboard.json\n  Cache-Control: no-store\n/details/*\n  Cache-Control: no-cache\n")
     return str(out)
