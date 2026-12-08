@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T06:33:29Z",
+ "generated": "2026-12-08T06:51:50Z",
  "config": {
   "capital": 100000,
   "paper": true,
@@ -34,7 +34,7 @@
   }
  },
  "account": {
-  "at": "2026-12-08T06:33:27Z",
+  "at": "2026-12-08T06:51:48Z",
   "account": {
    "equity": 100000.0,
    "last_equity": 100000.0,
@@ -131,7 +131,7 @@
    }
   },
   "last_run": {
-   "at": "2026-12-08T06:33:26Z",
+   "at": "2026-12-08T06:51:48Z",
    "orders": [],
    "notes": [
     "skipped: market closed"
