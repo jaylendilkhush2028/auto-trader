@@ -17,6 +17,7 @@ def main(argv=None):
     ip.add_argument("--loop", action="store_true", help="stay up and run once per bar until the close")
     ip.add_argument("--forever", action="store_true", help="run every market day (for your own computer)")
     ip.add_argument("--sync", action="store_true", help="pull from / push accounts to GitHub around each pass")
+    sub.add_parser("intraday-seed", help="write the intraday rule seeds that don't exist yet into candidates/")
     bp = sub.add_parser("backtest", help="test one strategy file without moving it")
     bp.add_argument("path")
     qp = sub.add_parser("queue", help="move the next backlog ideas into strategies/candidates/")
@@ -52,6 +53,9 @@ def main(argv=None):
         print(json.dumps(summary, indent=1))
         alerts.safe(alerts.after_pipeline, summary)
         dashboard_data.build()
+    elif a.cmd == "intraday-seed":
+        from . import intraday_rules
+        print(json.dumps(intraday_rules.seed(), indent=1))
     elif a.cmd == "intraday":
         from . import intraday_live
         if a.forever:
