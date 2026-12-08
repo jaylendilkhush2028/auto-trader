@@ -53,6 +53,16 @@ jobs:
       - name: Build site
         if: steps.host.outputs.host != 'none'
         run: python -m autotrader site
+      - name: Check Cloudflare credentials
+        if: steps.host.outputs.host == 'cloudflare'
+        run: |
+          echo "account id length: ${#CLOUDFLARE_ACCOUNT_ID} (should be 32)"
+          echo "$CLOUDFLARE_ACCOUNT_ID" | grep -Eq '^[0-9a-f]{32}$' && echo "account id format: ok" || echo "::warning::account id is not 32 lowercase hex characters"
+          api() { curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4$1"; }
+          echo "user token verify:";    api /user/tokens/verify | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d.get("success"), [e.get("code") for e in d.get("errors",[])], (d.get("result") or {}).get("status"))'
+          echo "account token verify:"; api "/accounts/$CLOUDFLARE_ACCOUNT_ID/tokens/verify" | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d.get("success"), [e.get("code") for e in d.get("errors",[])], (d.get("result") or {}).get("status"))'
+          echo "accounts visible to token:"; api /accounts | python3 -c 'import sys,json; d=json.load(sys.stdin); r=d.get("result") or []; print(d.get("success"), len(r), "match" if any(a.get("id")==sys.argv[1] for a in r) else "no match", [e.get("code") for e in d.get("errors",[])])' "$CLOUDFLARE_ACCOUNT_ID"
+          echo "workers subdomain:"; api "/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d.get("success"), [ (e.get("code"), e.get("message")) for e in d.get("errors",[])], (d.get("result") or {}).get("subdomain"))'
       - name: Deploy to Cloudflare (Workers static assets)
         # Cloudflare's Pages API isn't available on this account (error 7003), so the site is
         # published as an assets-only Worker at https://<PAGES_PROJECT>.<subdomain>.workers.dev
