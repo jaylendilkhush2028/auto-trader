@@ -47,6 +47,9 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
   reported. Bar P&L is compounded into daily returns, so every test and threshold is the same as daily.
 - Data: Alpaca SIP bars back to 2016 with keys; without keys Yahoo (~2 years hourly, 60 days 5-30m, 7 days 1m),
   cached and merged. An intraday idea whose only failure is the 5-year history rule waits in candidates.
+- Reusable intraday rules live in `autotrader/intraday_rules.py` (momentum_last, noise_area, orb, periodicity,
+  overnight_hold, gap_fade, vwap_trend). Add a variant to `SEEDS` and run `python -m autotrader intraday-seed`
+  (writes `strategies/candidates/id_*.py` + research log lines; skips names already in any stage).
 - Forward tests: `python -m autotrader intraday` (hourly Actions workflow `intraday.yml`). Minute strategies run on
   Jaylen's own computer: `python -m autotrader intraday --forever --sync` (setup: `docs/intraday-runner-setup.md`);
   repo variable `INTRADAY_RUNNER=local` turns the Actions job off so only one writer updates
