@@ -1,0 +1,17 @@
+"""Backlog idea #1880 (stock_bond_corr_regime). Generated from research/backlog.jsonl.
+
+60/40 SPY/TLT while their 63-day correlation is negative; otherwise half in each only if above its 200-day on  | mutation: add overlay (half size in high-volatility markets) | mutation: n 63 -> 94 | mutation: n 94 -> 47.
+Why it might work: other markets (credit, bonds, breadth, volatility) signal risk before stocks fall.
+"""
+from autotrader.families import BacklogStrategy
+
+
+class Idea(BacklogStrategy):
+    backlog_id = 1880
+    family = "stock_bond_corr_regime"
+    description = "60/40 SPY/TLT while their 63-day correlation is negative; otherwise half in each only if above its 200-day on  | mutation: add overlay (half size in high-volatility markets) | mutation: n 63 -> 94 | mutation: n 94 -> 47."
+    source = "Ilmanen, 'Stock-Bond Correlations' (J. Fixed Income 2003) https://doi.org/10.3905/jfi.2003.319353"
+    symbols = ["SPY", "TLT"]
+    trade_symbols = []
+    params = {'eq': 'SPY', 'bond': 'TLT', 'n': 47}
+    overlays = ['crash_vol']
