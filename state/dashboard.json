@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T03:32:03Z",
+ "generated": "2026-12-08T06:33:29Z",
  "config": {
   "capital": 100000,
   "paper": true,
@@ -34,12 +34,16 @@
   }
  },
  "account": {
-  "at": "2026-12-07T21:20:38Z",
+  "at": "2026-12-08T06:33:27Z",
   "account": {
-   "equity": 100000,
-   "last_equity": 100000,
+   "equity": 100000.0,
+   "last_equity": 100000.0,
+   "cash": 100000.0,
+   "buying_power": 400000.0,
+   "status": "AccountStatus.ACTIVE",
    "paper": true,
-   "simulated": true
+   "trading_blocked": false,
+   "simulated": false
   },
   "regime": {
    "regime": "bear_volatile",
@@ -127,34 +131,26 @@
    }
   },
   "last_run": {
-   "at": "2026-12-07T21:20:28Z",
+   "at": "2026-12-08T06:33:26Z",
    "orders": [],
    "notes": [
-    "no Alpaca keys: virtual accounts only (no broker orders)"
+    "skipped: market closed"
    ],
-   "dry_run": false,
-   "allocation": {
-    "weights": {},
-    "benched": {},
-    "notes": [
-     "no approved strategies yet"
-    ]
-   },
-   "targets": {},
-   "virtual_accounts": {
-    "evo1004_evo970_evo937_ratio_xli_xlu_50_qqq": 99986.57,
-    "evo842_sbcorr_qqq_tlt": 99983.7,
-    "evo850_breadth_scaled_countries": 99982.14,
-    "evo862_ratio_iwm_spy_50_spy_mt": 99993.28,
-    "evo891_lead_hyg_20": 99978.29
-   }
+   "dry_run": false
   },
   "kill": {
    "killed": false,
    "reason": ""
-  }
+  },
+  "positions": {},
+  "orders": []
  },
- "equity_history": [],
+ "equity_history": [
+  {
+   "date": "2026-12-08",
+   "equity": 100000.0
+  }
+ ],
  "kill": {
   "killed": false,
   "reason": ""
