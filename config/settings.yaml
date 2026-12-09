@@ -98,6 +98,11 @@ research_queue:
   # Testing mix (Jaylen, 2026-12-09): each batch is about 1/3 minute-bar (1m/5m/15m), 1/3 hourly (30m/1h) and
   # 1/3 daily/weekly/monthly ideas; autogen refills each third separately.
   mix: {daily: 1, hourly: 1, minute: 1}
+  # Idea space (Jaylen, 2026-12-09: "up to a million strats ... take the top 10k most common, slightly adjust ...
+  # always new ideas, not recycled"): autotrader/ideaspace.py crosses every published rule with markets, settings,
+  # exits and bar sizes (millions of ideas). Each run queues per_run never-tested ones (split by the mix): the
+  # top_common most common first, then slight adjustments of the best. Paused while max_queued ideas are queued.
+  idea_space: {per_run: 600, top_common: 10000, max_queued: 20000}
   # Leveraged ETFs (SSO/QLD = 2x, UPRO/TQQQ = 3x) appear in some backlog ideas. Ideas whose leverage is
   # above this stay queued and are skipped. Jaylen, 2026-12-09: allow 2x and 3x.
   max_etf_leverage: 3

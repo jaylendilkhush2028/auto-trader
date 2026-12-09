@@ -73,6 +73,13 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
   `network.proposals_per_run` equal-risk blends of two tested ideas (Sharpe >= 0.6, different rules, correlation <= 0.3),
   ranked by estimated blend Sharpe; names start `net`, `origin: "network"`. Writes `state/network.json`. Not a gate.
 
+- Idea space (`autotrader/ideaspace.py`, Jaylen 2026-12-09: "up to a million strats ... top 10k most common, slightly
+  adjust ... never recycled"): every published base rule (backlog + archive seeds) x markets x one setting step/option
+  x exit overlays x bar sizes (~22M ideas). Each run `draw()` queues `research_queue.idea_space.per_run` never-tested
+  ideas (`ix*` names, origin "ideaspace", priority 3) split by the mix: the 10k most common first (rules take turns),
+  then slight adjustments of the best bases; max 1/8 of a bucket per rule. Dedupe by signature against backlog,
+  archive and laptop results. The MacBook tester draws half its own new ideas from it.
+
 ## Intraday strategies (hourly / minute)
 - Set `timeframe = "1h"` (or "30m", "15m", "5m", "1m") on a strategy; `data` then holds regular-hours bars
   in New York time. Helpers (session open, previous close, VWAP, last-bar mask) are in `autotrader/intraday.py`.

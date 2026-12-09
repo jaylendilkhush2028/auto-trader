@@ -50,6 +50,8 @@ def market():
 def test_rule_no_lookahead_and_capped(market, fam, syms, params):
     m, cut, trunc = market
     assert fam in FAMILIES
+    if fam == "wf_model":
+        pytest.importorskip("sklearn")   # in requirements.txt; a local checkout may not have installed it yet
     full, part = compute(m, fam, syms, params, []), compute(trunc, fam, syms, params, [])
     assert np.allclose(full.loc[:cut].iloc[:-1].values, part.iloc[:-1].values), "looks ahead"
     assert (full.abs().sum(axis=1) <= 1 + 1e-9).all()
