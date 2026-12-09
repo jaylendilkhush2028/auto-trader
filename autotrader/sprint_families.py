@@ -15,7 +15,7 @@ import random
 import numpy as np
 import pandas as pd
 
-from .families import _rebalance, _sma, family
+from .families import _rebalance, _sma, _top_k, family
 
 NEW_CATEGORIES: dict[str, dict] = {}
 SAMPLERS: dict[str, callable] = {}
@@ -208,3 +208,75 @@ NEW_CATEGORIES["serial_correlation_regime"] = {
               "from century-long U.S. data' (J. Empirical Finance 2011); Lo & MacKinlay (1988) variance ratio",
     "url": "https://ideas.repec.org/a/eee/empfin/v18y2011i5p868-879.html"}
 SAMPLERS["autocorr_switch"] = _sample_autocorr_switch
+
+
+# ---------------------------------------------------------------- sprint 4 (2026-12-09): dispersion-gated rotation
+
+def sector_dispersion(rets: pd.DataFrame, n: int) -> pd.Series:
+    """Cross-sectional return dispersion: each day's standard deviation of the members' returns across the
+    members, averaged over the last n days. Uses returns up to t only."""
+    return rets.std(axis=1, ddof=0).where(rets.notna().all(axis=1)).rolling(n, min_periods=n).mean()
+
+
+@family
+def dispersion_rotation(d, members=tuple(SECTORS), risk_on="SPY", risk_off="IEF", disp_n=21, lookback=504,
+                        q=0.5, mom_n=126, skip=0, top_k=3, high_mode="index", rev_n=252, freq="M"):
+    """Sector momentum only when it tends to work. When sector return dispersion (`sector_dispersion`, n-day
+    average) is at or below its own q-quantile over the last `lookback` days, hold the top_k members by
+    mom_n-day return (skipping the last `skip` days), equal weight. When dispersion is high, momentum crashes
+    and reversals are more likely, so high_mode decides: "index" holds risk_on, "reversal" holds the bottom
+    top_k members by rev_n-day return, "off" holds risk_off ("cash" = flat)."""
+    mem = [m for m in members if m in d.close.columns]
+    c = d.close[mem]
+    disp = sector_dispersion(c.pct_change(), int(disp_n))
+    thr = disp.rolling(int(lookback), min_periods=int(lookback) // 2).quantile(q)
+    low = (disp <= thr).to_numpy()
+    ok = (disp.notna() & thr.notna()).to_numpy()
+    mom = c.shift(int(skip)).pct_change(int(mom_n))
+    k = max(1, min(int(top_k), len(mem)))
+    pick_mom = _top_k(mom, k).astype(float) / k
+    w = pd.DataFrame(0.0, index=d.close.index, columns=d.close.columns)
+    use_mom = ok & low & (pick_mom.sum(axis=1) > 0.99).to_numpy()
+    w[mem] = pick_mom.where(pd.Series(use_mom, index=c.index), 0.0, axis=0)
+    hi = ok & ~low
+    if high_mode == "reversal":
+        pick_rev = _top_k(c.pct_change(int(rev_n)), k, ascending=True).astype(float) / k
+        full = (pick_rev.sum(axis=1) > 0.99).to_numpy()
+        w[mem] = w[mem] + pick_rev.where(pd.Series(hi & full, index=c.index), 0.0, axis=0)
+    elif high_mode == "index":
+        w[risk_on] = w[risk_on] + np.where(hi, 1.0, 0.0)
+    elif risk_off != "cash" and risk_off in w.columns:
+        w[risk_off] = w[risk_off] + np.where(hi, 1.0, 0.0)
+    return _rebalance(w, freq) if freq != "D" else w
+
+
+def _sample_dispersion_rotation(rng: random.Random) -> dict:
+    mode = rng.choice(["index", "reversal", "off"])
+    on, off = rng.choice(RISK_ON), rng.choice(RISK_OFF)
+    params = {"members": SECTORS, "risk_on": on, "risk_off": off,
+              "disp_n": rng.choice([5, 10, 21, 42, 63]), "lookback": rng.choice([252, 504, 756, 1260]),
+              "q": rng.choice([0.3, 0.4, 0.5, 0.6, 0.7, 0.8]), "mom_n": rng.choice([21, 63, 126, 189, 252]),
+              "skip": rng.choice([0, 0, 5, 21]), "top_k": rng.choice([1, 2, 3, 4]), "high_mode": mode,
+              "rev_n": rng.choice([126, 252, 504]), "freq": rng.choice(["W", "M", "M"])}
+    trade = list(SECTORS)
+    if mode == "index":
+        trade.append(on)
+    elif mode == "off" and off != "cash":
+        trade.append(off)
+    trade = list(dict.fromkeys(trade))
+    overlays = ["vol_target"] if rng.random() < 0.25 else []
+    syms = list(dict.fromkeys(SECTORS + trade + ["SPY"]))
+    return {"family": "dispersion_rotation", "symbols": syms, "trade_symbols": trade, "params": params,
+            "overlays": overlays}
+
+
+NEW_CATEGORIES["dispersion_gated_rotation"] = {
+    "families": ["dispersion_rotation"], "sprint": 4, "added": "2026-12-09",
+    "summary": "Rotate into the strongest sectors only when sector returns are bunched together (low cross-"
+               "sectional dispersion); when dispersion is high, hold the index, buy the laggards, or step aside.",
+    "why": "momentum pays when dispersion is low and tends to crash or reverse when dispersion spikes, so "
+           "gating sector momentum by dispersion should keep its gains and skip its worst spells",
+    "source": "Stivers & Sun, 'Cross-sectional return dispersion and time variation in value and momentum "
+              "premiums' (J. Financial and Quantitative Analysis 2010)",
+    "url": "https://doi.org/10.1017/S0022109010000384"}
+SAMPLERS["dispersion_rotation"] = _sample_dispersion_rotation
