@@ -342,3 +342,68 @@ NEW_CATEGORIES["market_illiquidity"] = {
               "(J. Financial Markets 2002)",
     "url": "https://doi.org/10.1016/S1386-4181(01)00024-6"}
 SAMPLERS["amihud_regime"] = _sample_amihud_regime
+
+
+# ---------------------------------------------------------------- sprint 6 (2026-12-09): volume-return dynamics
+
+def abnormal_volume(volume: pd.Series, k: int, n: int) -> pd.Series:
+    """Volume of the last k days relative to the n days before them (1 = normal, 2 = twice the usual).
+    The baseline window ends k days back, so the recent burst does not dilute its own yardstick."""
+    v = volume.where(volume > 0)
+    recent = v.rolling(int(k), min_periods=int(k)).mean()
+    base = v.shift(int(k)).rolling(int(n), min_periods=int(n) // 2).mean()
+    return recent / base
+
+
+@family
+def volume_reversal(d, gauge="SPY", risk_on="SPY", risk_off="IEF", k=1, vol_n=50, hi=1.5, lo=0.9, move=0.0,
+                    mode="dip", hold=5, trend=0, freq="D"):
+    """Read the market's k-day move together with the volume behind it (Campbell-Grossman-Wang 1993,
+    Llorente-Michaely-Saar-Wang 2002): a drop on unusually HIGH volume is mostly forced/liquidity selling and
+    tends to reverse; a drop on LOW volume is mostly information and tends to continue.
+    r = k-day return of `gauge`, av = abnormal_volume(k, vol_n).
+    mode "dip": flat/risk_off by default; hold risk_on for `hold` days after a high-volume drop
+                (r < -move and av > hi). trend > 0: only when the gauge is above its trend-day average.
+    mode "filter": hold risk_on by default; step to risk_off for `hold` days after a low-volume drop
+                (r < -move and av < lo, information selling) or a high-volume spike up (av > hi and r > move,
+                liquidity buying that reverses). trend > 0: only step out when the gauge is below its trend."""
+    c = d.close[gauge]
+    r = c / c.shift(int(k)) - 1
+    av = abnormal_volume(d.volume[gauge], k, vol_n)
+    ok = r.notna() & av.notna()
+    up_trend = (c > _sma(c, int(trend))) if trend else pd.Series(True, index=c.index)
+    if mode == "dip":
+        event = ok & (r < -move) & (av > hi) & up_trend
+    else:
+        event = ok & (((r < -move) & (av < lo)) | ((r > move) & (av > hi))) & (~up_trend if trend else True)
+    recent = event.astype(float).rolling(int(hold), min_periods=1).max() > 0
+    on = recent if mode == "dip" else (ok & ~recent)
+    w = pd.DataFrame(0.0, index=d.close.index, columns=d.close.columns)
+    w[risk_on] = np.where(on, 1.0, 0.0)
+    if risk_off != "cash" and risk_off in w.columns:
+        w[risk_off] = np.where(ok & ~on, 1.0, 0.0)
+    return _rebalance(w, freq) if freq != "D" else w
+
+
+def _sample_volume_reversal(rng: random.Random) -> dict:
+    gauge, on, off = rng.choice(GAUGES), rng.choice(RISK_ON), rng.choice(RISK_OFF)
+    mode = rng.choice(["dip", "filter"])
+    params = {"gauge": gauge, "risk_on": on, "risk_off": off, "k": rng.choice([1, 2, 3, 5, 10]),
+              "vol_n": rng.choice([20, 50, 100, 200]), "hi": rng.choice([1.2, 1.3, 1.5, 1.75, 2.0]),
+              "lo": rng.choice([0.7, 0.8, 0.9, 1.0]), "move": rng.choice([0.0, 0.005, 0.01, 0.02]),
+              "mode": mode, "hold": rng.choice([1, 2, 3, 5, 10, 21]), "trend": rng.choice([0, 0, 50, 100, 200]),
+              "freq": rng.choice(["D", "D", "W"])}
+    overlays = ["vol_target"] if rng.random() < 0.25 else []
+    return _idea("volume_reversal", [gauge], on, off, params, overlays)
+
+
+NEW_CATEGORIES["volume_return_dynamics"] = {
+    "families": ["volume_reversal"], "sprint": 6, "added": "2026-12-09",
+    "summary": "Judge each market move by the volume behind it: buy index drops that come on unusually heavy "
+               "volume (forced selling) and step aside after quiet, low-volume drops (informed selling).",
+    "why": "high-volume moves are mostly liquidity trades that market makers are paid to absorb, so they reverse; "
+           "low-volume moves carry information and continue, so the same drop means opposite things",
+    "source": "Campbell, Grossman & Wang, 'Trading volume and serial correlation in stock returns' (QJE 1993); "
+              "Llorente, Michaely, Saar & Wang (RFS 2002)",
+    "url": "https://doi.org/10.2307/2118454"}
+SAMPLERS["volume_reversal"] = _sample_volume_reversal
