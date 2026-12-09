@@ -1,9 +1,26 @@
 {
- "trials": 103200,
- "sharpe_sum": 82723.62,
- "sharpe_sq": 74237.291,
- "passed": 91,
+ "trials": 105600,
+ "sharpe_sum": 84601.96,
+ "sharpe_sq": 76096.3492,
+ "passed": 95,
  "best": [
+  {
+   "name": "net45698_c5_ov_kelly_g_lead_hyg_4_x_lap_e3ca29fae245_blend",
+   "passed": true,
+   "sharpe": 1.65,
+   "max_drawdown": -0.124,
+   "cagr": 0.1523,
+   "excess_cagr": 0.0167,
+   "trades": 740,
+   "tests": {
+    "backtest": true,
+    "monte_carlo": true,
+    "black_day": true,
+    "market": true
+   },
+   "dsr": null,
+   "tested_at": "2026-12-09T14:57:49Z"
+  },
   {
    "name": "evo29942_evo16729_mix13583_lead_l_ibs_re",
    "passed": true,
@@ -20,6 +37,23 @@
    },
    "dsr": null,
    "tested_at": "2026-12-09T07:16:51Z"
+  },
+  {
+   "name": "evo47667_mix45814_lead_l_ibs_re",
+   "passed": true,
+   "sharpe": 1.62,
+   "max_drawdown": -0.127,
+   "cagr": 0.1839,
+   "excess_cagr": 0.0482,
+   "trades": 586,
+   "tests": {
+    "backtest": true,
+    "monte_carlo": true,
+    "black_day": true,
+    "market": true
+   },
+   "dsr": null,
+   "tested_at": "2026-12-09T14:57:46Z"
   },
   {
    "name": "mix30177_ibs_re_lead_l_stock__ratio_",
@@ -173,6 +207,23 @@
    },
    "dsr": null,
    "tested_at": "2026-12-09T05:18:28Z"
+  },
+  {
+   "name": "net45697_lap_d16014f54375_blend_x_mix43579_trend__lead_l",
+   "passed": true,
+   "sharpe": 1.56,
+   "max_drawdown": -0.098,
+   "cagr": 0.1521,
+   "excess_cagr": 0.0165,
+   "trades": 672,
+   "tests": {
+    "backtest": true,
+    "monte_carlo": true,
+    "black_day": true,
+    "market": true
+   },
+   "dsr": null,
+   "tested_at": "2026-12-09T14:57:50Z"
   },
   {
    "name": "lap_310b8d3bc538_blend",
@@ -377,58 +428,7 @@
    },
    "dsr": null,
    "tested_at": "2026-12-09T05:05:11Z"
-  },
-  {
-   "name": "lap_8578085f3d15_blend",
-   "passed": true,
-   "sharpe": 1.52,
-   "max_drawdown": -0.123,
-   "cagr": 0.1587,
-   "excess_cagr": 0.0233,
-   "trades": 720,
-   "tests": {
-    "backtest": true,
-    "monte_carlo": true,
-    "black_day": true,
-    "market": true
-   },
-   "dsr": null,
-   "tested_at": "2026-12-09T05:07:04Z"
-  },
-  {
-   "name": "lap_bd9c0175730e_blend",
-   "passed": true,
-   "sharpe": 1.52,
-   "max_drawdown": -0.103,
-   "cagr": 0.1371,
-   "excess_cagr": 0.0014,
-   "trades": 680,
-   "tests": {
-    "backtest": true,
-    "monte_carlo": true,
-    "black_day": true,
-    "market": true
-   },
-   "dsr": null,
-   "tested_at": "2026-12-09T05:14:56Z"
-  },
-  {
-   "name": "evo29962_evo16733_mix13645_ibs_re_ratio_",
-   "passed": true,
-   "sharpe": 1.52,
-   "max_drawdown": -0.123,
-   "cagr": 0.1367,
-   "excess_cagr": 0.0011,
-   "trades": 851,
-   "tests": {
-    "backtest": true,
-    "monte_carlo": true,
-    "black_day": true,
-    "market": true
-   },
-   "dsr": null,
-   "tested_at": "2026-12-09T07:16:51Z"
   }
  ],
- "updated": "2026-12-09T14:56:35Z"
+ "updated": "2026-12-09T15:08:16Z"
 }
