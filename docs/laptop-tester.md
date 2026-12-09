@@ -10,13 +10,13 @@ places orders and needs no Alpaca keys.
 ```
 
 - **Starts by itself** when you log in after a restart. It stops when the lid is closed and resumes when it opens.
-- **Stays out of the way:** at most 4 of the 8 cores at low priority, about 5,000 ideas an hour. It pauses on battery
+- **Stays out of the way:** at most 4 of the 8 cores at low priority, with no hourly limit. It pauses on battery
   below 40% and continues when plugged in. While plugged in with the lid open, it keeps the Mac from sleeping.
 - **Saves every hour** to `state/laptop/` on GitHub. Local results are deleted only after GitHub is confirmed to
   hold the same file. If a backup fails it retries every 5 minutes, and testing pauses after 6 hours without one.
 - **What stays on the Mac:** the code, price data, a log, and a list of short fingerprints so ideas aren't repeated.
-- **A strategy that passes here** goes to the front of the GitHub queue, is tested again there, and only then can
-  start a paper forward test.
+- **The best strategies that pass here** (up to 20 per GitHub run, one per idea) go to the front of the GitHub queue, are tested again there, and only
+  then can start a paper forward test. The other passes stay on record in `state/laptop/`.
 - Settings are under `laptop:` in `config/settings.yaml`.
 
 ## Setting it up again
