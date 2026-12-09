@@ -275,3 +275,12 @@ def test_test_many_stops_at_deadline(monkeypatch):
     assert 0 < len(out) < 50 and set(out) <= {s.name for s in strats}
     out = pipeline._test_many(strats, None, None)
     assert len(out) == 50
+
+
+def test_autogen_drops_intraday_variation_that_looks_ahead(monkeypatch):
+    from autotrader import autogen, intraday_rules
+    monkeypatch.setitem(intraday_rules.RULES, "peek", lambda data, p: (data.close.shift(-3) > data.close).astype(float) * 0.5)
+    e = {"rule": "peek", "family": "intraday_peek", "symbols": ["SPY"], "timeframe": "30m", "flat_overnight": False,
+         "params": {}, "name": "x"}
+    assert not autogen._intraday_ok(e)
+    assert autogen._intraday_ok({**e, "rule": "vwap_trend", "flat_overnight": True})
