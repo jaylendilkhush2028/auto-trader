@@ -164,7 +164,11 @@ def next_ideas(entries: list[dict], seen: set[str], have: set[str], n: int, seed
     short = n - len(todo)
     if short > 0:
         used = seen | {signature(e) for e in entries}
-        new = autogen.random_blends(short // 3, seed=seed, entries=entries, seen=used)
+        from . import ideaspace
+        # half from the idea space (common ideas first, then slight adjustments; never one tested before)
+        new = ideaspace.draw(entries=entries, seen=used, want={"daily": short // 2}, seed=seed, have=have)
+        used |= {signature(e) for e in new}
+        new += autogen.random_blends(short // 4, seed=seed, entries=entries, seen=used)
         new += autogen.refill(seed=seed, entries=entries, seen=used, want={"daily": short - len(new)})
         for e in new:
             if set(e["symbols"]) <= have:
