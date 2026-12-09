@@ -13,6 +13,11 @@ on:
   schedule:
     - cron: "10 14-21 * * 1-5"
   workflow_dispatch:
+    inputs:
+      ai_check:
+        description: "Also ask the live AI chat + builder one test question each (uses a little of the free daily AI allowance)"
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -95,6 +100,12 @@ jobs:
           google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=45000 --dump-dom "$URL/" > dom.html 2>/dev/null || true
           H1=$(python3 -c 'import re,sys,html; m=re.search(r"<h1 id=\"finding\">(.*?)</h1>", open("dom.html").read(), re.S); print(html.unescape(m.group(1)).strip() if m else "NO H1")')
           echo "Rendered headline: $H1"
+          if [ "${{ inputs.ai_check }}" = "true" ]; then
+            echo "AI chat test:"; curl -sS -X POST "$URL/api/chat" -H 'content-type: application/json' \
+              -d '{"question":"In one sentence, how many strategies have been tested?","context":"{\"overview\":{\"tested\":1234,\"approved\":[]}}"}' | head -c 600; echo
+            echo "AI builder test:"; curl -sS -X POST "$URL/api/build" -H 'content-type: application/json' \
+              -d '{"text":"Buy SPY when RSI(2) is below 10, sell when RSI(2) is above 70"}' | head -c 800; echo
+          fi
           case "$H1" in
             "Loading…"|"NO H1"|"Couldn't load the results") echo "::error::The live dashboard did not render (headline: $H1)"; exit 1 ;;
             *) echo "::notice::Live dashboard renders: $H1" ;;
