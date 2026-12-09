@@ -82,8 +82,8 @@ research_queue:
   # ...but at most this many runs per UTC day (~3 min each) to stay inside free Actions minutes.
   max_chained_runs_per_day: 12
   # Leveraged ETFs (SSO/QLD = 2x, UPRO/TQQQ = 3x) appear in some backlog ideas. Ideas whose leverage is
-  # above this stay queued and are skipped. 1 = none (waiting on Jaylen's decision, 2026-12-09).
-  max_etf_leverage: 1
+  # above this stay queued and are skipped. Jaylen, 2026-12-09: allow 2x and 3x.
+  max_etf_leverage: 3
 
 evolution:
   # After each run, the best rejected ideas (near-misses) get mutated children queued for testing.
