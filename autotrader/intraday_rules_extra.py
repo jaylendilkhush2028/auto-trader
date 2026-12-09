@@ -335,13 +335,175 @@ def value_area(data: MarketData, p: dict) -> pd.DataFrame:
     return _per_symbol(data, one)
 
 
+# ---------------------------------------------------------------- more session rules (second list, 161-200)
+def ib_breakout(data: MarketData, p: dict) -> pd.DataFrame:
+    """Initial balance (Market Profile: the first `ib_minutes`, default 60). Buy the first close above the IB
+    high (sell below the IB low) before entry_end; stop at the IB middle; target the IB high + ext x IB range
+    (ext=0: hold to the close). mode="fade": trade a failed IB break back into the range instead."""
+    ibm, ee, ext, mode = p.get("ib_minutes", 60), p.get("entry_end", 900), p.get("ext", 1.0), p.get("mode", "break")
+    idx, end, first, day_id = _ctx(data)
+
+    def one(s):
+        h, l, c = data.high[s].values, data.low[s].values, data.close[s].values
+        n = len(c)
+        el, es = np.zeros(n, bool), np.zeros(n, bool)
+        sl, tl, ss, ts = (np.full(n, NAN) for _ in range(4))
+        ih = il = NAN
+        done = brk_u = brk_d = False
+        for i in range(n):
+            if first[i]:
+                ih, il, done, brk_u, brk_d = -np.inf, np.inf, False, False, False
+            if end[i] <= 570 + ibm:
+                ih, il = max(ih, h[i]), min(il, l[i])
+                continue
+            if done or end[i] > ee:
+                continue
+            mid, rng = (ih + il) / 2, ih - il
+            if mode == "break":
+                if c[i] > ih:
+                    el[i], sl[i], tl[i], done = True, mid, (ih + ext * rng) if ext else NAN, True
+                elif c[i] < il:
+                    es[i], ss[i], ts[i], done = True, mid, (il - ext * rng) if ext else NAN, True
+            else:
+                brk_u |= h[i] > ih
+                brk_d |= l[i] < il
+                if brk_u and c[i] < ih and c[i] > mid:
+                    es[i], ss[i], ts[i], done = True, ih + 0.5 * rng, il, True
+                elif brk_d and c[i] > il and c[i] < mid:
+                    el[i], sl[i], tl[i], done = True, il - 0.5 * rng, ih, True
+        return _sim(c, el, sl, tl, es if p.get("short", True) else None, ss, ts, 0, reset=first)
+    return _per_symbol(data, one)
+
+
+def opening_drive(data: MarketData, p: dict) -> pd.DataFrame:
+    """Opening drive (Dalton): if the first `minutes` move from the open by at least min_move and close in the
+    top (bottom) fifth of their range, trade with it to the close; stop on a close back through the open."""
+    mins, mm = p.get("minutes", 30), p.get("min_move", 0.003)
+    idx, end, first, day_id = _ctx(data)
+    op = intraday.session_open(data)
+
+    def one(s):
+        h, l, c, o = data.high[s].values, data.low[s].values, data.close[s].values, op[s].values
+        n = len(c)
+        el, es = np.zeros(n, bool), np.zeros(n, bool)
+        z = np.full(n, NAN)
+        hi = lo = NAN
+        for i in range(n):
+            if first[i]:
+                hi, lo = -np.inf, np.inf
+            if end[i] <= 570 + mins:
+                hi, lo = max(hi, h[i]), min(lo, l[i])
+                if end[i] == 570 + mins or (i + 1 < n and end[i + 1] > 570 + mins and not first[i + 1]):
+                    rng = hi - lo
+                    if rng > 0:
+                        if c[i] / o[i] - 1 >= mm and c[i] >= hi - 0.2 * rng:
+                            el[i] = True
+                        elif 1 - c[i] / o[i] >= mm and c[i] <= lo + 0.2 * rng:
+                            es[i] = True
+        return _sim(c, el, o, z, es if p.get("short", True) else None, o, z, 0, reset=first)
+    return _per_symbol(data, one)
+
+
+def gap_and_go(data: MarketData, p: dict) -> pd.DataFrame:
+    """Gap and go: after an opening gap of at least min_gap, if the first bar closes in the gap's direction,
+    trade with the gap to the close; stop on a close beyond the first bar's far end."""
+    g = p.get("min_gap", 0.005)
+    idx, end, first, day_id = _ctx(data)
+    pc = intraday.prev_session_close(data)
+
+    def one(s):
+        o, h, l, c = (getattr(data, f)[s].values for f in ("open", "high", "low", "close"))
+        prev = pc[s].values
+        gap = o / prev - 1
+        el = first & (gap >= g) & (c > o)
+        es = first & (gap <= -g) & (c < o)
+        z = np.full(len(c), NAN)
+        return _sim(c, el, l, z, es if p.get("short", True) else None, h, z, 0, reset=first)
+    return _per_symbol(data, one)
+
+
+def hod_breakout(data: MarketData, p: dict) -> pd.DataFrame:
+    """Session high/low breakout: after `after` (bar end, default 11:00) buy the first close above the day's
+    high so far (sell below its low); stop on a close back below the old high; out at the close."""
+    after = p.get("after", 660)
+    idx, end, first, day_id = _ctx(data)
+
+    def one(s):
+        h, l, c = data.high[s].values, data.low[s].values, data.close[s].values
+        prev_hi = pd.Series(h).groupby(day_id).cummax().groupby(day_id).shift(1).values
+        prev_lo = pd.Series(l).groupby(day_id).cummin().groupby(day_id).shift(1).values
+        el = _one_per_day((end > after) & (c > prev_hi), day_id)
+        es = _one_per_day((end > after) & (c < prev_lo), day_id)
+        z = np.full(len(c), NAN)
+        return _sim(c, el, prev_hi, z, es if p.get("short", True) else None, prev_lo, z, 0, reset=first)
+    return _per_symbol(data, one)
+
+
+def dev_poc(data: MarketData, p: dict) -> pd.DataFrame:
+    """Developing point of control: from `after` on, long while price is above today's developing volume POC
+    and that POC is higher than `lag` bars ago (value migrating up); short in the mirror case."""
+    after, lag, bins = p.get("after", 630), int(p.get("lag", 6)), int(p.get("bins", 40))
+    idx, end, first, day_id = _ctx(data)
+
+    def one(s):
+        h, l, c, v = (getattr(data, f)[s].values for f in ("high", "low", "close", "volume"))
+        n = len(c)
+        poc = np.full(n, NAN)
+        start = 0
+        for i in range(n):
+            if first[i]:
+                start = i
+            if end[i] < after - 60:
+                continue
+            _, pc_, _ = _value_area(l[start:i + 1], h[start:i + 1], v[start:i + 1], bins, 0.7)
+            poc[i] = pc_
+        prev = pd.Series(poc).groupby(day_id).shift(lag).values
+        w = np.where((end >= after) & (c > poc) & (poc > prev), 1.0, 0.0)
+        if p.get("short", True):
+            w = np.where((end >= after) & (c < poc) & (poc < prev), -1.0, w)
+        return w
+    return _per_symbol(data, one)
+
+
+_EXTRA_RULES = dict({"ib_breakout": ib_breakout, "opening_drive": opening_drive, "gap_and_go": gap_and_go,
+                      "hod_breakout": hod_breakout, "dev_poc": dev_poc})
+_EXTRA_INFO = dict({
+    "ib_breakout": ("Initial balance: trade a break of the first hour's range (or fade a failed break), flat at the close.",
+                    "Dalton, Jones & Dalton, 'Mind Over Markets' (initial balance and range extension)",
+                    "https://www.marketcalls.in/market-profile/market-profile-how-to-play-80-percentage-rule.html"),
+    "opening_drive": ("Opening drive: a strong one-way first half hour closing near its extreme is followed to the close.",
+                      "Dalton, 'Mind Over Markets' (open types: open-drive)", ""),
+    "gap_and_go": ("Gap and go: an opening gap whose first bar closes in the gap direction is traded with the gap to the close.",
+                   "Caporale & Plastun, 'Price gaps: Another market anomaly?' (2017); day-trading gap-and-go practice",
+                   "https://doi.org/10.1080/10293523.2017.1333563"),
+    "hod_breakout": ("Session high/low breakout after 11:00: buy a new high of day, sell a new low, flat at the close.",
+                     "Crabel (1990); Zarattini & Aziz intraday momentum work", ""),
+    "dev_poc": ("Developing POC: stay with price while it holds above a rising developing volume point of control.",
+                "Steidlmayer Market Profile; Dalton, 'Markets in Profile' (2007)", ""),
+})
+
+
 # ---------------------------------------------------------------- price-action rules on intraday bars
 def _pa_rule(name):
     fam = FAMILIES[name]
 
     def rule(data: MarketData, p: dict) -> pd.DataFrame:
+        p = dict(p or {})
+        bias = p.pop("bias", None)
         reset = intraday.first_bar_mask(data.close.index)
-        return fam(data, reset=reset, **(p or {})).reindex(columns=data.close.columns).fillna(0.0)
+        w = fam(data, reset=reset, **p).reindex(columns=data.close.columns).fillna(0.0)
+        if bias == "daily":
+            # ICT daily bias: yesterday closed above the day before's high -> longs only; below its low -> shorts only
+            idx, end, first, day_id = _ctx(data)
+            for s in w.columns:
+                dc = pd.Series(data.close[s].values).groupby(day_id).last()
+                dh = pd.Series(data.high[s].values).groupby(day_id).max()
+                dl = pd.Series(data.low[s].values).groupby(day_id).min()
+                bull = (dc.shift(1) > dh.shift(2)).values[day_id]
+                bear = (dc.shift(1) < dl.shift(2)).values[day_id]
+                v = w[s].values
+                w[s] = np.where(v > 0, v * bull, np.where(v < 0, v * bear, 0.0))
+        return w
     rule.__name__ = f"pa_{name}"
     rule.__doc__ = fam.__doc__
     return rule
@@ -384,11 +546,15 @@ SESSION_INFO = {
 }
 
 
+SESSION_RULES.update(_EXTRA_RULES)
+SESSION_INFO.update(_EXTRA_INFO)
+
+
 def register(rules: dict, info: dict) -> None:
     rules.update(SESSION_RULES)
     rules.update(PA_INTRADAY)
     info.update(SESSION_INFO)
     from .price_action_sources import SOURCES
     for n in PA_RULES:
-        desc, src, url = SOURCES[n]
+        desc, src, url = SOURCES.get(n) or ((PA_INTRADAY[f"pa_{n}"].__doc__ or n).strip().split("\n")[0], "see docstring", "")
         info[f"pa_{n}"] = (desc + " (intraday bars, flat at the close)", src, url)

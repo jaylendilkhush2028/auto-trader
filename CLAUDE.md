@@ -118,6 +118,15 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
   `autotrader/intraday_rules_extra.py`. Backlog entries come from `research/backlog_seed_categories.py`
   (`category_list: "jaylen_50"`). HFT, market making and DCA are documented as not testable, not faked.
 
+## Jaylen's 500 categories (2026-12-09)
+- `research/categories_500.md` maps 51-500 to rules or says why one can't be tested (options, futures/crypto,
+  order flow/L2, news/NLP, single-stock events, non-US sessions, execution algos; martingale refused).
+  Rules: `autotrader/indicator_rules.py` (MA kinds/modes, 22 oscillators, exit/sizing overlays),
+  `pattern_rules.py` (chart patterns, harmonics, Fibonacci, bar breakouts), `flow_rules.py` (VSA, Wyckoff, ICT zones,
+  liquidity pools, SMT, volume profile, VRP), `stat_rules.py` (OU, Kalman, HMM, Markov, Bayes, Q-learning,
+  walk-forward scikit-learn models), session extras in `intraday_rules_extra.py`. Backlog: `research/backlog_seed_500.py`
+  (`category_list: "jaylen_500"`, `c5_*` names).
+
 ## Dashboard-built strategies, AI chat
 - Jaylen builds strategies in the dashboard's "Build a strategy" tab -> GitHub issue `[strategy] ...` ->
   `build_strategy.yml` -> `strategies/candidates/user_<name>.py` (a `CustomStrategy` holding a JSON spec,
