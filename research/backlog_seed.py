@@ -669,6 +669,65 @@ for ro in [["SPY"], ["QQQ"], ["XLK"], ["SSO"], ["QLD"], ["UPRO"], ["TQQQ"]]:
                      f"Hold {ro[0]} while {on} closes above its {n}-day average, else {rf[0]} (leverage rotation)",
                      {"on": on, "n": n, "risk_on": ro, "risk_off": rf}, [on] + ro + rf, ro + rf, prio=0)
 
+# (f) added 2026-12-09: intraday ideas, so about a third of tests are minute-bar and a third hourly
+# (Jaylen). Published intraday rules from autotrader/intraday_rules.py on liquid ETFs at several bar sizes and
+# settings. Costs per fill (half spread + slippage + fees) are charged by the intraday engine, and the
+# 2x-cost Sharpe is reported, so high-turnover ideas are judged honestly.
+from autotrader.intraday_rules import INFO as IINFO  # noqa: E402
+
+I_SYMS = ["SPY", "QQQ", "IWM", "DIA", "XLK", "XLF", "SMH", "TLT", "GLD", "TQQQ", "UPRO"]
+I_WHY = {"momentum_last": "dealers hedging short gamma and late-informed traders push the last half hour in the direction of the day",
+         "noise_area": "moves beyond the usual intraday noise band signal real demand that tends to continue into the close",
+         "orb": "the opening range absorbs overnight news; a break of it shows which side is in control for the day",
+         "periodicity": "institutions trade at the same time of day, so a half hour's return tends to repeat on later days",
+         "overnight_hold": "equity gains have come mostly overnight while intraday returns are near zero",
+         "gap_fade": "opening gaps driven by thin pre-market liquidity tend to fill during the regular session",
+         "vwap_trend": "large orders benchmarked to VWAP keep pushing price in the direction of its deviation from VWAP"}
+
+
+def iadd(rule, sym, tf, params, flat=True):
+    tag = "_".join(str(v).replace("-", "m").replace(".", "p") for v in params.values()) or "base"
+    desc, src, url = IINFO[rule]
+    e = {"name": f"gi_{rule}_{sym.lower()}_{tf}_{tag}".lower(), "family": "intraday_" + rule, "core_idea": "intraday_" + rule,
+         "rule": rule, "symbols": [sym], "timeframe": tf, "flat_overnight": flat, "params": params, "overlays": [],
+         "summary": f"{desc} {sym} on {tf} bars, settings {params or 'as published'}.", "why": I_WHY[rule],
+         "source": src, "url": url, "priority": 3, "grid": True}
+    lev = LEVERAGE.get(sym, 1)
+    if lev > 1:
+        e["leverage"] = lev
+    entries.append(e)
+
+
+for sym in I_SYMS:
+    for tf in ("1m", "5m", "15m", "30m", "1h"):
+        step = {"1m": 1, "5m": 5, "15m": 15, "30m": 30, "1h": 60}[tf]
+        for first in (30, 60):
+            for hold in (30, 60):
+                for mm in (0.0, 0.002):
+                    if first % step or hold % step:
+                        continue
+                    iadd("momentum_last", sym, tf, {"first_minutes": first, "hold_minutes": hold, "min_move": mm})
+        for lb in (7, 14, 28):
+            for bm in (1.0, 1.5):
+                iadd("noise_area", sym, tf, {"lookback": lb, "band_mult": bm})
+        for rm in (5, 15, 30, 60):
+            if rm % step or rm < step:
+                continue
+            for stop in (True, False):
+                iadd("orb", sym, tf, {"range_minutes": rm, "stop": stop})
+        if tf in ("5m", "15m", "30m", "1h"):
+            for lb in (20, 40, 60):
+                for edge in (2.0, 3.0, 5.0):
+                    iadd("periodicity", sym, tf, {"lookback": lb, "min_edge_bps": edge})
+        for gap in (0.002, 0.003, 0.005):
+            for dr in (-1, 1):
+                iadd("gap_fade", sym, tf, {"min_gap": gap, "direction": dr})
+        for skip in (1, 3):
+            for lo in (False, True):
+                iadd("vwap_trend", sym, tf, {"skip_first_bars": skip, "long_only": lo})
+    for tf in ("15m", "30m", "1h"):
+        iadd("overnight_hold", sym, tf, {}, flat=False)
+
 
 def main(limit: int = 1000):
     """Add up to `limit` new ideas (names already in the backlog are skipped)."""

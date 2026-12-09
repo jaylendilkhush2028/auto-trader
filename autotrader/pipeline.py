@@ -330,6 +330,7 @@ def _test_many(strategies: list, data: MarketData, regimes: pd.Series) -> dict:
     import multiprocessing as mp
     import os
     global _POOL_ARGS
+    intraday.preload(strategies)   # bars fetched once, serially; forked workers share them read-only
     _POOL_ARGS = (strategies, data, regimes)
     workers = int(os.environ.get("AUTOTRADER_WORKERS", 0)) or os.cpu_count() or 1
     if workers > 1 and len(strategies) > 20 and "fork" in mp.get_all_start_methods():
