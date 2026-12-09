@@ -66,10 +66,65 @@ def _rows_gz(folder: Path):
             print(f"[network_all] skipped {f.name}: {exc}")
 
 
+def _grp(family: str | None, symbols) -> str:
+    """Ideas that use the same rule on the same markets are variations of one base idea."""
+    syms = ",".join(sorted(str(x) for x in symbols)) if isinstance(symbols, (list, tuple)) else str(symbols or "")
+    return f"{family or ''}|{syms}"
+
+
+def _grp_of(e: dict, family: str | None) -> str:
+    if family == "blend" and not e.get("symbols"):   # blends carry no markets: group them by what they came from
+        return f"blend|{e.get('parent') or e.get('partner') or e.get('name') or ''}"
+    return _grp(family, e.get("symbols"))
+
+
+def _links(e: dict) -> dict:
+    return {"parent": e.get("parent") or None, "partner": e.get("partner") or None}
+
+
+def _mk(mk: dict | None) -> dict | None:
+    if not mk:
+        return None
+    if "available" in mk and not mk.get("available"):
+        return None
+    out = {k: mk.get(k) for k in ("benchmark", "total_return", "bench_total_return", "excess_total_return", "cagr",
+                                  "bench_cagr", "excess_cagr", "beats", "start", "end") if mk.get(k) is not None}
+    return out or None
+
+
+def _meta(e: dict, family: str | None, where: str) -> dict:
+    syms = e.get("symbols")
+    desc = e.get("summary") or e.get("core_idea") or (
+        f"{(family or 'rule').replace('_', ' ')} on {', '.join(syms) if isinstance(syms, list) else syms or 'its markets'}")
+    m = {"description": desc, "family": family, "symbols": syms if isinstance(syms, list) else None,
+         "timeframe": e.get("timeframe"), "params": e.get("params") or None, "overlays": e.get("overlays") or None,
+         "source": e.get("source"), "url": e.get("url"), "parent": e.get("parent"), "partner": e.get("partner"),
+         "where": where}
+    return {k: v for k, v in m.items() if v not in (None, "", [], {})}
+
+
+def _failed(tests: dict | None) -> list[str]:
+    names = {"backtest": "Failed the backtest (Sharpe, drawdown, trades or history)", "monte_carlo": "Failed Monte Carlo",
+             "black_day": "Failed the crash-day test", "market": "Did not beat SPY buy-and-hold"}
+    return [names[k] for k in names if tests and tests.get(k) is False]
+
+
+def _entry(name, stage, status, meta, tests, reasons, bt, mc=None, bd=None, yearly=None, regime=None, market=None,
+           dsr=None, luck=False, tested_at=None, history=None) -> dict:
+    """Same shape as a dashboard.json strategy, so the page's detail view can open it."""
+    return {"name": name, "stage": stage, "status": status, "meta": meta, "tests": tests or {},
+            "reasons": reasons or _failed(tests), "backtest": bt or {}, "monte_carlo": mc or {}, "black_day": bd or {},
+            "regime_perf": regime or {}, "equity": {}, "yearly": yearly or {}, "trades_recent": [], "forward": None,
+            "live": None, "live_history": [], "history": (history or [])[-20:], "tested_at": tested_at, "rundown": None,
+            "dsr": dsr, "luck_flag": bool(luck), "forward_warning": False, "market": _mk(market)}
+
+
 def collect(net: dict | None = None, entries: list[dict] | None = None,
-            state_dir: Path = STATE_DIR) -> dict[str, dict]:
-    """name -> {kind, family, sharpe, dd, src, st, tf}. Later sources never overwrite earlier ones."""
+            state_dir: Path = STATE_DIR, recs: dict | None = None, keep: bool = False) -> dict[str, dict]:
+    """name -> {kind, family, sharpe, dd, src, st, tf, ...}. Later sources never overwrite earlier ones.
+    keep=True also builds each idea's detail entry (for the page's detail view) under "detail"."""
     out: dict[str, dict] = {}
+    recs = recs or {}
     fam = {e["name"]: e for e in (entries or []) if e.get("name")}
 
     for n in (net or {}).get("nodes") or []:
@@ -78,7 +133,17 @@ def collect(net: dict | None = None, entries: list[dict] | None = None,
         st = 2 if n.get("stage") in ("forward_test", "approved") else 1 if n.get("passed") else 0
         e = fam.get(n["id"]) or {}
         out[n["id"]] = {"kind": n.get("kind") or "other", "family": n.get("family") or "", "sharpe": n.get("sharpe"),
-                        "dd": n.get("dd"), "src": "live", "st": st, "tf": e.get("timeframe") or "1d"}
+                        "dd": n.get("dd"), "src": "live", "st": st, "tf": e.get("timeframe") or "1d",
+                        "grp": _grp_of({**e, "name": n["id"]}, n.get("family") or e.get("family")), **_links(e)}
+        if keep:
+            rec, res = recs.get(n["id"]) or {}, e.get("result") or {}
+            tests = rec.get("tests") or res.get("tests") or {}
+            out[n["id"]]["detail"] = _entry(
+                n["id"], rec.get("stage") or n.get("stage") or "rejected", rec.get("status") or e.get("status") or "tested",
+                _meta(e or {"family": n.get("family")}, n.get("family") or e.get("family"), "pipeline"), tests,
+                rec.get("reasons"), rec.get("backtest") or {k: res.get(k) for k in ("sharpe", "max_drawdown", "cagr", "trades") if res.get(k) is not None},
+                rec.get("monte_carlo"), rec.get("black_day"), None, None, rec.get("market") or ({"excess_cagr": res["excess_cagr"]} if res.get("excess_cagr") is not None else None),
+                rec.get("dsr", res.get("dsr")), rec.get("luck_flag"), rec.get("tested_at") or res.get("tested_at"), rec.get("history"))
 
     archived: dict[str, dict] = {}
     for d in _rows_gz(state_dir / "archive"):
@@ -92,7 +157,16 @@ def collect(net: dict | None = None, entries: list[dict] | None = None,
             continue
         archived[name] = {"kind": _kind(name, e.get("family")), "family": e.get("family") or "",
                           "sharpe": bt.get("sharpe"), "dd": bt.get("max_drawdown"), "src": "archive",
-                          "st": 1 if _passed(tests) else 0, "tf": e.get("timeframe") or "1d"}
+                          "st": 1 if _passed(tests) else 0, "tf": e.get("timeframe") or "1d",
+                          "grp": _grp_of({**e, "name": name}, e.get("family")), **_links(e)}
+        if keep:
+            res = d.get("result") or {}
+            archived[name]["detail"] = _entry(
+                name, rec.get("stage") or "rejected", rec.get("status") or "rejected (archived)",
+                _meta(e, e.get("family"), "archive"), tests, rec.get("reasons"), res.get("stats") or bt,
+                res.get("monte_carlo") or rec.get("monte_carlo"), res.get("black_day") or rec.get("black_day"),
+                res.get("yearly"), res.get("regime_perf"), rec.get("market") or res.get("market"),
+                rec.get("dsr"), rec.get("luck_flag"), rec.get("tested_at") or res.get("tested_at"), rec.get("history"))
     out.update(archived)
 
     for d in _rows_gz(state_dir / "laptop" / "batches"):
@@ -102,17 +176,28 @@ def collect(net: dict | None = None, entries: list[dict] | None = None,
         res = d.get("result") or {}
         if res.get("sharpe") is None:
             continue
-        family = (d.get("idea") or {}).get("family") or (fam.get(name) or {}).get("family")
+        idea = d.get("idea") or fam.get(name) or {}
+        family = idea.get("family")
         out[name] = {"kind": _kind(name, family), "family": family or "", "sharpe": res.get("sharpe"),
                      "dd": res.get("max_drawdown"), "src": "laptop",
-                     "st": 1 if (d.get("passed") or _passed(res.get("tests"))) else 0, "tf": "1d"}
+                     "st": 1 if (d.get("passed") or _passed(res.get("tests"))) else 0, "tf": "1d",
+                     "grp": _grp_of({**idea, "name": name}, family), **_links(idea)}
+        if keep:
+            ok = out[name]["st"]
+            out[name]["detail"] = _entry(
+                name, "rejected" if not ok else "candidates",
+                "passed on the MacBook; re-tested in the cloud next" if ok else "rejected on the MacBook",
+                _meta(idea, family, "laptop"), res.get("tests"), None,
+                {k: res.get(k) for k in ("sharpe", "max_drawdown", "cagr", "trades") if res.get(k) is not None},
+                market={"excess_cagr": res["excess_cagr"]} if res.get("excess_cagr") is not None else None,
+                dsr=res.get("dsr"), tested_at=res.get("tested_at"))
     return out
 
 
 def table(rows: dict[str, dict], generated: str = "") -> dict:
     """Column arrays, best Sharpe first; text columns become indexes into small lookup lists."""
     names = sorted(rows, key=lambda n: (-(rows[n]["sharpe"] or -99), n))
-    look: dict[str, list] = {"kind": [], "family": [], "src": list(SOURCES), "tf": []}
+    look: dict[str, list] = {"kind": [], "family": [], "src": list(SOURCES), "tf": [], "shard": []}
     pos: dict[str, dict] = {k: {v: i for i, v in enumerate(vs)} for k, vs in look.items()}
 
     def ix(col, v):
@@ -127,7 +212,9 @@ def table(rows: dict[str, dict], generated: str = "") -> dict:
         except (TypeError, ValueError):
             return None
 
-    cols = {"name": [], "kind": [], "family": [], "sharpe": [], "dd": [], "src": [], "st": [], "tf": []}
+    cols = {"name": [], "kind": [], "family": [], "sharpe": [], "dd": [], "src": [], "st": [], "tf": [], "g": [], "p": [], "b": [], "d": []}
+    at = {n: i for i, n in enumerate(names)}
+    gid: dict[str, int] = {}
     for n in names:
         x = rows[n]
         cols["name"].append(n)
@@ -138,17 +225,54 @@ def table(rows: dict[str, dict], generated: str = "") -> dict:
         cols["src"].append(ix("src", x["src"]))
         cols["st"].append(x["st"])
         cols["tf"].append(ix("tf", x["tf"]))
+        cols["g"].append(gid.setdefault(x.get("grp") or n, len(gid)))      # same rule + markets = one group
+        cols["p"].append(at.get(x.get("parent"), -1))                        # bred from (row index)
+        cols["b"].append(at.get(x.get("partner"), -1))                       # blended with (row index)
+        cols["d"].append(ix("shard", x["shard"]) if x.get("shard") else -1)  # details/<shard>.json holds its full entry
     counts = {s: 0 for s in SOURCES}
     for x in rows.values():
         counts[x["src"]] += 1
     return {"generated": generated, "total": len(names), "by_source": counts, "lookup": look, "cols": cols,
-            "note": "Sharpe is stored x100 and drawdown x1000."}
+            "groups": len(gid),
+            "note": "Sharpe is stored x100 and drawdown x1000. g = group (same rule on the same markets), "
+                    "p / b = row index of the parent / blend partner (-1 none)."}
 
 
-def build(net: dict | None = None, generated: str = "") -> dict:
+SHARD = {"live": 60, "archive": 60, "laptop": 250}
+
+
+def write_details(folder: Path, rows: dict[str, dict], skip: set[str]) -> int:
+    """details/a<src>-<n>.json ({name: entry}) for every idea the page doesn't already have a detail for.
+    Fills rows[name]["shard"]; drops the in-memory entries afterwards."""
+    from .dashboard_data import _round_deep
+    folder.mkdir(parents=True, exist_ok=True)
+    files = 0
+    for src in SOURCES:
+        names = sorted(n for n, x in rows.items() if x["src"] == src and x.get("detail") and n not in skip)
+        for i in range(0, len(names), SHARD[src]):
+            sid = f"a{src[0]}-{i // SHARD[src]}"
+            part = {n: _round_deep(rows[n]["detail"]) for n in names[i:i + SHARD[src]]}
+            (folder / f"{sid}.json").write_text(json.dumps(part, separators=(",", ":"), sort_keys=True, default=str))
+            for n in part:
+                rows[n]["shard"] = sid
+            files += 1
+    for x in rows.values():
+        x.pop("detail", None)
+    return files
+
+
+def build(net: dict | None = None, generated: str = "", details_dir: Path | None = None,
+          skip: set[str] | None = None) -> dict:
     try:
         from . import backlog
         entries = backlog.load()
     except Exception:  # noqa: BLE001
         entries = []
-    return table(collect(net, entries), generated)
+    recs = {}
+    if details_dir is not None:
+        from . import state
+        recs = state.read("pipeline.json", {"strategies": {}}).get("strategies", {})
+    rows = collect(net, entries, recs=recs, keep=details_dir is not None)
+    if details_dir is not None:
+        write_details(details_dir, rows, skip or set())
+    return table(rows, generated)
