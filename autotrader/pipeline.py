@@ -47,9 +47,13 @@ def test_strategy(strategy, data: MarketData, regimes: pd.Series) -> dict:
     # test and threshold below is the same for daily and intraday strategies
     res = intraday.run(strategy) if intraday.is_intraday(strategy) else backtest.run(strategy, data)
     bt_ok, bt_reasons = backtest.evaluate(res)
+    bench = data.close.get(cfg["universe"]["benchmark"])
+    mk = backtest.market_check(res.returns, bench, cfg["universe"]["benchmark"])
+    mk_reasons = backtest.market_reasons(mk)
+    # the beat-the-market rule is part of the backtest test (Jaylen's standing rule, 2026-12-08)
+    bt_ok, bt_reasons = bt_ok and not mk_reasons, bt_reasons + mk_reasons
     mc = montecarlo.run(res.returns, res.trades)
     bd = blackday.run(res.returns, res.weights)
-    bench = data.close.get(cfg["universe"]["benchmark"])
     regime_perf = performance_by_regime(res.returns, regimes)
 
     eq = equity_curve(res.returns, cfg["account"]["starting_capital"])
@@ -60,23 +64,32 @@ def test_strategy(strategy, data: MarketData, regimes: pd.Series) -> dict:
         bench_eq = (b / b.iloc[0] * cfg["account"]["starting_capital"]).iloc[::step].round(2).tolist()
     dd = (eq / eq.cummax() - 1)
     yearly = res.returns.groupby(res.returns.index.year).apply(lambda r: float((1 + r).prod() - 1))
+    passed = bt_ok and mc.get("passed") and bd["passed"]
+    # thousands of rejects: keep their saved results small (the network map needs ~400-point curves only
+    # for strategies good enough to be blended, Sharpe >= network.min_sharpe)
+    small = not passed and res.stats.get("sharpe", 0) < cfg.get("network", {}).get("min_sharpe", 0.6)
+    if small:
+        step *= 4
+    if bench_eq is not None and small:
+        bench_eq = bench_eq[::4]
     state.write_result(strategy.name, {
         "name": strategy.name, "meta": strategy.meta(), "tested_at": state.now(),
-        "stats": res.stats,
+        "stats": res.stats, "market": mk,
         "equity": {"dates": [str(d.date()) for d in eq.index[::step]],
                    "values": eq.iloc[::step].round(2).tolist(), "benchmark": bench_eq,
                    "drawdown": dd.iloc[::step].round(4).tolist()},
         "yearly": {int(k): v for k, v in yearly.items()},
-        "trades_recent": res.trades.tail(50).assign(entry=lambda d: d.entry.astype(str), exit=lambda d: d.exit.astype(str)).to_dict("records"),
-        "monte_carlo": mc, "black_day": bd, "regime_perf": regime_perf,
+        "trades_recent": res.trades.tail(10 if not passed else 50).assign(entry=lambda d: d.entry.astype(str), exit=lambda d: d.exit.astype(str)).to_dict("records"),
+        "monte_carlo": mc if passed else {k: v for k, v in mc.items() if k != "fan"},
+        "black_day": bd, "regime_perf": regime_perf,
     })
-    passed = bt_ok and mc.get("passed") and bd["passed"]
     reasons = ([f"Backtest: {r}" for r in bt_reasons] + [f"Monte Carlo: {r}" for r in mc.get("reasons", [])]
                + [f"Black day: {r}" for r in bd["reasons"]])
     mc_small = {k: v for k, v in mc.items() if k != "fan"}
     return {"passed": bool(passed), "reasons": reasons,
-            "tests": {"backtest": bt_ok, "monte_carlo": bool(mc.get("passed")), "black_day": bd["passed"]},
-            "backtest": res.stats, "monte_carlo": mc_small,
+            "tests": {"backtest": bt_ok, "monte_carlo": bool(mc.get("passed")), "black_day": bd["passed"],
+                      "market": not mk_reasons},
+            "backtest": res.stats, "market": mk, "monte_carlo": mc_small,
             "black_day": {"passed": bd["passed"], "events_covered": bd["events_covered"]},
             "regime_perf": regime_perf}
 
@@ -155,9 +168,14 @@ def run(retest_all: bool = False) -> dict:
                 move(strat.name, "rejected")
                 rec["stage"], rec["status"] = "rejected", "failed pre-forward tests"
                 _event(rec, "rejected: " + "; ".join(out["reasons"])[:500])
+                _slim(rec)
                 summary["rejected"].append(strat.name)
         else:
             rec["stage"] = stage
+
+    # 1b) standing rule (Jaylen, 2026-12-08): everything already on paper or approved must also beat the
+    #     market over its backtest; any that don't are pulled out
+    summary["pulled_market"] = recheck_market(pipe, data)
 
     # 2) forward testing with checkpoints (Jaylen, 2026-12-07):
     #    3 trading days: check the rules, mark a failure but keep running
@@ -266,6 +284,50 @@ def run(retest_all: bool = False) -> dict:
     return summary
 
 
+def _slim(rec: dict) -> None:
+    """Rejected records only need summary numbers (pipeline.json holds thousands of them)."""
+    rec.pop("regime_perf", None)
+    mc = rec.get("monte_carlo") or {}
+    rec["monte_carlo"] = {k: mc[k] for k in ("profitable_pct", "within_dd_pct", "passed") if k in mc}
+    rec["reasons"] = (rec.get("reasons") or [])[:6]
+    rec["history"] = (rec.get("history") or [])[-4:]
+
+
+def recheck_market(pipe: dict, data: MarketData) -> list[str]:
+    """Apply the beat-the-market rule to strategies already forward testing or approved."""
+    cfg = settings()
+    if not cfg["backtest"]["pass"].get("must_beat_benchmark", True):
+        return []
+    bsym = cfg["universe"]["benchmark"]
+    pulled = []
+    led = ledger.load()
+    for stage in ("forward_test", "approved"):
+        for _, strat in discover(stage):
+            rec = _record(pipe, strat.name)
+            try:
+                d = data if strat.symbols else data.subset(cfg["universe"]["symbols"])
+                res = intraday.run(strat) if intraday.is_intraday(strat) else backtest.run(strat, d)
+            except Exception as exc:  # can't check now: leave it running, try again next run
+                print(f"[market check] {strat.name}: {exc}")
+                continue
+            mk = backtest.market_check(res.returns, data.close.get(bsym), bsym)
+            rec["market"] = mk
+            rec.setdefault("tests", {})["market"] = not backtest.market_reasons(mk)
+            why = backtest.market_reasons(mk)
+            if not why:
+                continue
+            move(strat.name, "rejected")
+            rec["stage"] = "rejected"
+            rec["status"] = f"pulled: does not beat the market ({stage.replace('_', ' ')})"
+            rec["tests"]["backtest"] = False
+            rec["reasons"] = [f"Backtest: {r}" for r in why] + [r for r in rec.get("reasons", []) if not r.startswith("Backtest:")]
+            _event(rec, f"pulled out of {stage.replace('_', ' ')} by the beat-the-market rule: " + "; ".join(why))
+            led["sleeves"].pop(strat.name, None)
+            pulled.append(strat.name)
+    ledger.save(led)
+    return pulled
+
+
 def _short_intraday_history(out: dict) -> bool:
     """Intraday result that can't be judged yet: history below the minimum, no Alpaca keys (so only
     Yahoo's short window), and profitable after costs. Short history also makes the trade-count,
@@ -273,7 +335,8 @@ def _short_intraday_history(out: dict) -> bool:
     from .config import has_alpaca_keys
     reasons = out.get("reasons") or []
     short = any("years of history" in r for r in reasons)
-    return short and not has_alpaca_keys() and out.get("backtest", {}).get("total_return", 0) > 0
+    beats = (out.get("market") or {}).get("beats", True)  # over the short window it must still beat SPY
+    return short and not has_alpaca_keys() and out.get("backtest", {}).get("total_return", 0) > 0 and beats
 
 
 def evaluate_forward(rec: dict, live: dict, min_days: int = 5) -> tuple[bool, list[str]]:

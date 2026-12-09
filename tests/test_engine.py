@@ -14,13 +14,17 @@ def all_strategies():
     """Hand-written strategies in every stage, plus generated backlog ideas that are still live.
     Rejected backlog ideas are covered entry-by-entry in test_backlog.py."""
     from autotrader.families import BacklogStrategy
-    return [s for st, s in discover() if not (isinstance(s, BacklogStrategy) and st == "rejected")
+    # generated backlog ideas waiting in candidates/ (up to research_queue.batch_size of them) are covered
+    # entry-by-entry in test_backlog.py too
+    return [s for st, s in discover() if not (isinstance(s, BacklogStrategy) and st in ("rejected", "candidates"))
             and not is_intraday(s)]   # intraday strategies are covered in test_intraday.py
 
 
 def live_strategies():
     """The full battery is slow, so run it only on strategies that can still trade."""
-    return [s for st, s in discover() if st != "rejected" and not is_intraday(s)]
+    from autotrader.families import BacklogStrategy
+    return [s for st, s in discover() if st != "rejected" and not is_intraday(s)
+            and not (isinstance(s, BacklogStrategy) and st == "candidates")]
 
 
 def test_strategies_load():
@@ -54,7 +58,7 @@ def test_full_battery(wide_market, tmp_path, monkeypatch):
     reg = classify(wide_market.close["SPY"])
     for s in live_strategies():
         out = run_battery(s, wide_market, reg)
-        assert set(out["tests"]) == {"backtest", "monte_carlo", "black_day"}
+        assert set(out["tests"]) == {"backtest", "monte_carlo", "black_day", "market"}
         assert out["backtest"]["trades"] >= 1, s.name
 
 

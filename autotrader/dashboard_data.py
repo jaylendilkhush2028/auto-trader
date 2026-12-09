@@ -26,6 +26,15 @@ def _rundown(rec: dict) -> str | None:
     return p.read_text() if p and p.exists() else None
 
 
+def _market(mk: dict | None) -> dict | None:
+    """Strategy vs SPY buy-and-hold over the strategy's own backtest dates (beat-the-market rule)."""
+    if not mk or not mk.get("available"):
+        return None
+    return {k: (round(mk[k], 4) if isinstance(mk.get(k), float) else mk.get(k))
+            for k in ("benchmark", "total_return", "bench_total_return", "excess_total_return", "cagr", "bench_cagr",
+                      "excess_cagr", "beats", "start", "end")}
+
+
 def _network(pipe: dict) -> dict:
     """The strategy map written by the last pipeline run; rebuilt (without queueing anything) if missing."""
     net = state.read("network.json")
@@ -62,6 +71,7 @@ def build() -> dict:
             "rundown": _rundown(rec), **_source(s),
             "dsr": rec.get("dsr"), "luck_flag": rec.get("luck_flag", False),
             "forward_warning": rec.get("forward_warning", False),
+            "market": _market(rec.get("market") or res.get("market")),
         })
     # With hundreds of backlog tests, dashboard.json keeps full charts only for live stages and the best
     # rejects; every other strategy keeps summary numbers there, and its full results (curves, Monte Carlo,
@@ -77,8 +87,8 @@ def build() -> dict:
                  monte_carlo={k: x["monte_carlo"].get(k) for k in ("profitable_pct", "within_dd_pct") if k in x["monte_carlo"]},
                  black_day={"passed": x["black_day"].get("passed")} if x["black_day"] else {},
                  backtest={k: x["backtest"].get(k) for k in keep_bt if k in x["backtest"]},
-                 reasons=x["reasons"][:4],
-                 meta={"description": x["meta"].get("description", "")[:300], "source": x["meta"].get("source", "")[:200]})
+                 reasons=x["reasons"][:3],
+                 meta={"description": x["meta"].get("description", "")[:200], "source": x["meta"].get("source", "")[:120]})
         x.pop("code", None)
     research = []
     rl = ROOT / "research" / "log.jsonl"

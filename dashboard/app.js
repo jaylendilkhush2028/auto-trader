@@ -158,6 +158,8 @@ function renderDetail() {
         <h4>Drawdown</h4><div id="d-dd" class="chart small"></div></div>
       <div><h4>Numbers vs pass rules</h4>${table(kv, [
         ["Total return", pct(b.total_return), "> " + pct(th.backtest.min_total_return, 0), b.total_return > th.backtest.min_total_return],
+        ...(s.market ? [[`${esc(s.market.benchmark)} buy & hold, same dates`, pct(s.market.bench_total_return), "strategy must beat it", s.market.beats],
+          [`Yearly return vs ${esc(s.market.benchmark)}`, `${pct(s.market.cagr)} vs ${pct(s.market.bench_cagr)}`, "", s.market.excess_cagr > 0]] : []),
         ["CAGR", pct(b.cagr)], ["Sharpe", num(b.sharpe), "≥ " + th.backtest.min_sharpe, b.sharpe >= th.backtest.min_sharpe],
         ["Sortino", num(b.sortino)], ["Volatility", pct(b.volatility)],
         ["Max drawdown", pct(b.max_drawdown), "≤ " + pct(th.backtest.max_drawdown, 0), -b.max_drawdown <= th.backtest.max_drawdown],
@@ -281,7 +283,7 @@ function render() {
     ["Luck bar", mt.sharpe_needed_to_beat_luck != null ? num(mt.sharpe_needed_to_beat_luck) : "–", "Sharpe luck alone can reach"],
   ].map(([l, v, s]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
 
-  const rows = [["Tested", "backtested on 15+ years", nT], ["Backtest", "Sharpe ≥ 1, drawdown ≤ 20%, ≥ 100 trades", nBT],
+  const rows = [["Tested", "backtested on 15+ years", nT], ["Backtest", "Sharpe ≥ 1, drawdown ≤ 20%, ≥ 100 trades, beats SPY", nBT],
     ["Monte Carlo", "1,000 reshuffled histories", nMC], ["Crash days", "2015 to 2025 shocks", nP],
     ["Paper trading", "3-day, 3-week, 2-month checks", everPaper], ["Approved", "used by the combiner", appr.length]];
   const base = Math.sqrt(Math.max(nT, 1));
@@ -309,6 +311,7 @@ function renderForward(list, waiting) {
       <div><div class="nm">${esc(s.name)}</div><div class="idea">${esc(s.meta?.description || "")}</div></div>
       <div class="fstats"><div><div class="l">Paper return</div><div class="v ${cls(lv.return)}">${lv.days ? pct(lv.return, 2) : "–"}</div></div>
         <div><div class="l">Backtest Sharpe</div><div class="v">${num(s.backtest?.sharpe)}</div></div>
+        <div><div class="l">Yearly vs SPY</div><div class="v ${s.market ? cls(s.market.excess_cagr) : ""}">${s.market ? (s.market.excess_cagr > 0 ? "+" : "") + pct(s.market.excess_cagr) : "–"}</div></div>
         <div><div class="l">Day</div><div class="v">${Math.floor(days)}</div></div></div>
       <div class="steps">${step("day3", "3 days", 3)}${step("week3", "3 weeks", 21)}${step("month2", "2 months", 60)}</div>
       ${s.luck_flag ? '<span class="flag">▲ Luck warning: this Sharpe is within what luck can produce</span>' : ""}</button>`;
@@ -361,7 +364,7 @@ function renderScatter(T) {
 
 // ---- explorer -------------------------------------------------------------
 const SORTS = { name: (s) => s.name, sharpe: (s) => s.backtest?.sharpe ?? -99, cagr: (s) => s.backtest?.cagr ?? -99,
-  dd: (s) => s.backtest?.max_drawdown ?? -99, trades: (s) => s.backtest?.trades ?? -1 };
+  vs: (s) => s.market?.excess_cagr ?? -99, dd: (s) => s.backtest?.max_drawdown ?? -99, trades: (s) => s.backtest?.trades ?? -1 };
 function renderExplorer() {
   const S = DATA.strategies || [];
   $("#filters").innerHTML = FILTERS.map(([k, l, f]) => `<button role="tab" aria-selected="${UI.filter === k}" data-f="${k}">${l} <span class="muted">${S.filter(f).length.toLocaleString()}</span></button>`).join("");
@@ -373,13 +376,13 @@ function renderExplorer() {
   L.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * UI.dir; });
   const pages = Math.max(1, Math.ceil(L.length / PAGE)); UI.page = Math.min(UI.page, pages - 1);
   const view = L.slice(UI.page * PAGE, UI.page * PAGE + PAGE);
-  $("#ex-sub").textContent = `Sorted by ${{ name: "name", sharpe: "Sharpe", cagr: "yearly return", dd: "drawdown", trades: "trade count" }[UI.sort]}. Click a column to sort and a row to see every test result.`;
+  $("#ex-sub").textContent = `Sorted by ${{ name: "name", sharpe: "Sharpe", cagr: "yearly return", vs: "yearly return above SPY", dd: "drawdown", trades: "trade count" }[UI.sort]}. Click a column to sort and a row to see every test result.`;
   const sh = (k, l, n) => `<th class="sort ${n ? "num" : ""}" data-k="${k}" ${UI.sort === k ? `data-dir="${UI.dir < 0 ? "↓" : "↑"}"` : ""}>${l}</th>`;
-  $("#explorer").innerHTML = view.length ? `<table><thead><tr>${sh("name", "Strategy")}<th>Status</th>${sh("sharpe", "Sharpe", 1)}${sh("cagr", "CAGR", 1)}${sh("dd", "Max DD", 1)}<th class="num hide-sm sort" data-k="trades">Trades</th><th>Tests</th><th class="hide-sm">Main reason</th></tr></thead><tbody>` +
+  $("#explorer").innerHTML = view.length ? `<table><thead><tr>${sh("name", "Strategy")}<th>Status</th>${sh("sharpe", "Sharpe", 1)}${sh("cagr", "CAGR", 1)}${sh("vs", "vs SPY", 1)}${sh("dd", "Max DD", 1)}<th class="num hide-sm sort" data-k="trades">Trades</th><th>Tests</th><th class="hide-sm">Main reason</th></tr></thead><tbody>` +
     view.map((s) => { const b = s.backtest || {}, t = s.tests || {};
       const fwd = s.stage === "approved" ? true : s.stage === "forward_test" ? "running" : s.forward?.rundown && s.stage === "rejected" ? false : undefined;
       return `<tr class="click" tabindex="0" data-name="${esc(s.name)}"><td><div class="sname">${esc(s.name)}</div>${s.luck_flag ? '<span class="flag">▲ luck warning</span>' : ""}</td><td>${stagePill(s)}</td>
-        <td class="num">${num(b.sharpe)}</td><td class="num ${cls(b.cagr)}">${pct(b.cagr)}</td><td class="num">${pct(b.max_drawdown)}</td><td class="num hide-sm">${b.trades ?? "–"}</td>
+        <td class="num">${num(b.sharpe)}</td><td class="num ${cls(b.cagr)}">${pct(b.cagr)}</td><td class="num ${s.market ? cls(s.market.excess_cagr) : ""}" title="Yearly return minus SPY buy-and-hold over the same dates">${s.market ? (s.market.excess_cagr > 0 ? "+" : "") + pct(s.market.excess_cagr) : "–"}</td><td class="num">${pct(b.max_drawdown)}</td><td class="num hide-sm">${b.trades ?? "–"}</td>
         <td><span class="dots">${dot(t.backtest, "Backtest")}${dot(t.monte_carlo, "Monte Carlo")}${dot(t.black_day, "Crash days")}${dot(fwd, "Paper")}</span></td>
         <td class="hide-sm"><span class="reason">${esc(passedAll(s) ? (s.status || "") : (s.reasons || [])[0] || s.status || "")}</span></td></tr>`; }).join("") + `</tbody></table>`
     : '<div class="empty">No strategies match.</div>';

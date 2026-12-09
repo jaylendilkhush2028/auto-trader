@@ -403,6 +403,257 @@ for eqs, bond in CA:
         symbols=list(dict.fromkeys(eqs + [bond, "SHY"])))
 
 
+# ---------------- added 2026-12-09: the "10k" grid, aimed at Jaylen's beat-the-market rule
+# Every rule above with the source's settings has been tested. To beat SPY buy-and-hold over 2010-2026
+# a strategy has to hold equities most of the time and step aside in the bad stretches, or hold the
+# market's leaders. So the grid concentrates on (a) risk-on/risk-off switches whose risk-on leg is
+# SPY, QQQ or XLK, (b) trend rules on single equity ETFs, (c) concentrated momentum rotation. Leveraged
+# versions (2x/3x ETFs) are queued last with a "leverage" field; they only run when
+# research_queue.max_etf_leverage allows them. Every entry counts as a trial in the deflated-Sharpe check.
+from autotrader.universes import LEVERAGE  # noqa: E402
+
+GRID_PRIO, LEV_PRIO = 5, 9
+
+
+def gadd(family, name, summary, params, symbols, trade=None, prio=GRID_PRIO, overlays=()):
+    syms = list(dict.fromkeys(symbols))
+    traded = list(dict.fromkeys(trade)) if trade else syms
+    lev = max([LEVERAGE.get(x, 1) for x in traded] + [1])
+    src, url = SRC[family]
+    e = {"name": "g_" + name.lower().replace(".", "p"), "family": family, "core_idea": family, "symbols": syms,
+         **({"trade_symbols": traded} if trade else {}), "params": params, "overlays": list(overlays),
+         "summary": summary, "why": WHY[KIND[family]], "source": src, "url": url,
+         "priority": LEV_PRIO if lev > 1 else prio, "grid": True}
+    if lev > 1:
+        e["leverage"] = lev
+    entries.append(e)
+
+
+def tick(xs):
+    return "_".join(x.lower() for x in xs)
+
+
+ON_SETS = [["SPY"], ["QQQ"], ["XLK"]]
+OFF_SETS = [["IEF"], ["TLT"], ["SHY"], ["GLD"]]
+LEV_ON = [["SSO"], ["QLD"], ["UPRO"], ["TQQQ"]]
+
+# (a) risk-on / risk-off switches
+for ons, offs, prio in [(ON_SETS, OFF_SETS, GRID_PRIO), (LEV_ON, [["IEF"], ["SHY"]], LEV_PRIO)]:
+    lev_run = ons is LEV_ON
+    for num, den, label in RATIOS:
+        for n in ((50, 200) if lev_run else (20, 50, 100, 200)):
+            for ro in ons:
+                for rf in offs:
+                    gadd("ratio_regime", f"ratio_{num}_{den}_{n}_{tick(ro)}_{tick(rf)}",
+                         f"Risk-on when the {label} ratio is above its {n}-day average: hold {ro[0]}, else {rf[0]}",
+                         {"num": num, "den": den, "n": n, "risk_on": ro, "risk_off": rf},
+                         [num, den] + ro + rf, ro + rf)
+    for lead, inv, label in LEADS:
+        for n in ((20, 63) if lev_run else (5, 10, 20, 40, 63, 126)):
+            for ro in ons:
+                for rf in (offs if lev_run else [["SHY"], ["IEF"], ["TLT"]]):
+                    gadd("lead_lag", f"lead_{lead}_{n}_{tick(ro)}_{tick(rf)}",
+                         f"Hold {ro[0]} when {label} {'fell' if inv else 'rose'} over the last {n} days, else {rf[0]}",
+                         {"leader": lead, "n": n, "risk_on": ro, "risk_off": rf, "invert": inv},
+                         [lead] + ro + rf, ro + rf)
+    for on in ("SPY", "QQQ"):
+        for n in ((20,) if lev_run else (10, 20, 40)):
+            for ln in ((252,) if lev_run else (126, 252, 504)):
+                for ro in ons:
+                    for rf in offs:
+                        gadd("vol_regime", f"volreg_{on}_{n}_{ln}_{tick(ro)}_{tick(rf)}",
+                             f"Hold {ro[0]} when {on}'s {n}-day volatility is below its {ln}-day median, else {rf[0]}",
+                             {"on": on, "n": n, "long_n": ln, "risk_on": ro, "risk_off": rf}, [on] + ro + rf)
+        for tr in ((150, 200) if lev_run else (100, 150, 200)):
+            for n in ((20,) if lev_run else (10, 20, 40)):
+                for ro in ons:
+                    for rf in offs:
+                        gadd("trend_and_vol", f"trendvol_{on}_{tr}_{n}_{tick(ro)}_{tick(rf)}",
+                             f"Hold {ro[0]} when {on} is above its {tr}-day average and {n}-day volatility is calm "
+                             f"(or price is near a 20-day high), else {rf[0]}",
+                             {"on": on, "trend": tr, "n": n, "risk_on": ro, "risk_off": rf}, [on] + ro + rf)
+    for mem in ("sectors", "countries", "multi", "industries", "style"):
+        for n in ((200,) if lev_run else (50, 100, 200)):
+            for thr in ((0.5, 0.6) if lev_run else (0.4, 0.5, 0.6, 0.7)):
+                for ro in ons:
+                    for rf in (offs[:2] if not lev_run else offs):
+                        gadd("breadth_regime", f"breadth_{mem}_{n}_{int(thr * 100)}_{tick(ro)}_{tick(rf)}",
+                             f"Hold {ro[0]} when more than {int(thr * 100)}% of {UNAME[mem]} are above their {n}-day average, else {rf[0]}",
+                             {"members": U[mem], "n": n, "threshold": thr, "risk_on": ro, "risk_off": rf},
+                             U[mem] + ro + rf, ro + rf)
+        for n in ((200,) if lev_run else (50, 100, 150, 200)):
+            for ro in ons:
+                for rf in (["IEF", "TLT", "SHY"] if not lev_run else ["IEF", "SHY"]):
+                    gadd("breadth_scaled", f"bscaled_{mem}_{n}_{ro[0]}_{rf}",
+                         f"{ro[0]} weight = share of {UNAME[mem]} above their {n}-day average (quarter steps), the rest in {rf}",
+                         {"members": U[mem], "n": n, "target": ro[0], "safe": rf}, U[mem] + ro + [rf], ro + [rf])
+    for eqs in (ons if lev_run else ons + [["SPY", "QQQ"], ["QQQ", "XLK"]]):
+        for bond in ("IEF", "TLT"):
+            for n in ((126, 252) if lev_run else (63, 126, 189, 252)):
+                for fq in (("M",) if lev_run else ("M", "W")):
+                    gadd("cross_asset_tsmom", f"xtsmom_{tick(eqs)}_{bond}_{n}_{fq}",
+                         f"Hold {'/'.join(eqs)} while both stocks and {bond} beat cash over {n} days; {bond} when only bonds do; "
+                         f"else SHY ({'monthly' if fq == 'M' else 'weekly'})",
+                         {"equities": eqs, "bond": bond, "cash": "SHY", "n": n, "freq": fq}, eqs + [bond, "SHY"])
+    for ro in ons:
+        for b in (["TLT", "IEF", "GLD", "SHY"] if lev_run else ["TLT", "IEF", "GLD", "SHY", "EFA", "EEM", "IWM", "SPY", "QQQ"]):
+            a = ro[0]
+            if a == b:
+                continue
+            for n in ((63, 126) if lev_run else (21, 42, 63, 126, 252)):
+                for ab in (False, True):
+                    gadd("relative_strength_switch", f"rs_{a}_{b}_{n}{'_abs' if ab else ''}",
+                         f"Hold whichever of {a} or {b} has the higher {n}-day return{' if positive, else SHY' if ab else ''}, weekly",
+                         {"a": a, "b": b, "n": n, "freq": "W", "abs_filter": ab}, [a, b] + (["SHY"] if ab else []))
+    for ro in ons:
+        for bond in ("TLT", "IEF"):
+            for n in ((63,) if lev_run else (21, 42, 63, 126)):
+                for tr in ((200,) if lev_run else (100, 200)):
+                    gadd("stock_bond_corr_regime", f"sbcorr_{ro[0]}_{bond}_{n}_{tr}",
+                         f"60/40 {ro[0]}/{bond} while their {n}-day correlation is negative; otherwise half in each only if above its {tr}-day",
+                         {"eq": ro[0], "bond": bond, "n": n, "trend": tr}, [ro[0], bond])
+
+# (b) trend rules on single equity ETFs (out of the market = cash)
+SINGLE = ["SPY", "QQQ", "XLK", "SMH", "IWM", "DIA"]
+for sym in SINGLE + ["SSO", "QLD", "UPRO", "TQQQ"]:
+    lev_run = sym in LEVERAGE
+    for n in (50, 100, 150, 200, 250):
+        for fq in ("D", "W"):
+            gadd("sma_trend", f"sma_{sym}_{n}_{fq}", f"Hold {sym} while it closes above its {n}-day average ({'daily' if fq == 'D' else 'weekly'} check)",
+                 {"n": n, "freq": fq}, [sym])
+    for fast, slow in [(20, 100), (20, 200), (50, 150), (50, 200), (50, 250), (100, 200), (10, 50), (20, 50)]:
+        gadd("sma_cross", f"cross_{sym}_{fast}_{slow}", f"Hold {sym} while its {fast}-day average is above its {slow}-day",
+             {"fast": fast, "slow": slow}, [sym])
+    for n in (100, 200):
+        for band in (0.01, 0.03, 0.05):
+            gadd("sma_band", f"band_{sym}_{n}_{band}", f"Hold {sym} above its {n}-day average with a {band:.0%} band",
+                 {"n": n, "band": band}, [sym])
+    for n in (63, 126, 189, 252):
+        for skip in (0, 21):
+            for fq in ("M", "W"):
+                gadd("tsmom", f"tsmom_{sym}_{n}_{skip}_{fq}", f"Hold {sym} while its {n}-day return (skipping {skip} days) is positive, {'monthly' if fq == 'M' else 'weekly'}",
+                     {"n": n, "skip": skip, "freq": fq}, [sym])
+    for en, ex in [(20, 10), (55, 20), (100, 20), (100, 50), (200, 50), (55, 10)]:
+        gadd("donchian", f"donch_{sym}_{en}_{ex}", f"Buy {sym} at a {en}-day high, sell at a {ex}-day low",
+             {"entry": en, "exit": ex}, [sym])
+    for f, sl, sg in [(8, 21, 5), (12, 26, 9), (19, 39, 9), (24, 52, 18)]:
+        gadd("macd_trend", f"macd_{sym}_{f}_{sl}_{sg}", f"Hold {sym} while MACD({f},{sl}) is above its {sg}-day signal and above zero",
+             {"fast": f, "slow": sl, "sig": sg}, [sym])
+    for mdd in (0.05, 0.08, 0.1, 0.15):
+        for re in (20, 50, 100):
+            gadd("drawdown_control", f"ddc_{sym}_{int(mdd * 100)}_{re}",
+                 f"Hold {sym}, step out after a {mdd:.0%} drop from the 1-year high until price retakes the {re}-day average",
+                 {"max_dd": mdd, "reentry": re}, [sym])
+    if not lev_run:
+        for n in (60, 90, 120):
+            for r2 in (0.3, 0.5):
+                gadd("regression_trend", f"regr_{sym}_{n}_{r2}", f"Hold {sym} while its {n}-day regression slope is positive with R-squared > {r2}",
+                     {"n": n, "min_r2": r2}, [sym])
+        for lb in [(21, 63, 126, 252), (63, 126, 252), (10, 21, 63, 126)]:
+            gadd("trend_ensemble", f"tens_{sym}_{'_'.join(map(str, lb))}", f"{sym} exposure = share of {'/'.join(map(str, lb))}-day returns that are positive, weekly",
+                 {"lookbacks": list(lb)}, [sym])
+        for n in (63, 126, 252):
+            gadd("channel_position", f"chan_{sym}_{n}", f"{sym} exposure = position in its {n}-day high-low channel when in the upper half, weekly",
+                 {"n": n}, [sym])
+
+# (c) concentrated momentum rotation among equity sets
+XS_G = ["sectors", "sectors_plus", "growth", "industries", "global_eq", "style", "countries", "idx"]
+for uni in XS_G:
+    syms = U[uni]
+    for n in (21, 63, 126, 189, 252):
+        for skip in ((0,) if n == 21 else (0, 21)):
+            for k in (1, 2, 3):
+                for fq in ("M", "W"):
+                    for ab in (False, True):
+                        gadd("xs_momentum", f"mom_{uni}_{n}_{skip}_k{k}_{fq}{'_abs' if ab else ''}",
+                             f"Hold the top {k} of {UNAME[uni]} by {n}-day return (skip {skip}){' if positive' if ab else ''}, {'monthly' if fq == 'M' else 'weekly'}",
+                             {"n": n, "skip": skip, "top_k": k, "freq": fq, "abs_filter": ab}, syms)
+    for n in (63, 126, 252):
+        for k in (1, 2, 3):
+            for fq in ("M", "W"):
+                gadd("xs_riskadj_momentum", f"ramom_{uni}_{n}_k{k}_{fq}", f"Hold the top {k} of {UNAME[uni]} by {n}-day return / volatility if positive",
+                     {"n": n, "top_k": k, "freq": fq}, syms)
+                gadd("xs_momentum_trend_gate", f"momgate_{uni}_{n}_k{k}_{fq}", f"Top {k} of {UNAME[uni]} by {n}-day return only while SPY is above its 200-day",
+                     {"n": n, "top_k": k, "freq": fq, "risky": syms}, syms + ["SPY"], syms)
+    for k in (1, 2, 3):
+        for fq in ("M", "W"):
+            for ab in (False, True):
+                gadd("xs_13612w", f"m13612w_{uni}_k{k}_{fq}{'_abs' if ab else ''}", f"Hold the top {k} of {UNAME[uni]} by 13612W momentum{' if positive' if ab else ''}",
+                     {"top_k": k, "freq": fq, "abs_filter": ab}, syms)
+            gadd("xs_13612w", f"m13612w_{uni}_k{k}_{fq}_safe", f"Top {k} of {UNAME[uni]} by 13612W momentum; negative slots go to IEF",
+                 {"top_k": k, "freq": fq, "risky": syms, "safe": ["IEF"]}, syms + ["IEF"])
+            for tr in (0, 200):
+                gadd("xs_52w_high", f"nearhigh_{uni}_k{k}_{fq}_{tr}", f"Hold the {k} of {UNAME[uni]} closest to their 52-week high" + (" (above the 200-day only)" if tr else ""),
+                     {"top_k": k, "freq": fq, "trend": tr}, syms)
+        for sh in (10, 21, 50):
+            for lg in (100, 200):
+                for fq in ("M", "W"):
+                    gadd("xs_ma_distance", f"mad_{uni}_{sh}_{lg}_k{k}_{fq}", f"Hold the top {k} of {UNAME[uni]} by {sh}/{lg}-day moving-average ratio (above 1 only)",
+                         {"short": sh, "long": lg, "top_k": k, "freq": fq}, syms)
+        for n in (63, 84, 126):
+            gadd("generalized_momentum", f"faa_{uni}_{n}_k{k}", f"Keller FAA on {UNAME[uni]}: {n}-day momentum, low vol, low correlation; top {k}",
+                 {"n": n, "top_k": k}, syms)
+        for n in (126, 252):
+            gadd("xs_frog_in_pan", f"frog_{uni}_{n}_k{k}", f"Top {k} of {UNAME[uni]} by {n}-day momentum built from many small gains",
+                 {"n": n, "top_k": k}, syms)
+
+# tactical allocation with equity-heavy risky sets
+RISKY = {"g4": ["SPY", "QQQ", "EFA", "EEM"], "growth": U["growth"], "secq": U["sectors_plus"], "us3": ["SPY", "QQQ", "IWM"]}
+SAFES = {"ief_shy": ["IEF", "SHY"], "tlt_ief_shy": ["TLT", "IEF", "SHY"], "lqd_ief_shy": ["LQD", "IEF", "SHY"]}
+for rk, risky in RISKY.items():
+    for sk, safe in SAFES.items():
+        for k in (1, 2, 3):
+            for br in (1, 2, 3):
+                gadd("vigilant_aa", f"vaa_{rk}_{sk}_k{k}_b{br}", f"Keller VAA: top {k} of {'/'.join(risky)} by 13612W unless {br}+ are negative, then the best of {'/'.join(safe)}",
+                     {"risky": risky, "safe": safe, "top_k": k, "breadth": br}, risky + safe)
+    for k in (1, 2, 3, 4):
+        for ck, can in {"eem_ief": ["EEM", "IEF"], "spy_ief": ["SPY", "IEF"], "eem_agg": ["EEM", "AGG"]}.items():
+            gadd("canary_aa", f"canary_{rk}_{ck}_k{k}", f"Keller DAA: top {k} of {'/'.join(risky)}; each negative canary ({'/'.join(can)}) moves half to SHY/IEF/LQD",
+                 {"risky": risky, "canary": can, "safe": ["SHY", "IEF", "LQD"], "top_k": k}, risky + can + ["SHY", "IEF", "LQD"],
+                 risky + ["SHY", "IEF", "LQD"])
+        for prot in (0, 1, 2):
+            for n in (126, 252):
+                gadd("protective_aa", f"paa_{rk}_k{k}_p{prot}_{n}", f"Keller PAA: top {k} of {'/'.join(risky)} above their {n}-day average, protection {prot}",
+                     {"risky": risky, "safe": ["IEF"], "top_k": k, "protection": prot, "n": n}, risky + ["IEF"])
+
+# seasonal switches with equity-heavy risky legs
+for risky in (["QQQ"], ["SPY"], ["XLK"], ["QQQ", "XLK"], ["SMH"]):
+    for safe in (["IEF"], ["TLT"], ["SPY"]):
+        if risky == safe:
+            continue
+        for mk, months in {"nov_apr": [11, 12, 1, 2, 3, 4], "oct_jul": [10, 11, 12, 1, 2, 3, 4, 5, 6, 7], "no_sep": [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12]}.items():
+            gadd("seasonal_switch", f"season_{tick(risky)}_{tick(safe)}_{mk}", f"Hold {'/'.join(risky)} in months {months}, otherwise {'/'.join(safe)}",
+                 {"risky": risky, "safe": safe, "months": months}, risky + safe)
+
+# (d) short-term mean reversion on single equity ETFs, wider settings (no trend filter = more time invested)
+for sym in ["SPY", "QQQ", "XLK", "SMH", "IWM"]:
+    for tr in (0, 200):
+        for n in (2, 3, 4):
+            for en in (5, 10, 15, 20):
+                for ex in (55, 70, 80):
+                    gadd("rsi_reversion", f"rsi_{sym}_{n}_{en}_{ex}_{tr}", f"Buy {sym} when RSI({n}) < {en}, sell above {ex}" + (f" (only above the {tr}-day)" if tr else ""),
+                         {"n": n, "entry": en, "exit": ex, "trend": tr}, [sym])
+        for en in (0.1, 0.2, 0.3):
+            for ex in (0.7, 0.8):
+                for mh in (3, 5, 10):
+                    gadd("ibs_reversion", f"ibs_{sym}_{en}_{ex}_{mh}_{tr}", f"Buy {sym} when IBS < {en}, sell when IBS > {ex} or after {mh} days" + (f" (only above the {tr}-day)" if tr else ""),
+                         {"entry": en, "exit": ex, "max_hold": mh, "trend": tr}, [sym])
+        for days in (2, 3):
+            for en in (25, 35, 45):
+                gadd("cumulative_rsi", f"cumrsi_{sym}_{days}_{en}_{tr}", f"Buy {sym} when the {days}-day cumulative RSI(2) < {en}, sell on RSI(2) > 65",
+                     {"days": days, "entry": en, "trend": tr}, [sym])
+        for n in (5, 10, 20):
+            for en in (1.0, 1.5, 2.0):
+                gadd("zscore_reversion", f"z_{sym}_{n}_{en}_{tr}", f"Buy {sym} {en} std below its {n}-day mean, sell at the mean",
+                     {"n": n, "entry": en, "trend": tr}, [sym])
+            for en in (-95, -90, -80):
+                gadd("williams_r", f"wr_{sym}_{n}_{-en}_{tr}", f"Buy {sym} when Williams %R({n}) < {en}, sell above -30",
+                     {"n": n, "entry": en, "trend": tr}, [sym])
+            for dr in (0.03, 0.05, 0.08):
+                gadd("pullback_in_trend", f"pb_{sym}_{n}_{dr}_{tr}", f"Buy a {dr:.0%} pullback of {sym} from its {n}-day high, sell at a new high",
+                     {"n": n, "drop": dr, "trend": tr}, [sym])
+
+
 def main(limit: int = 1000):
     """Add up to `limit` new ideas (names already in the backlog are skipped)."""
     existing = {}
@@ -438,7 +689,7 @@ def main(limit: int = 1000):
             for f in list(by):
                 if by[f]:
                     e = by[f].popleft()
-                    if per[f] < MAX_PER_RULE:
+                    if per[f] < MAX_PER_RULE or e.get("grid"):
                         out.append(e)
                         per[f] += 1
     out = out[:limit]
@@ -447,7 +698,7 @@ def main(limit: int = 1000):
     for e in out:
         if e["name"] in existing:
             continue
-        e = {"id": next_id, "added": date.today().isoformat(), **e, "status": "queued"}
+        e = {"id": next_id, "added": date.today().isoformat(), **{k: v for k, v in e.items() if k != "grid"}, "status": "queued"}
         existing[e["name"]] = e
         next_id += 1
         added += 1
