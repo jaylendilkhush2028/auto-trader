@@ -579,3 +579,82 @@ NEW_CATEGORIES["momentum_turning_points"] = {
               "Garg, Goulding, Harvey & Mazzoleni, 'Breaking bad trends' (Financial Analysts Journal 2021)",
     "url": "https://econpapers.repec.org/RePEc:eee:jfinec:v:149:y:2023:i:3:p:378-406"}
 SAMPLERS["cycle_state_momentum"] = _sample_cycle_state_momentum
+
+
+# ---------------------------------------------------------------- sprint 9 (2026-12-09): uncertainty about risk
+
+def vol_of_vol(r: pd.Series, vol_n: int, vv_n: int, kind: str = "cv") -> tuple[pd.Series, pd.Series]:
+    """Realized volatility of volatility of daily returns r. vol = vol_n-day standard deviation of r
+    (annualised). kind "cv": standard deviation of vol over the last vv_n days divided by its mean there (how
+    unstable risk has been, relative to its level); kind "dlog": standard deviation of the daily changes in
+    log(vol) over the last vv_n days. Returns (vol, volvol). Uses returns up to t only."""
+    vol = r.rolling(int(vol_n), min_periods=int(vol_n)).std() * np.sqrt(252.0)
+    if kind == "dlog":
+        vv = np.log(vol.where(vol > 0)).diff().rolling(int(vv_n), min_periods=int(vv_n)).std()
+    else:
+        m = vol.rolling(int(vv_n), min_periods=int(vv_n)).mean()
+        vv = vol.rolling(int(vv_n), min_periods=int(vv_n)).std() / m.where(m > 0)
+    return vol, vv
+
+
+@family
+def vol_of_vol_regime(d, gauge="SPY", risk_on="SPY", risk_off="IEF", vol_n=10, vv_n=63, kind="cv",
+                      lookback=504, q=0.8, mode="switch", target=1.0, trend=0, freq="D"):
+    """Time the market on uncertainty about risk itself. vv = realized volatility of the gauge's volatility
+    (`vol_of_vol`). Baltussen, van Bekkum & van der Grient (2018) and Huang, Schlag, Shaliastovich & Thimme
+    (2019) find that high vol-of-vol goes with lower future stock returns, separately from the level of vol.
+    mode "switch": hold risk_on; step to risk_off while vv is above its own q-quantile over `lookback` days.
+    mode "rising": step out only while vv is high AND vol is rising (vol above its vv_n-day average), so calm
+                   but jumpy markets stay invested.
+    mode "scale":  weight in risk_on = min(1, target * median(vv over lookback) / vv): less stock the more
+                   unstable risk is than usual; the rest goes to risk_off.
+    trend > 0: only step out (or scale down) while the gauge is below its trend-day average."""
+    c = d.close[gauge]
+    vol, vv = vol_of_vol(c.pct_change(), int(vol_n), int(vv_n), kind)
+    minp = max(int(vv_n), int(lookback) // 2)
+    ok = vv.notna()
+    down = (c < _sma(c, int(trend))) if trend else pd.Series(True, index=c.index)
+    if mode == "scale":
+        med = vv.rolling(int(lookback), min_periods=minp).median()
+        on = (float(target) * med / vv.where(vv > 0)).clip(0, 1)
+        ok &= med.notna()
+        on = on.where(ok, 0.0).fillna(1.0)
+        if trend:
+            on = on.where(down, 1.0).where(ok, 0.0)
+    else:
+        thr = vv.rolling(int(lookback), min_periods=minp).quantile(q)
+        ok &= thr.notna()
+        out = vv > thr
+        if mode == "rising":
+            out &= vol > vol.rolling(int(vv_n), min_periods=int(vv_n)).mean()
+        if trend:
+            out &= down
+        on = (ok & ~out).astype(float)
+    w = pd.DataFrame(0.0, index=d.close.index, columns=d.close.columns)
+    w[risk_on] = on.values
+    if risk_off != "cash" and risk_off in w.columns:
+        w[risk_off] = np.where(ok, 1.0 - on.values, 0.0)
+    return _rebalance(w, freq) if freq != "D" else w
+
+
+def _sample_vol_of_vol_regime(rng: random.Random) -> dict:
+    gauge, on, off = rng.choice(GAUGES), rng.choice(RISK_ON), rng.choice(RISK_OFF)
+    params = {"gauge": gauge, "risk_on": on, "risk_off": off, "vol_n": rng.choice([5, 10, 21]),
+              "vv_n": rng.choice([21, 42, 63, 126]), "kind": rng.choice(["cv", "dlog"]),
+              "lookback": rng.choice([252, 504, 756, 1260]), "q": rng.choice([0.6, 0.7, 0.75, 0.8, 0.85, 0.9]),
+              "mode": rng.choice(["switch", "rising", "scale"]), "target": rng.choice([0.75, 1.0, 1.25, 1.5]),
+              "trend": rng.choice([0, 0, 50, 100, 200]), "freq": rng.choice(["D", "D", "W"])}
+    overlays = ["vol_target"] if rng.random() < 0.2 else []
+    return _idea("vol_of_vol_regime", [gauge], on, off, params, overlays)
+
+
+NEW_CATEGORIES["uncertainty_about_risk"] = {
+    "families": ["vol_of_vol_regime"], "sprint": 9, "added": "2026-12-09",
+    "summary": "Measure how unstable the market's volatility itself has been (volatility of volatility) and step "
+               "out of, or scale down, stocks when that instability is unusually high for the period.",
+    "why": "investors demand a premium for not knowing how risky stocks are; spikes in vol-of-vol come before "
+           "lower returns and sharp sell-offs even when the level of volatility still looks normal",
+    "source": "Baltussen, van Bekkum & van der Grient, 'Unknown unknowns: uncertainty about risk and stock returns' "
+              "(JFQA 2018, cross-section; applied here to index timing); Huang, Schlag, Shaliastovich & Thimme, 'Volatility-of-volatility risk' (JFQA 2019)",
+    "url": "https://ideas.repec.org/a/cup/jfinqa/v53y2018i04p1615-1651_00.html"}
+SAMPLERS["vol_of_vol_regime"] = _sample_vol_of_vol_regime
