@@ -265,6 +265,11 @@ def _finish(e: dict, sid: int, cat: str, next_id: int, today: str, extra: dict) 
     e.update(id=next_id, name=f"sp{sid}_{e['family']}_{next_id}{tf}", added=today, status="queued",
              origin="sprint", sprint=sid, sprint_category=cat, **extra)
     e.setdefault("core_idea", e["family"])
+    # every backlog idea needs a source and a reason (laptop-made parents, lap_*, carry none)
+    if not e.get("source"):
+        e["source"] = f"Sprint {sid} variation of tested idea {e.get('parent') or e['family']} (rule: {e['family']})"
+    if not e.get("why"):
+        e["why"] = f"a nearby setting of a {cat.replace('_', ' ')} rule that came close to passing"
     if _lev(e) > 1:
         e["leverage"] = _lev(e)
     return e
@@ -384,8 +389,10 @@ def plan(new_category: str | None, seed: int | None = None, per_category: int | 
     c = cfg()
     start = start or now_utc()
     history = load_log()
-    sid = (history[-1]["id"] + 1) if history else 1
     entries = backlog.load()
+    used = [int(e["name"][2:].split("_", 1)[0]) for e in entries
+            if e.get("origin") == "sprint" and e["name"][2:].split("_", 1)[0].isdigit()]
+    sid = max([s["id"] for s in history] + used + [0]) + 1
     lap = laptop_records()
     sigs, names, top = taken(entries, lap)
     rng = random.Random(seed if seed is not None else int(start.timestamp()))

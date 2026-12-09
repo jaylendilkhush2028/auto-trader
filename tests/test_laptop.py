@@ -78,16 +78,18 @@ def test_nothing_is_deleted_when_the_push_fails(repo):
 
 def test_absorb_updates_backlog(tmp_path, monkeypatch):
     import gzip
+    # one idea per rule: absorb() sends at most one pass per rule to Actions
+    uniq = list({e["family"]: e for e in reversed(DAILY)}.values())[::-1]
     a, b, c = ({**{k: v for k, v in e.items() if k not in ("result", "priority")}, "status": s}
-               for e, s in zip(DAILY[:3], ("queued", "queued", "testing")))
-    new = {**DAILY[3], "name": "lap_x"}
+               for e, s in zip(uniq[:3], ("queued", "queued", "testing")))
+    new = {**uniq[3], "name": "lap_x"}
     bl = tmp_path / "backlog.jsonl"
     bl.write_text("".join(json.dumps(e) + "\n" for e in (a, b, c)))
     monkeypatch.setattr(backlog, "FILE", bl)
     monkeypatch.setattr(laptop, "STATE_DIR", tmp_path)
     (tmp_path / "laptop" / "batches").mkdir(parents=True)
     recs = [_rec(a), _rec(b, passed=True), _rec(c), _rec(new, passed=True, idea=True),
-            _rec({**DAILY[4], "name": "lap_y"}, idea=True)]
+            _rec({**uniq[4], "name": "lap_y"}, idea=True)]
     (tmp_path / "laptop" / "batches" / "20261209T030000.jsonl.gz").write_bytes(
         gzip.compress("\n".join(json.dumps(r) for r in recs).encode()))
     (tmp_path / "laptop" / "summary.json").write_text(json.dumps({"trials": 5, "sharpe_sum": 2.5, "sharpe_sq": 1.25}))
