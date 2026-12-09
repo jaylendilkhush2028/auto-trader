@@ -252,3 +252,15 @@ def test_core_overlay_no_lookahead_holds_core_overnight():
         assert (last > 0).any()                         # the core is held overnight
         res = intraday.run(s, data)
         assert len(res.returns) > 100
+
+
+def test_momentum_last_long_hold_cannot_look_ahead():
+    from autotrader.intraday_rules import IntradayRule
+    from autotrader.strategy import MarketData
+    data = MarketData.from_bars(synthetic_intraday(["SPY"], "5m", start="2024-03-01", end="2024-05-31"))
+    s = type("S", (IntradayRule,), {"rule": "momentum_last", "symbols": ["SPY"], "timeframe": "5m",
+                                     "params": {"first_minutes": 360, "hold_minutes": 384, "min_move": 0.0}})()
+    cut = data.close.index[-400]
+    trunc = MarketData(*(getattr(data, f).loc[:cut] for f in ("open", "high", "low", "close", "volume")))
+    full, part = intraday.intraday_target(s, data), intraday.intraday_target(s, trunc)
+    assert np.allclose(full.loc[:cut].iloc[:-1].values, part.iloc[:-1].values)
