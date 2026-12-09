@@ -10,7 +10,7 @@ from datetime import date, timedelta
 import numpy as np
 import pandas as pd
 
-from . import autogen, backlog, backtest, evolve, blackday, intraday, ledger, montecarlo, multiple_testing, network, state
+from . import archive, autogen, backlog, backtest, evolve, blackday, intraday, ledger, montecarlo, multiple_testing, network, state
 from .config import settings
 from .data import load_bars
 from .metrics import equity_curve
@@ -297,10 +297,14 @@ def run(retest_all: bool = False) -> dict:
         summary["autogen"] = summary.get("autogen", [])
     pipe["backlog"] = backlog.sync(pipe)
     pipe["passes"] = backlog.passes(pipe)
+    # keep live files small: rejected ideas not worth looking at again go to one compressed file per run
+    summary["archived"] = archive.run(pipe)
+    pipe["backlog"] = backlog.sync(pipe)
     # minutes this run used (the continuous cycle keeps each UTC day inside research_queue.daily_minutes)
     pipe["runs"][-1]["minutes"] = round((time.time() - t0) / 60, 1)
     pipe["runs"][-1]["autogen"] = len(summary["autogen"])
     pipe["runs"][-1]["random_blends"] = len(summary.get("random_blends", []))
+    pipe["runs"][-1]["archived"] = summary["archived"]["archived"]
     state.write(FILE, pipe)
     return summary
 

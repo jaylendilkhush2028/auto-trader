@@ -137,6 +137,8 @@ def build() -> dict:
         "reports": reports, "runs": pipe.get("runs", [])[-30:],
         "backlog": pipe.get("backlog", {}), "multiple_testing": pipe.get("multiple_testing", {}),
         "network": _network(pipe),
+        # rejected ideas moved to state/archive (see autotrader/archive.py): counted, not listed
+        "archive": {k: (pipe.get("archive") or {}).get(k) for k in ("count", "by_bucket", "files", "last_file")},
     }
     state.write("dashboard.json", out)
     return out

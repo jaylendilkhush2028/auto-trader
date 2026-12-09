@@ -28,6 +28,14 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
   Evolution, network and random blends use daily ideas only; autogen varies intraday ones.
 - `autogen.random_blends`: random blends of 2-4 SPY-beating daily ideas (`mix*` names) every run.
 
+## Archive (file sizes, 2026-12-09)
+- `autotrader/archive.py` runs at the end of every pipeline run: rejected backlog ideas that aren't among the best
+  (`archive.keep_notable` / `keep_per_bucket`) move to `state/archive/<UTC time>.jsonl.gz` (entry + record + slim
+  result), and their live record, result file and strategies/rejected file are removed. `research/backlog_archive.tsv`
+  (id, name, signature, file) and `pipeline.json["archive"]` keep duplicate checks and the deflated-Sharpe trial count
+  exact. Use `backlog.taken()` for dedupe/ids, `archive.read(name)` to look one up. `state/dashboard.json` is not
+  committed (the dashboard workflow rebuilds it).
+
 ## Strategy backlog (500-idea queue)
 - `research/backlog.jsonl` is a queue of ideas: one published rule (`family` in `autotrader/families.py`)
   applied to one set of ETFs with the source's own settings, plus optional overlays. Built by

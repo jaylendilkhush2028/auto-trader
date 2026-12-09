@@ -102,6 +102,14 @@ research_queue:
   # above this stay queued and are skipped. Jaylen, 2026-12-09: allow 2x and 3x.
   max_etf_leverage: 3
 
+archive:
+  # Keeps the repo's live files small (autotrader/archive.py): after each run, rejected backlog ideas move to
+  # one compressed file per run in state/archive/, except these: the best `keep_notable` rejects that beat SPY
+  # or have Sharpe >= 0.6, and the best `keep_per_bucket` of each third of the testing mix. Trial count and
+  # duplicate checks still include every archived idea.
+  keep_notable: 2000
+  keep_per_bucket: 300
+
 laptop:
   # Nonstop testing on Jaylen's MacBook (autotrader/laptop.py, docs/laptop-tester.md). Daily-bar ideas only.
   workers: 4                      # processes; never more than half the CPU cores
