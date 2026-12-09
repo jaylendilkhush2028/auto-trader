@@ -1,7 +1,7 @@
 {
- "trials": 8000,
- "sharpe_sum": 6409.84,
- "sharpe_sq": 5584.7646,
+ "trials": 8400,
+ "sharpe_sum": 6692.0,
+ "sharpe_sq": 5803.3794,
  "passed": 4,
  "best": [
   {
@@ -430,5 +430,5 @@
    "tested_at": "2026-12-09T03:30:02Z"
   }
  ],
- "updated": "2026-12-09T03:57:45Z"
+ "updated": "2026-12-09T04:00:24Z"
 }
