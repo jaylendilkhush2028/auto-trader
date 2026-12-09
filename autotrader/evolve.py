@@ -168,8 +168,7 @@ def run(pipe: dict | None = None) -> list[str]:
     entries = backlog.load()
     if not entries:
         return []
-    seen = {signature(e) for e in entries}
-    names = {e["name"] for e in entries}
+    seen, names, top_id = backlog.taken()   # archived ideas included, so nothing is queued twice
     tested = [e for e in entries if e.get("status") == "rejected" and (e.get("result") or {}).get("sharpe") is not None
               and not backlog.is_intraday_entry(e)]  # intraday ideas get their variations from autogen
     # parents: good Sharpe first, but under the beat-the-market rule (2026-12-08) ideas whose yearly return
@@ -181,7 +180,7 @@ def run(pipe: dict | None = None) -> list[str]:
                   key=lambda e: (_near_market(e), e["result"]["sharpe"]), reverse=True)
     parents = [e for e in near if not e.get("evolved") and e.get("generation", 0) < cfg["max_generation"]]
     parents = parents[:cfg["parents_per_run"]]
-    next_id = max(e["id"] for e in entries) + 1
+    next_id = top_id + 1
     today = date.today().isoformat()
     added = []
     market = _smoke_market(sorted({s for e in entries for s in e["symbols"]} | {"SPY"})) if parents else None

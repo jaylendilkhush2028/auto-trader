@@ -138,10 +138,12 @@ def propose(entries: list[dict], R: pd.DataFrame, cfg: dict | None = None) -> li
     if n_max <= 0:
         return []
     by = {e["name"]: e for e in entries}
-    seen = {evolve.signature(e) for e in entries}
-    names = set(by)
+    seen, names, top_id = backlog.taken()   # archived ideas included
+    seen |= {evolve.signature(e) for e in entries}
+    names |= set(by)
+    top_id = max([top_id] + [e.get("id", 0) for e in entries])
     used: dict[str, int] = {}
-    next_id = max((e.get("id", 0) for e in entries), default=0) + 1
+    next_id = top_id + 1
     today = date.today().isoformat()
     market = None
     queued = []

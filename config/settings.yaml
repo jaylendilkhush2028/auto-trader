@@ -102,6 +102,14 @@ research_queue:
   # above this stay queued and are skipped. Jaylen, 2026-12-09: allow 2x and 3x.
   max_etf_leverage: 3
 
+archive:
+  # Keeps the repo's live files small (autotrader/archive.py): after each run, rejected backlog ideas move to
+  # one compressed file per run in state/archive/, except these: the best `keep_notable` rejects that beat SPY
+  # or have Sharpe >= 0.6, and the best `keep_per_bucket` of each third of the testing mix. Trial count and
+  # duplicate checks still include every archived idea.
+  keep_notable: 2000
+  keep_per_bucket: 300
+
 evolution:
   # After each run, the best rejected ideas (near-misses) get mutated children queued for testing.
   parents_per_run: 30             # 2026-12-09: 8 -> 30 for the 10k push

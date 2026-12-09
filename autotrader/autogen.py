@@ -207,9 +207,8 @@ def refill(seed: int | None = None) -> list[str]:
     tot = sum(mix.values()) or 1
     rng = random.Random(seed if seed is not None else date.today().toordinal() * 7919 + len(entries))
     equity = [x for x in EQUITY if LEVERAGE.get(x, 1) <= cfg["max_lev"]]
-    seen = {signature(e) for e in entries}
-    names = {e["name"] for e in entries}
-    next_id = max(e.get("id", 0) for e in entries) + 1
+    seen, names, top_id = backlog.taken()   # archived ideas included, so nothing is queued twice
+    next_id = top_id + 1
     today = date.today().isoformat()
     added = []
 
@@ -286,9 +285,8 @@ def random_blends(n: int | None = None, seed: int | None = None) -> list[str]:
     # better parts are picked more often: return above SPY plus Sharpe, minus drawdown beyond 20%
     w = [max(0.05, 5 * e["result"]["excess_cagr"] + e["result"]["sharpe"] - 3 * max(0, -e["result"].get("max_drawdown", 0) - 0.2))
          for e in pool]
-    seen = {signature(e) for e in entries}
-    names = {e["name"] for e in entries}
-    next_id = max(e.get("id", 0) for e in entries) + 1
+    seen, names, top_id = backlog.taken()   # archived ideas included, so nothing is queued twice
+    next_id = top_id + 1
     market = _smoke_market(sorted({s for e in pool for s in e["symbols"]} | {"SPY"}))
     today = date.today().isoformat()
     added, tries = [], 0

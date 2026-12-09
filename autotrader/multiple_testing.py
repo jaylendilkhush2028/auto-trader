@@ -40,23 +40,39 @@ def deflated_sharpe(sr_annual: float, days: int, skew: float, kurt: float,
     return float(N01.cdf((sr - sr0) * math.sqrt(days - 1) / math.sqrt(denom)))
 
 
+def _dsr(sr_annual: float, days: int, skew: float, kurt: float, sr0: float) -> float:
+    if days < 30:
+        return 0.0
+    sr = sr_annual / math.sqrt(252)
+    denom = 1 - skew * sr + (kurt - 1) / 4 * sr ** 2
+    if denom <= 0:
+        return 0.0
+    return float(N01.cdf((sr - sr0) * math.sqrt(days - 1) / math.sqrt(denom)))
+
+
 def annotate(pipe: dict, threshold: float = 0.95) -> dict:
     """Write trial count + DSR onto every tested record in pipeline.json. Returns a summary."""
     recs = {k: r for k, r in pipe.get("strategies", {}).items() if r.get("backtest", {}).get("days")}
     sharpes = [r["backtest"].get("sharpe", 0.0) for r in recs.values()]
-    n = len(recs)
+    live = np.asarray([x for x in sharpes if x is not None and np.isfinite(x)]) / math.sqrt(252)
+    # ideas moved to state/archive still count as trials (count + Sharpe sums kept in pipeline.json["archive"])
+    arch = pipe.get("archive") or {}
+    n_a, s1, s2 = arch.get("count", 0), arch.get("sr_sum", 0.0), arch.get("sr_sumsq", 0.0)
+    n = len(recs) + n_a
+    tot, tot2, m = float(live.sum()) + s1, float((live ** 2).sum()) + s2, len(live) + n_a
+    sr_var = max(0.0, (tot2 - tot * tot / m) / (m - 1)) if m > 1 else 0.0
+    sr0 = expected_max_sharpe(n, sr_var)
     flagged = []
     for name, r in recs.items():
         bt = r["backtest"]
-        r["dsr"] = round(deflated_sharpe(bt.get("sharpe", 0.0), bt.get("days", 0), bt.get("skew", 0.0) or 0.0,
-                                         bt.get("kurtosis", 3.0) or 3.0, n, sharpes), 4)
+        r["dsr"] = round(_dsr(bt.get("sharpe", 0.0), bt.get("days", 0), bt.get("skew", 0.0) or 0.0,
+                              bt.get("kurtosis", 3.0) or 3.0, sr0), 4)
         r["trials_at_test"] = r.get("trials_at_test") or n
         passed = r.get("stage") in ("forward_test", "approved") or str(r.get("status", "")).startswith("passed")
         r["luck_flag"] = bool(passed and r["dsr"] < threshold)
         if r["luck_flag"]:
             flagged.append(name)
-    sr_var = float(np.var(np.asarray(sharpes) / math.sqrt(252), ddof=1)) if n > 1 else 0.0
-    out = {"trials": n, "sharpe_needed_to_beat_luck": round(expected_max_sharpe(n, sr_var) * math.sqrt(252), 2),
+    out = {"trials": n, "archived_trials": n_a, "sharpe_needed_to_beat_luck": round(expected_max_sharpe(n, sr_var) * math.sqrt(252), 2),
            "threshold": threshold, "flagged": flagged}
     pipe["multiple_testing"] = out
     return out
