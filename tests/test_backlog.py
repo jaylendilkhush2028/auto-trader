@@ -261,3 +261,17 @@ def test_continue_uses_monthly_free_minutes(monkeypatch):
     monkeypatch.setattr(backlog, "month_minutes_used", lambda: None)   # lookup failed -> old daily caps
     go, why = backlog.should_continue(pipe)
     assert not go and "daily" in why
+
+
+def test_test_many_stops_at_deadline(monkeypatch):
+    import time
+    from autotrader import pipeline
+    calls = []
+    monkeypatch.setattr(pipeline, "_test_one", lambda i: (calls.append(i), time.sleep(0.01), {"passed": False})[2])
+    monkeypatch.setattr(pipeline.intraday, "preload", lambda s: 0)
+    monkeypatch.setenv("AUTOTRADER_WORKERS", "1")
+    strats = [type("S", (), {"name": f"s{i}"})() for i in range(50)]
+    out = pipeline._test_many(strats, None, None, deadline=time.time() + 0.1)
+    assert 0 < len(out) < 50 and set(out) <= {s.name for s in strats}
+    out = pipeline._test_many(strats, None, None)
+    assert len(out) == 50
