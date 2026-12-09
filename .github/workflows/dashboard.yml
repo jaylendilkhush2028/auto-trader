@@ -39,7 +39,7 @@ jobs:
         run: |
           if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "host=cloudflare" >> "$GITHUB_OUTPUT"
           elif [ -n "$NETLIFY_AUTH_TOKEN" ] && [ -n "$NETLIFY_SITE_ID" ]; then echo "host=netlify" >> "$GITHUB_OUTPUT"
-          else echo "host=none" >> "$GITHUB_OUTPUT"; echo "::notice::No hosting secrets set, so nothing to publish. See README 'Live dashboard'."
+          else echo "host=none" >> "$GITHUB_OUTPUT"; echo "::notice::No hosting secrets set, so nothing to publish."
           fi
       - uses: actions/checkout@v5
         if: steps.host.outputs.host != 'none'

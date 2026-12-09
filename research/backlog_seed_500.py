@@ -1,7 +1,7 @@
 """Adds categories 51-500 of Jaylen's strategy list (2026-12-09) to research/backlog.jsonl.
 
 Rules live in autotrader/indicator_rules.py, pattern_rules.py, flow_rules.py, stat_rules.py and
-intraday_rules_extra.py; research/categories_500.md maps every category to its rule (or says why it can't be
+intraday_rules_extra.py; every category maps to a rule (or a reason it can't be
 tested here). Entries carry category_list "jaylen_500". Re-running only appends names not in the backlog yet.
 
     python research/backlog_seed_500.py
