@@ -17,6 +17,10 @@ def main(argv=None):
     ip.add_argument("--loop", action="store_true", help="stay up and run once per bar until the close")
     ip.add_argument("--forever", action="store_true", help="run every market day (for your own computer)")
     ip.add_argument("--sync", action="store_true", help="pull from / push accounts to GitHub around each pass")
+    lp = sub.add_parser("laptop", help="test daily ideas nonstop on this computer, saving to GitHub every hour")
+    lp.add_argument("--backup-now", action="store_true", help="only push waiting results to GitHub, then exit")
+    lp.add_argument("--batches", type=int, default=None, help="stop after this many batches")
+    lp.add_argument("--no-sync", action="store_true", help="don't touch GitHub (for trying it out)")
     sub.add_parser("intraday-seed", help="write the intraday rule seeds that don't exist yet into candidates/")
     bp = sub.add_parser("backtest", help="test one strategy file without moving it")
     bp.add_argument("path")
@@ -57,6 +61,11 @@ def main(argv=None):
         print(json.dumps(summary, indent=1))
         alerts.safe(alerts.after_pipeline, summary)
         dashboard_data.build()
+    elif a.cmd == "laptop":
+        from . import laptop
+        if a.backup_now:
+            raise SystemExit(0 if laptop.Store().backup() else 1)
+        laptop.run(max_batches=a.batches, sync=not a.no_sync)
     elif a.cmd == "intraday-seed":
         from . import intraday_rules
         print(json.dumps(intraday_rules.seed(), indent=1))

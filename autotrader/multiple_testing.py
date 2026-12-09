@@ -27,13 +27,15 @@ def expected_max_sharpe(n_trials: int, sr_var: float) -> float:
 
 
 def deflated_sharpe(sr_annual: float, days: int, skew: float, kurt: float,
-                    n_trials: int, trial_sharpes_annual: list[float]) -> float:
-    """DSR in [0, 1]. Inputs are annualised Sharpes over daily returns; kurt is raw (normal = 3)."""
+                    n_trials: int, trial_sharpes_annual: list[float], sr0: float | None = None) -> float:
+    """DSR in [0, 1]. Inputs are annualised Sharpes over daily returns; kurt is raw (normal = 3). `sr0` is the
+    per-period Sharpe expected from luck, if the caller already worked it out."""
     if days < 30:
         return 0.0
     sr = sr_annual / math.sqrt(252)
-    trials = np.asarray([s for s in trial_sharpes_annual if s is not None and np.isfinite(s)]) / math.sqrt(252)
-    sr0 = expected_max_sharpe(n_trials, float(trials.var(ddof=1)) if len(trials) > 1 else 0.0)
+    if sr0 is None:
+        trials = np.asarray([s for s in trial_sharpes_annual if s is not None and np.isfinite(s)]) / math.sqrt(252)
+        sr0 = expected_max_sharpe(n_trials, float(trials.var(ddof=1)) if len(trials) > 1 else 0.0)
     denom = 1 - skew * sr + (kurt - 1) / 4 * sr ** 2
     if denom <= 0:
         return 0.0
@@ -44,19 +46,25 @@ def annotate(pipe: dict, threshold: float = 0.95) -> dict:
     """Write trial count + DSR onto every tested record in pipeline.json. Returns a summary."""
     recs = {k: r for k, r in pipe.get("strategies", {}).items() if r.get("backtest", {}).get("days")}
     sharpes = [r["backtest"].get("sharpe", 0.0) for r in recs.values()]
-    n = len(recs)
+    # ideas tested on the MacBook (autotrader/laptop.py) are trials too; only their count, sum and sum of squares are kept
+    lap = pipe.get("laptop") or {}
+    ok = np.asarray([s for s in sharpes if s is not None and np.isfinite(s)], dtype=float)
+    n = len(recs) + lap.get("trials", 0)
+    m = len(ok) + lap.get("trials", 0)
+    total, sq = ok.sum() + lap.get("sharpe_sum", 0.0), (ok ** 2).sum() + lap.get("sharpe_sq", 0.0)
+    sr_var = float(max(0.0, sq - total ** 2 / m) / (m - 1) / 252) if m > 1 else 0.0
+    sr0 = expected_max_sharpe(n, sr_var)
     flagged = []
     for name, r in recs.items():
         bt = r["backtest"]
         r["dsr"] = round(deflated_sharpe(bt.get("sharpe", 0.0), bt.get("days", 0), bt.get("skew", 0.0) or 0.0,
-                                         bt.get("kurtosis", 3.0) or 3.0, n, sharpes), 4)
+                                         bt.get("kurtosis", 3.0) or 3.0, n, sharpes, sr0), 4)
         r["trials_at_test"] = r.get("trials_at_test") or n
         passed = r.get("stage") in ("forward_test", "approved") or str(r.get("status", "")).startswith("passed")
         r["luck_flag"] = bool(passed and r["dsr"] < threshold)
         if r["luck_flag"]:
             flagged.append(name)
-    sr_var = float(np.var(np.asarray(sharpes) / math.sqrt(252), ddof=1)) if n > 1 else 0.0
-    out = {"trials": n, "sharpe_needed_to_beat_luck": round(expected_max_sharpe(n, sr_var) * math.sqrt(252), 2),
+    out = {"trials": n, "sharpe_needed_to_beat_luck": round(sr0 * math.sqrt(252), 2),
            "threshold": threshold, "flagged": flagged}
     pipe["multiple_testing"] = out
     return out
