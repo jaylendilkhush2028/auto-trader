@@ -1,0 +1,17 @@
+"""Backlog idea #4198 (xs_52w_high). Generated from research/backlog.jsonl.
+
+Hold the 3 of US style ETFs (value/growth/size) closest to their 52-week high (above the 200-day only)
+Why it might work: the relative winners keep winning as capital flows follow performance.
+"""
+from autotrader.families import BacklogStrategy
+
+
+class Idea(BacklogStrategy):
+    backlog_id = 4198
+    family = "xs_52w_high"
+    description = "Hold the 3 of US style ETFs (value/growth/size) closest to their 52-week high (above the 200-day only)"
+    source = "George & Hwang, 'The 52-Week High and Momentum Investing' (J. Finance 2004) https://doi.org/10.1111/j.1540-6261.2004.00695.x"
+    symbols = ["IWD", "IWF", "IWN", "IWO", "MDY", "SPY"]
+    trade_symbols = []
+    params = {'top_k': 3, 'freq': 'M', 'trend': 200}
+    overlays = []
