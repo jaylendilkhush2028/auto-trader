@@ -1,0 +1,17 @@
+"""Backlog idea #3523 (xs_52w_high). Generated from research/backlog.jsonl.
+
+Hold the 2 of 10 industry ETFs closest to their 52-week high (above the 200-day only)
+Why it might work: the relative winners keep winning as capital flows follow performance.
+"""
+from autotrader.families import BacklogStrategy
+
+
+class Idea(BacklogStrategy):
+    backlog_id = 3523
+    family = "xs_52w_high"
+    description = "Hold the 2 of 10 industry ETFs closest to their 52-week high (above the 200-day only)"
+    source = "George & Hwang, 'The 52-Week High and Momentum Investing' (J. Finance 2004) https://doi.org/10.1111/j.1540-6261.2004.00695.x"
+    symbols = ["SMH", "XBI", "KRE", "XHB", "XRT", "XME", "XOP", "IBB", "KBE", "ITB"]
+    trade_symbols = []
+    params = {'top_k': 2, 'freq': 'W', 'trend': 200}
+    overlays = []

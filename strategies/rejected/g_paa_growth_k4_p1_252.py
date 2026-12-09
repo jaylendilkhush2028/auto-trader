@@ -1,0 +1,17 @@
+"""Backlog idea #3589 (protective_aa). Generated from research/backlog.jsonl.
+
+Keller PAA: top 4 of QQQ/XLK/SMH/XLY/XLV/IWM above their 252-day average, protection 1
+Why it might work: the relative winners keep winning as capital flows follow performance.
+"""
+from autotrader.families import BacklogStrategy
+
+
+class Idea(BacklogStrategy):
+    backlog_id = 3589
+    family = "protective_aa"
+    description = "Keller PAA: top 4 of QQQ/XLK/SMH/XLY/XLV/IWM above their 252-day average, protection 1"
+    source = "Keller & Keuning, 'Protective Asset Allocation' (SSRN 2016) https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2759734"
+    symbols = ["QQQ", "XLK", "SMH", "XLY", "XLV", "IWM", "IEF"]
+    trade_symbols = []
+    params = {'risky': ['QQQ', 'XLK', 'SMH', 'XLY', 'XLV', 'IWM'], 'safe': ['IEF'], 'top_k': 4, 'protection': 1, 'n': 252}
+    overlays = []
