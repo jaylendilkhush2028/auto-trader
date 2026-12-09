@@ -29,9 +29,14 @@ def cut_markets(wide_market):
 def _to_check():
     """Every idea still waiting to be tested, plus a fixed sample of tested ones (keeps CI fast
     as the backlog grows into the thousands)."""
-    waiting = [e for e in ENTRIES if e.get("status") in ("queued", "testing")]
+    testing = [e for e in ENTRIES if e.get("status") == "testing"]
+    queued = [e for e in ENTRIES if e.get("status") == "queued"]
     done = [e for e in ENTRIES if e.get("status") not in ("queued", "testing")]
-    return waiting + done[:: max(1, len(done) // 100)]
+    # the 2026-12-09 grid (g_*, thousands of ideas) was checked in full when it was added, so CI samples it;
+    # every other queued idea (evolution / network children, hand-added ideas) is checked in full
+    grid = [e for e in queued if e["name"].startswith("g_")]
+    other = [e for e in queued if not e["name"].startswith("g_")]
+    return testing + other + grid[:: max(1, len(grid) // 300)] + done[:: max(1, len(done) // 100)]
 
 
 def test_every_backlog_idea_has_no_lookahead_and_no_leverage(cut_markets):
@@ -111,7 +116,7 @@ def test_evolve_breeds_valid_children(tmp_path, monkeypatch):
     assert len({evolve.signature(k) for k in kids}) == len(kids)
     assert all(k["status"] == "queued" and k["parent"] for k in kids)
     assert any(k["family"] == "blend" for k in kids)
-    assert sum(1 for e in out if e.get("evolved")) <= 8
+    assert sum(1 for e in out if e.get("evolved")) <= evolve._cfg()["parents_per_run"]
     # second run breeds from different parents (each parent is used once)
     again = evolve.run()
     assert not set(again) & set(new)

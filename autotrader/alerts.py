@@ -127,6 +127,11 @@ def after_pipeline(summary: dict) -> list[str]:
         sent += send(f"🏁 Strategy approved: {name}",
                      [f"Passed its 2-month forward test (paper return {lv.get('return', 0):.2%}). "
                       "The combiner can now use it.", f"Rundown: {(r.get('forward') or {}).get('rundown', 'reports/')}"])
+    pulled = summary.get("pulled_market", [])
+    if pulled:
+        sent += send(f"⛔ {len(pulled)} strateg{'y' if len(pulled) == 1 else 'ies'} pulled: not beating the market",
+                     ["They earned less than SPY buy-and-hold over their own backtest dates (standing rule).",
+                      ", ".join(pulled[:20]) + (f" and {len(pulled) - 20} more" if len(pulled) > 20 else "")])
     for name in summary.get("review_passed", []):
         r = recs.get(name, {})
         lv = (r.get("forward") or {}).get("live", {})

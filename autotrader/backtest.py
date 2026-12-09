@@ -81,3 +81,39 @@ def evaluate(result: BacktestResult) -> tuple[bool, list[str]]:
     if s["trades"] < p["min_trades"]:
         reasons.append(f"{s['trades']} trades < {p['min_trades']}")
     return (not reasons), reasons
+
+
+def market_check(returns: pd.Series, bench_close: pd.Series | None, symbol: str = "SPY") -> dict:
+    """Strategy vs buy-and-hold of the benchmark over exactly the strategy's own backtest dates.
+
+    Standing rule (Jaylen, 2026-12-08): a strategy must beat the market over its full backtest period,
+    and a losing strategy is always rejected."""
+    r = returns.dropna()
+    strat = float((1 + r).prod() - 1) if len(r) else 0.0
+    out = {"benchmark": symbol, "total_return": strat, "start": str(r.index[0].date()) if len(r) else None,
+           "end": str(r.index[-1].date()) if len(r) else None}
+    if bench_close is None or len(r) < 2:
+        return {**out, "available": False, "beats": strat > 0}
+    b = bench_close.dropna()
+    b.index = pd.DatetimeIndex(b.index).normalize()
+    b = b[~b.index.duplicated(keep="last")]
+    br = b.pct_change().reindex(pd.DatetimeIndex(r.index).normalize()).fillna(0.0)
+    bench = float((1 + br).prod() - 1)
+    years = max(len(r) / 252, 1e-9)
+    cagr = lambda t: (1 + t) ** (1 / years) - 1 if t > -1 else -1.0  # noqa: E731
+    return {**out, "available": True, "bench_total_return": bench, "excess_total_return": strat - bench,
+            "cagr": cagr(strat), "bench_cagr": cagr(bench), "excess_cagr": cagr(strat) - cagr(bench),
+            "beats": bool(strat > 0 and strat > bench)}
+
+
+def market_reasons(mk: dict) -> list[str]:
+    """Why a strategy fails the beat-the-market rule (empty list = it passes)."""
+    if not settings()["backtest"]["pass"].get("must_beat_benchmark", True):
+        return []
+    reasons = []
+    if mk["total_return"] <= 0:
+        reasons.append(f"lost money ({mk['total_return']:.1%}) over the backtest")
+    if mk.get("available") and mk["total_return"] <= mk["bench_total_return"]:
+        reasons.append(f"total return {mk['total_return']:.0%} does not beat {mk['benchmark']} buy-and-hold "
+                       f"{mk['bench_total_return']:.0%} over the same dates ({mk['start']} to {mk['end']})")
+    return reasons

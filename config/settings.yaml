@@ -29,6 +29,10 @@ backtest:
     min_sharpe: 1.0
     max_drawdown: 0.20
     min_trades: 100
+    # Standing rule (Jaylen, 2026-12-08): over its own backtest dates a strategy must earn MORE than
+    # buy-and-hold of universe.benchmark (SPY), and never lose money. Applies to candidates, forward
+    # tests and approved strategies (any that fail are pulled).
+    must_beat_benchmark: true
 
 monte_carlo:
   simulations: 1000
@@ -68,7 +72,8 @@ intraday:
 
 research_queue:
   # Each pipeline run tops strategies/candidates/ up to this many ideas from research/backlog.jsonl.
-  batch_size: 150
+  # 2026-12-09: raised from 150 to 1000 for Jaylen's "test 10k more" (~0.4 s per idea in Actions).
+  batch_size: 1000
   # Continuous cycle: after each run the pipeline starts the next batch right away while ideas are
   # queued, until this many strategies pass every test WITHOUT a luck flag...
   target_passes: 0               # 0 = never stop on passes (Jaylen: keep running ideas through)
@@ -76,10 +81,13 @@ research_queue:
   count_luck_flagged: true
   # ...but at most this many runs per UTC day (~3 min each) to stay inside free Actions minutes.
   max_chained_runs_per_day: 12
+  # Leveraged ETFs (SSO/QLD = 2x, UPRO/TQQQ = 3x) appear in some backlog ideas. Ideas whose leverage is
+  # above this stay queued and are skipped. Jaylen, 2026-12-09: allow 2x and 3x.
+  max_etf_leverage: 3
 
 evolution:
   # After each run, the best rejected ideas (near-misses) get mutated children queued for testing.
-  parents_per_run: 8
+  parents_per_run: 30             # 2026-12-09: 8 -> 30 for the 10k push
   children_per_parent: 8
   min_parent_sharpe: 0.6
   max_generation: 3

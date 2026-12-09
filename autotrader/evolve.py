@@ -168,8 +168,13 @@ def run(pipe: dict | None = None) -> list[str]:
     seen = {signature(e) for e in entries}
     names = {e["name"] for e in entries}
     tested = [e for e in entries if e.get("status") == "rejected" and (e.get("result") or {}).get("sharpe") is not None]
+    # parents: good Sharpe first, but under the beat-the-market rule (2026-12-08) ideas whose yearly return
+    # is within 5 points of SPY's come before high-Sharpe ideas that earn far less than the market
+    def _near_market(e):
+        x = e["result"].get("excess_cagr")
+        return x is not None and x >= -0.05
     near = sorted((e for e in tested if e["result"]["sharpe"] >= cfg["min_parent_sharpe"]),
-                  key=lambda e: e["result"]["sharpe"], reverse=True)
+                  key=lambda e: (_near_market(e), e["result"]["sharpe"]), reverse=True)
     parents = [e for e in near if not e.get("evolved") and e.get("generation", 0) < cfg["max_generation"]]
     parents = parents[:cfg["parents_per_run"]]
     next_id = max(e["id"] for e in entries) + 1

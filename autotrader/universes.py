@@ -16,13 +16,19 @@ U = {
     "style": ["IWD", "IWF", "IWN", "IWO", "MDY", "SPY"],
     "factors": ["MTUM", "QUAL", "USMV", "VLUE", "SIZE", "SPY"],
     "defensive": ["XLP", "XLU", "XLV", "TLT", "GLD"],
+    # added 2026-12-09 (beat-the-market push): equity sets concentrated in the market's growth leaders
+    "growth": ["QQQ", "XLK", "SMH", "XLY", "XLV", "IWM"],
+    "sectors_plus": ["XLK", "XLF", "XLE", "XLV", "XLY", "XLP", "XLI", "XLU", "XLB", "QQQ", "SMH"],
 }
+# daily leverage of leveraged ETFs (research_queue.max_etf_leverage decides which ideas may use them)
+LEVERAGE = {"SSO": 2, "QLD": 2, "UPRO": 3, "TQQQ": 3}
 UNAME = {"spy": "SPY", "qqq": "QQQ", "iwm": "IWM", "dia": "DIA", "tlt": "TLT", "gld": "GLD", "eem": "EEM",
          "efa": "EFA", "ief": "IEF", "hyg": "HYG", "vnq": "VNQ", "dbc": "DBC", "idx": "SPY/QQQ/IWM/DIA",
          "sectors": "the 9 SPDR sectors", "industries": "10 industry ETFs", "countries": "18 country ETFs",
          "bonds": "8 bond ETFs", "commod": "6 commodity ETFs", "multi": "a 10-ETF multi-asset set",
          "faber5": "Faber's 5 asset classes", "global_eq": "6 global equity ETFs",
-         "style": "US style ETFs (value/growth/size)", "factors": "US factor ETFs", "defensive": "defensive assets"}
+         "style": "US style ETFs (value/growth/size)", "factors": "US factor ETFs", "defensive": "defensive assets",
+         "growth": "6 growth-heavy equity ETFs", "sectors_plus": "the 9 sectors plus QQQ and SMH"}
 
 KIND = {f: k for k, fs in {
     "trend": ["sma_trend", "sma_cross", "sma_band", "tsmom", "trend_ensemble", "donchian", "bollinger_breakout",
@@ -46,4 +52,4 @@ KIND = {f: k for k, fs in {
 # markets a rule can be moved to when a near-miss is mutated (same kind of asset set)
 SIBLINGS = [["idx", "spy", "qqq", "iwm", "dia"], ["multi", "faber5", "global_eq"],
             ["sectors", "industries", "countries"], ["bonds", "tlt", "ief"], ["commod", "gld"],
-            ["style", "factors"], ["eem", "efa"]]
+            ["style", "factors"], ["eem", "efa"], ["growth", "sectors_plus", "sectors"]]

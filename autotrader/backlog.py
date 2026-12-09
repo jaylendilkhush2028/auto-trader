@@ -75,6 +75,7 @@ def fill(n: int | None = None) -> list[str]:
     if not entries:
         return []
     n = n if n is not None else settings().get("research_queue", {}).get("batch_size", 40)
+    max_lev = settings().get("research_queue", {}).get("max_etf_leverage", 1)
     names = {e["name"] for e in entries if e.get("status") == "testing"}
     waiting = len(_candidates_from_backlog(names))
     room = max(0, n - waiting)
@@ -85,7 +86,7 @@ def fill(n: int | None = None) -> list[str]:
         for e in (entries[i] for i in order):
             if room <= 0:
                 break
-            if e.get("status") != "queued":
+            if e.get("status") != "queued" or e.get("leverage", 1) > max_lev:
                 continue
             path = STRATEGY_DIR / "candidates" / f"{e['name']}.py"
             if any((STRATEGY_DIR / st / f"{e['name']}.py").exists() for st in ("forward_test", "approved", "rejected")):
@@ -135,7 +136,8 @@ def should_continue(pipe: dict) -> tuple[bool, str]:
     counted = p["clean"] + (p["luck_flagged"] if cfg.get("count_luck_flagged", False) else [])
     if target and len(counted) >= target:
         return False, f"target reached: {len(counted)} passes ({len(p['luck_flagged'])} with a luck warning)"
-    queued = sum(1 for e in load() if e.get("status") == "queued")
+    max_lev = cfg.get("max_etf_leverage", 1)
+    queued = sum(1 for e in load() if e.get("status") == "queued" and e.get("leverage", 1) <= max_lev)
     if not queued:
         return False, "backlog empty: the daily research run will add ideas"
     today = date.today().isoformat()
@@ -158,7 +160,10 @@ def sync(pipe: dict) -> dict:
         bt = r.get("backtest", {})
         e["status"] = {"rejected": "rejected", "forward_test": "forward testing", "approved": "approved"}.get(
             r.get("stage"), "passed tests, waiting for a slot" if r.get("status", "").startswith("passed") else e["status"])
+        mk = r.get("market") or {}
         e["result"] = {"sharpe": round(bt.get("sharpe", 0), 2), "max_drawdown": round(bt.get("max_drawdown", 0), 3),
+                       "cagr": round(bt.get("cagr", 0), 4),
+                       "excess_cagr": round(mk["excess_cagr"], 4) if mk.get("excess_cagr") is not None else None,
                        "trades": bt.get("trades"), "tests": r.get("tests"), "dsr": r.get("dsr"),
                        "tested_at": r.get("tested_at")}
     save(entries)

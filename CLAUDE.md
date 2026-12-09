@@ -14,6 +14,12 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
 - Never loosen pass thresholds in `config/settings.yaml` to get a strategy through.
 - Don't edit files in `state/` by hand; the Actions write them.
 
+## Beat-the-market rule (Jaylen, 2026-12-08, standing)
+- A strategy passes only if, over its own backtest dates, its total return is positive AND above SPY
+  buy-and-hold (`backtest.market_check`, `backtest.pass.must_beat_benchmark`). It is part of the Backtest test
+  (`tests.market` too). Every run re-checks forward tests and approved strategies and pulls any that fail.
+- Leveraged-ETF ideas (`leverage` field in the backlog) only run when `research_queue.max_etf_leverage` allows.
+
 ## Strategy backlog (500-idea queue)
 - `research/backlog.jsonl` is a queue of ideas: one published rule (`family` in `autotrader/families.py`)
   applied to one set of ETFs with the source's own settings, plus optional overlays. Built by

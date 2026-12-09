@@ -146,7 +146,7 @@ def test_full_battery_intraday(markets, tmp_path, monkeypatch):
     reg = classify(daily.close["SPY"])
     for s in intraday_strategies():
         out = run_battery(s, daily, reg)
-        assert set(out["tests"]) == {"backtest", "monte_carlo", "black_day"}, out.get("reasons")
+        assert set(out["tests"]) == {"backtest", "monte_carlo", "black_day", "market"}, out.get("reasons")
         assert out["backtest"]["timeframe"] == intraday.timeframe_of(s)
         assert "sharpe_2x_costs" in out["backtest"]
         # two synthetic years can't meet the 5-year minimum: the rule is not loosened for intraday
