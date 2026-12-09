@@ -1,0 +1,17 @@
+"""Backlog idea #13165 (intraday_power_of_three, 30m bars). Generated from research/backlog.jsonl.
+
+ICT Power of Three (AMD): opening range = accumulation, a push beyond it = manipulation, a close back inside = entry toward the other side (distribution), flat at the close. IWM on 30m bars, settings {'rr': 1.0}.
+Why it might work: the open absorbs overnight orders and stop runs; once that settles, the day's direction tends to persist.
+"""
+from autotrader.intraday_rules import IntradayRule
+
+
+class Idea(IntradayRule):
+    backlog_id = 13165
+    rule = 'power_of_three'
+    symbols = ['IWM']
+    timeframe = '30m'
+    flat_overnight = True
+    params = {'rr': 1.0}
+    description = "ICT Power of Three (AMD): opening range = accumulation, a push beyond it = manipulation, a close back inside = entry toward the other side (distribution), flat at the close. IWM on 30m bars, settings {'rr': 1.0}."
+    source = "ICT (Michael Huddleston) public mentorship material; mechanical definitions after LuxAlgo's concept library https://www.luxalgo.com/library/concept/unicorn/"

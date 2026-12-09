@@ -196,19 +196,29 @@ def _mutate_intraday(t: dict, rng: random.Random, max_lev: int) -> tuple[dict, l
     return (e, changes) if changes else None
 
 
-def refill(seed: int | None = None) -> list[str]:
+def refill(seed: int | None = None, entries: list[dict] | None = None, seen: set[str] | None = None,
+           want: dict[str, int] | None = None) -> list:
     """Per third of the testing mix (minute / hourly / daily), top the queue back up to its share of
-    refill_to when it has fallen below its share of refill_below."""
+    refill_to when it has fallen below its share of refill_below. The laptop tester passes its own `entries`,
+    `seen` signatures and `want` counts: then nothing is saved and the new ideas themselves are returned."""
     cfg = _cfg()
-    entries = backlog.load()
+    own = entries is not None
+    entries = list(entries) if own else backlog.load()
     if not entries:
         return []
     mix = settings().get("research_queue", {}).get("mix", {"daily": 1, "hourly": 1, "minute": 1})
     tot = sum(mix.values()) or 1
     rng = random.Random(seed if seed is not None else date.today().toordinal() * 7919 + len(entries))
     equity = [x for x in EQUITY if LEVERAGE.get(x, 1) <= cfg["max_lev"]]
-    seen, names, top_id = backlog.taken()   # archived ideas included, so nothing is queued twice
-    next_id = top_id + 1
+    if seen is not None:   # the laptop tester's own queue
+        seen = set(seen)
+        names = {e["name"] for e in entries}
+        next_id = max(e.get("id", 0) for e in entries) + 1
+    else:                  # the repo backlog: archived ideas included, so nothing is queued twice
+        seen, names, top_id = backlog.taken()
+        seen |= {signature(e) for e in entries}
+        names |= {e["name"] for e in entries}
+        next_id = max([top_id] + [e.get("id", 0) for e in entries]) + 1
     today = date.today().isoformat()
     added = []
 
@@ -220,9 +230,11 @@ def refill(seed: int | None = None) -> list[str]:
     for b, share in mix.items():
         queued = sum(1 for e in entries if e.get("status") == "queued" and backlog.bucket(e) == b
                      and e.get("leverage", 1) <= cfg["max_lev"])
-        if share <= 0 or queued >= cfg["refill_below"] * share / tot:
+        if not own and (share <= 0 or queued >= cfg["refill_below"] * share / tot):
             continue
-        want = int(cfg["refill_to"] * share / tot) - queued
+        need = want.get(b, 0) if want is not None else int(cfg["refill_to"] * share / tot) - queued
+        if need <= 0:
+            continue
         templates = [e for e in entries if e["family"] != "blend" and backlog.bucket(e) == b]
         tested = [e for e in templates if (e.get("result") or {}).get("sharpe") is not None]
         pool = tested or templates
@@ -231,7 +243,7 @@ def refill(seed: int | None = None) -> list[str]:
         weights = [weight(e) for e in pool]
         market = None if b != "daily" else _smoke_market(sorted({s for e in pool for s in e["symbols"]} | set(EQUITY) | set(SAFE)))
         n_b, tries = 0, 0
-        while n_b < want and tries < want * 6:
+        while n_b < need and tries < need * 6:
             tries += 1
             t = rng.choices(pool, weights=weights)[0]
             m = _mutate_intraday(t, rng, cfg["max_lev"]) if t.get("timeframe") else _mutate(t, rng, equity)
@@ -259,14 +271,16 @@ def refill(seed: int | None = None) -> list[str]:
                 e["leverage"] = lev
             entries.append(e)
             names.add(name)
-            added.append(name)
+            added.append(e if own else name)
             next_id += 1
             n_b += 1
-    backlog.save(entries)
+    if not own:
+        backlog.save(entries)
     return added
 
 
-def random_blends(n: int | None = None, seed: int | None = None) -> list[str]:
+def random_blends(n: int | None = None, seed: int | None = None, entries: list[dict] | None = None,
+                  seen: set[str] | None = None) -> list:
     """Jaylen, 2026-12-09: "randomly combine a bunch of the strats to see if it works". Each run queues `n`
     random equal-weight or equal-risk blends of 2-4 tested ideas that beat (or nearly beat) SPY. Averaging
     several market-beating timing rules keeps most of the return but smooths drawdowns and crash days, which
@@ -274,7 +288,8 @@ def random_blends(n: int | None = None, seed: int | None = None) -> list[str]:
     rq = settings().get("research_queue", {})
     n = rq.get("random_blends_per_run", 150) if n is None else n
     max_lev = rq.get("max_etf_leverage", 1)
-    entries = backlog.load()
+    own = entries is not None               # laptop tester: see refill()
+    entries = list(entries) if own else backlog.load()
     pool = [e for e in entries if e["family"] != "blend" and not e.get("timeframe")
             and (e.get("result") or {}).get("excess_cagr") is not None
             and e["result"]["excess_cagr"] > -0.02 and (e["result"].get("sharpe") or 0) >= 0.5
@@ -285,8 +300,15 @@ def random_blends(n: int | None = None, seed: int | None = None) -> list[str]:
     # better parts are picked more often: return above SPY plus Sharpe, minus drawdown beyond 20%
     w = [max(0.05, 5 * e["result"]["excess_cagr"] + e["result"]["sharpe"] - 3 * max(0, -e["result"].get("max_drawdown", 0) - 0.2))
          for e in pool]
-    seen, names, top_id = backlog.taken()   # archived ideas included, so nothing is queued twice
-    next_id = top_id + 1
+    if seen is not None:   # the laptop tester's own queue
+        seen = set(seen)
+        names = {e["name"] for e in entries}
+        next_id = max(e.get("id", 0) for e in entries) + 1
+    else:                  # the repo backlog: archived ideas included, so nothing is queued twice
+        seen, names, top_id = backlog.taken()
+        seen |= {signature(e) for e in entries}
+        names |= {e["name"] for e in entries}
+        next_id = max([top_id] + [e.get("id", 0) for e in entries]) + 1
     market = _smoke_market(sorted({s for e in pool for s in e["symbols"]} | {"SPY"}))
     today = date.today().isoformat()
     added, tries = [], 0
@@ -326,7 +348,8 @@ def random_blends(n: int | None = None, seed: int | None = None) -> list[str]:
             e["leverage"] = lev
         entries.append(e)
         names.add(name)
-        added.append(name)
+        added.append(e if own else name)
         next_id += 1
-    backlog.save(entries)
+    if not own:
+        backlog.save(entries)
     return added

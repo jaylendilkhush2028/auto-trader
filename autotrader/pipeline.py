@@ -38,8 +38,8 @@ def load_market() -> MarketData:
     return MarketData.from_bars(load_bars(sorted(syms)))
 
 
-def test_strategy(strategy, data: MarketData, regimes: pd.Series) -> dict:
-    """Run backtest -> Monte Carlo -> black-day. Returns summary dict (and writes full results)."""
+def test_strategy(strategy, data: MarketData, regimes: pd.Series, save: bool = True) -> dict:
+    """Run backtest -> Monte Carlo -> black-day. Returns summary dict (and, with save, writes full results)."""
     cfg = settings()
     if not strategy.symbols:
         data = data.subset(cfg["universe"]["symbols"])
@@ -72,7 +72,7 @@ def test_strategy(strategy, data: MarketData, regimes: pd.Series) -> dict:
         step *= 4
     if bench_eq is not None and small:
         bench_eq = bench_eq[::4]
-    state.write_result(strategy.name, {
+    full = {
         "name": strategy.name, "meta": strategy.meta(), "tested_at": state.now(),
         "stats": res.stats, "market": mk,
         "equity": {"dates": [str(d.date()) for d in eq.index[::step]],
@@ -82,7 +82,9 @@ def test_strategy(strategy, data: MarketData, regimes: pd.Series) -> dict:
         "trades_recent": res.trades.tail(10 if not passed else 50).assign(entry=lambda d: d.entry.astype(str), exit=lambda d: d.exit.astype(str)).to_dict("records"),
         "monte_carlo": mc,  # always keep the fan: the dashboard draws it for every strategy
         "black_day": bd, "regime_perf": regime_perf,
-    })
+    }
+    if save:
+        state.write_result(strategy.name, full)
     reasons = ([f"Backtest: {r}" for r in bt_reasons] + [f"Monte Carlo: {r}" for r in mc.get("reasons", [])]
                + [f"Black day: {r}" for r in bd["reasons"]])
     mc_small = {k: v for k, v in mc.items() if k != "fan"}
@@ -99,10 +101,13 @@ def run(retest_all: bool = False) -> dict:
     t0 = time.time()
     cfg = settings()
     pipe = state.read(FILE, {"strategies": {}})
+    from . import laptop
+    from_laptop = laptop.absorb(pipe)  # results pushed by the MacBook tester (state/laptop/)
     queued = backlog.fill()  # top up candidates/ with the next untested backlog ideas
     data = load_market()
     regimes = classify(data.close[cfg["universe"]["benchmark"]])
-    summary = {"queued": queued, "tested": [], "promoted": [], "rejected": [], "approved": [], "rundowns": []}
+    summary = {"queued": queued, "tested": [], "promoted": [], "rejected": [], "approved": [], "rundowns": [],
+               "laptop_tested": from_laptop["tested"], "laptop_passes_to_retest": from_laptop["to_retest"]}
 
     # 1) candidates -> tests -> forward_test / rejected
     fwd = discover("forward_test")

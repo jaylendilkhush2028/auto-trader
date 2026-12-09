@@ -897,3 +897,7 @@ class BacklogStrategy(Strategy):
 
     def weights(self, data: MarketData) -> pd.DataFrame:
         return compute(data, self.family, self.symbols, self.params, self.overlays, self.trade_symbols)
+
+
+# price-action / smart-money / indicator rules for Jaylen's 50 categories (registers more families)
+from . import price_action  # noqa: E402,F401

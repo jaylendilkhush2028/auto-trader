@@ -1,0 +1,17 @@
+"""Backlog idea #11102 (intraday_vwap_trend, 5m bars). Generated from research/backlog.jsonl.
+
+VWAP trend: long above session VWAP, short below, flat at the close. DIA on 5m bars, settings {'skip_first_bars': 1, 'long_only': True}.
+Why it might work: large orders benchmarked to VWAP keep pushing price in the direction of its deviation from VWAP.
+"""
+from autotrader.intraday_rules import IntradayRule
+
+
+class Idea(IntradayRule):
+    backlog_id = 11102
+    rule = 'vwap_trend'
+    symbols = ['DIA']
+    timeframe = '5m'
+    flat_overnight = True
+    params = {'skip_first_bars': 1, 'long_only': True}
+    description = "VWAP trend: long above session VWAP, short below, flat at the close. DIA on 5m bars, settings {'skip_first_bars': 1, 'long_only': True}."
+    source = "Zarattini & Aziz, 'Volume Weighted Average Price (VWAP): The Holy Grail for Day Trading Systems', SSRN 2023 https://concretumgroup.com/volume-weighted-average-price-vwap-the-holy-grail-for-day-trading-systems/"

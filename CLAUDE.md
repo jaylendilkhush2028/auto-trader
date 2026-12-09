@@ -77,6 +77,15 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
   repo variable `INTRADAY_RUNNER=local` turns the Actions job off so only one writer updates
   `state/intraday_ledger.json` (trade.yml never touches it).
 
+## MacBook tester (Jaylen, 2026-12-09)
+- `autotrader/laptop.py`, run by launchd on Jaylen's MacBook from `~/auto-trader` (`scripts/laptop.sh start|stop|status`,
+  docs/laptop-tester.md). Backtests daily ideas nonstop: the back of the backlog queue, then its own autogen
+  variations (`lap_*`). No keys, no orders. Settings: `laptop:` in config/settings.yaml.
+- It commits only `state/laptop/` (hourly, then deletes local copies once GitHub has them); nothing else may write
+  there. `laptop.absorb()` runs at the start of each pipeline run: rejects are marked in the backlog, passes go to
+  the front of the queue and are re-tested in Actions. Laptop tests count as trials in the luck check.
+- It restarts itself within an hour of any change to `autotrader/`, `config/` or `requirements.txt` on main.
+
 ## Daily research routine
 1. `git pull`. Read `research/log.jsonl` and every file in `strategies/*/` so you don't repeat ideas.
    Also read `research/backlog.jsonl` (queued + tested ideas, with results) and `multiple_testing` in
@@ -95,6 +104,14 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
    (this sandbox can't reach market data). Next day, check `state/pipeline.json` for the verdicts.
 7. Report: ideas added, yesterday's verdicts, backlog progress (queued / tested), trial count and any luck flags, any new rundowns in `reports/`, any strategy approved,
    and anything the kill switch / risk notes in `state/account.json` show.
+
+## Jaylen's 50 categories (2026-12-09)
+- `research/categories_50.md` maps each category to its rule. Price action / ICT-SMC / indicator rules live in
+  `autotrader/price_action.py` (daily families, also intraday as `pa_<name>`; exact swing/FVG/zone definitions,
+  swing points only used k bars after they form). Session rules (Silver Bullet, Judas swing, Power of Three,
+  previous-day high/low, Williams volatility breakout, VWAP bands, Market/Volume Profile value area) live in
+  `autotrader/intraday_rules_extra.py`. Backlog entries come from `research/backlog_seed_categories.py`
+  (`category_list: "jaylen_50"`). HFT, market making and DCA are documented as not testable, not faked.
 
 ## Dashboard-built strategies, AI chat
 - Jaylen builds strategies in the dashboard's "Build a strategy" tab -> GitHub issue `[strategy] ...` ->
