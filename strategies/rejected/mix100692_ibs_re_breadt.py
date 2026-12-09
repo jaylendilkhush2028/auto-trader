@@ -1,0 +1,17 @@
+"""Backlog idea #100692 (blend). Generated from research/backlog.jsonl.
+
+Random equal-weight blend of 2 market-beating ideas: sp1_ibs_reversion_19133; g_breadth_industries_200_50_upro_shy.
+Why it might work: averaging several market-beating timing rules keeps the return but smooths drawdowns and crash days.
+"""
+from autotrader.families import BacklogStrategy
+
+
+class Idea(BacklogStrategy):
+    backlog_id = 100692
+    family = "blend"
+    description = "Random equal-weight blend of 2 market-beating ideas: sp1_ibs_reversion_19133; g_breadth_industries_200_50_upro_shy."
+    source = "Random combination of tested backlog ideas (portfolio diversification, Markowitz 1952)"
+    symbols = ["TQQQ", "SMH", "XBI", "KRE", "XHB", "XRT", "XME", "XOP", "IBB", "KBE", "ITB", "UPRO", "SHY"]
+    trade_symbols = ["TQQQ", "UPRO", "SHY"]
+    params = {'parts': [{'family': 'ibs_reversion', 'symbols': ['TQQQ'], 'params': {'entry': 0.15, 'exit': 0.99}, 'overlays': ['crash_vol'], 'trade_symbols': None}, {'family': 'breadth_regime', 'symbols': ['SMH', 'XBI', 'KRE', 'XHB', 'XRT', 'XME', 'XOP', 'IBB', 'KBE', 'ITB', 'UPRO', 'SHY'], 'params': {'members': ['SMH', 'XBI', 'KRE', 'XHB', 'XRT', 'XME', 'XOP', 'IBB', 'KBE', 'ITB'], 'n': 200, 'threshold': 0.5, 'risk_on': ['UPRO'], 'risk_off': ['SHY']}, 'overlays': [], 'trade_symbols': ['UPRO', 'SHY']}], 'risk_parity': False}
+    overlays = []
