@@ -10,7 +10,7 @@ from datetime import date, timedelta
 import numpy as np
 import pandas as pd
 
-from . import backlog, backtest, evolve, blackday, intraday, ledger, montecarlo, multiple_testing, network, state
+from . import autogen, backlog, backtest, evolve, blackday, intraday, ledger, montecarlo, multiple_testing, network, state
 from .config import settings
 from .data import load_bars
 from .metrics import equity_curve
@@ -95,6 +95,8 @@ def test_strategy(strategy, data: MarketData, regimes: pd.Series) -> dict:
 
 
 def run(retest_all: bool = False) -> dict:
+    import time
+    t0 = time.time()
     cfg = settings()
     pipe = state.read(FILE, {"strategies": {}})
     queued = backlog.fill()  # top up candidates/ with the next untested backlog ideas
@@ -278,8 +280,16 @@ def run(retest_all: bool = False) -> dict:
     except Exception as exc:  # the map is a helper: never let it stop a pipeline run
         print(f"[network] skipped: {exc}")
         summary["network_proposals"] = []
+    try:  # never run dry: generate new variations of tested ideas when the queue gets low
+        summary["autogen"] = autogen.refill()
+    except Exception as exc:
+        print(f"[autogen] skipped: {exc}")
+        summary["autogen"] = []
     pipe["backlog"] = backlog.sync(pipe)
     pipe["passes"] = backlog.passes(pipe)
+    # minutes this run used (the continuous cycle keeps each UTC day inside research_queue.daily_minutes)
+    pipe["runs"][-1]["minutes"] = round((time.time() - t0) / 60, 1)
+    pipe["runs"][-1]["autogen"] = len(summary["autogen"])
     state.write(FILE, pipe)
     return summary
 
