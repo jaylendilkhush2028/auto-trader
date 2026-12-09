@@ -1,8 +1,8 @@
 {
- "trials": 96800,
- "sharpe_sum": 77539.41,
- "sharpe_sq": 69666.1441,
- "passed": 88,
+ "trials": 97200,
+ "sharpe_sum": 77906.46,
+ "sharpe_sq": 70042.294,
+ "passed": 91,
  "best": [
   {
    "name": "evo29942_evo16729_mix13583_lead_l_ibs_re",
@@ -20,6 +20,23 @@
    },
    "dsr": null,
    "tested_at": "2026-12-09T07:16:51Z"
+  },
+  {
+   "name": "mix30177_ibs_re_lead_l_stock__ratio_",
+   "passed": true,
+   "sharpe": 1.61,
+   "max_drawdown": -0.106,
+   "cagr": 0.1477,
+   "excess_cagr": 0.0121,
+   "trades": 989,
+   "tests": {
+    "backtest": true,
+    "monte_carlo": true,
+    "black_day": true,
+    "market": true
+   },
+   "dsr": null,
+   "tested_at": "2026-12-09T14:34:13Z"
   },
   {
    "name": "lap_7c01f2ce0a4d_blend",
@@ -192,6 +209,23 @@
    "tested_at": "2026-12-09T04:00:43Z"
   },
   {
+   "name": "mix30184_ibs_re_lead_l",
+   "passed": true,
+   "sharpe": 1.55,
+   "max_drawdown": -0.118,
+   "cagr": 0.1627,
+   "excess_cagr": 0.0273,
+   "trades": 383,
+   "tests": {
+    "backtest": true,
+    "monte_carlo": true,
+    "black_day": true,
+    "market": true
+   },
+   "dsr": null,
+   "tested_at": "2026-12-09T14:34:11Z"
+  },
+  {
    "name": "lap_1a11c673f829_blend",
    "passed": true,
    "sharpe": 1.54,
@@ -294,6 +328,23 @@
    "tested_at": "2026-12-09T06:52:36Z"
   },
   {
+   "name": "mix30195_ratio__ibs_re",
+   "passed": true,
+   "sharpe": 1.53,
+   "max_drawdown": -0.105,
+   "cagr": 0.1386,
+   "excess_cagr": 0.0016,
+   "trades": 742,
+   "tests": {
+    "backtest": true,
+    "monte_carlo": true,
+    "black_day": true,
+    "market": true
+   },
+   "dsr": null,
+   "tested_at": "2026-12-09T14:34:17Z"
+  },
+  {
    "name": "lap_f37c7caa3fbf_blend",
    "passed": true,
    "sharpe": 1.52,
@@ -377,58 +428,7 @@
    },
    "dsr": null,
    "tested_at": "2026-12-09T07:16:51Z"
-  },
-  {
-   "name": "lap_55951d5d455d_blend",
-   "passed": true,
-   "sharpe": 1.51,
-   "max_drawdown": -0.122,
-   "cagr": 0.1494,
-   "excess_cagr": 0.0138,
-   "trades": 674,
-   "tests": {
-    "backtest": true,
-    "monte_carlo": true,
-    "black_day": true,
-    "market": true
-   },
-   "dsr": null,
-   "tested_at": "2026-12-09T04:05:13Z"
-  },
-  {
-   "name": "lap_ced3c7bc2038_blend",
-   "passed": true,
-   "sharpe": 1.51,
-   "max_drawdown": -0.155,
-   "cagr": 0.1402,
-   "excess_cagr": 0.0046,
-   "trades": 875,
-   "tests": {
-    "backtest": true,
-    "monte_carlo": true,
-    "black_day": true,
-    "market": true
-   },
-   "dsr": null,
-   "tested_at": "2026-12-09T05:11:23Z"
-  },
-  {
-   "name": "lap_14c68b6d9852_blend",
-   "passed": true,
-   "sharpe": 1.51,
-   "max_drawdown": -0.121,
-   "cagr": 0.14,
-   "excess_cagr": 0.0043,
-   "trades": 736,
-   "tests": {
-    "backtest": true,
-    "monte_carlo": true,
-    "black_day": true,
-    "market": true
-   },
-   "dsr": null,
-   "tested_at": "2026-12-09T06:14:45Z"
   }
  ],
- "updated": "2026-12-09T07:34:57Z"
+ "updated": "2026-12-09T14:35:13Z"
 }
