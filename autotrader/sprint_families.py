@@ -482,3 +482,100 @@ NEW_CATEGORIES["volatility_asymmetry"] = {
               "volatility' (Review of Economics and Statistics 2015); Bollerslev, Li & Zhao (JFQA 2020)",
     "url": "https://doi.org/10.1162/REST_a_00503"}
 SAMPLERS["semivariance_regime"] = _sample_semivariance_regime
+
+
+# ---------------------------------------------------------------- sprint 8 (2026-12-09): momentum turning points
+
+CYCLE_STATES = ("bull", "correction", "bear", "rebound")
+
+
+def cycle_state(c: pd.Series, slow: int, fast: int) -> pd.Series:
+    """Market cycle state from the signs of a slow and a fast trailing return (Goulding, Harvey & Mazzoleni 2023):
+    0 bull (slow up, fast up), 1 correction (slow up, fast down), 2 bear (both down), 3 rebound (slow down, fast up).
+    NaN until both returns exist. Uses closes up to t only."""
+    s, f = c / c.shift(int(slow)) - 1, c / c.shift(int(fast)) - 1
+    st = pd.Series(np.select([(s >= 0) & (f >= 0), (s >= 0) & (f < 0), (s < 0) & (f < 0)], [0, 1, 2], 3),
+                   index=c.index, dtype=float)
+    return st.where(s.notna() & f.notna())
+
+
+def state_stats(st: pd.Series, r: pd.Series, window: int = 0, min_obs: int = 60) -> pd.DataFrame:
+    """For each state k and day t: mean and std of the gauge's next-day return after past days in state k, using
+    only pairs (state at s-1, return at s) with s <= t. window 0 = expanding, else the last `window` pairs."""
+    prev = st.shift(1)
+    out = {}
+    for k in range(4):
+        hit = (prev == k) & r.notna()
+        x = r.where(hit, 0.0)
+        one = hit.astype(float)
+        if window:
+            n, s1, s2 = (one.rolling(window, min_periods=1).sum(), x.rolling(window, min_periods=1).sum(),
+                         (x * x).rolling(window, min_periods=1).sum())
+        else:
+            n, s1, s2 = one.cumsum(), x.cumsum(), (x * x).cumsum()
+        mu = (s1 / n).where(n >= min_obs)
+        sd = np.sqrt((s2 / n - mu ** 2).clip(lower=0)).where(n >= min_obs)
+        out[(k, "mu")], out[(k, "sd")] = mu, sd
+    return pd.DataFrame(out)
+
+
+@family
+def cycle_state_momentum(d, gauge="SPY", risk_on="SPY", risk_off="IEF", slow=252, fast=21, mode="fixed",
+                         correction=0.5, rebound=0.5, bear=0.0, window=0, min_obs=60, freq="D"):
+    """Trend rules are slow at turning points: after a crash a 12-month signal stays short through the rebound, and
+    at a top it stays long through the correction. Goulding, Harvey & Mazzoleni (JFE 2023) split time into four
+    states by the signs of a slow and a fast trailing return and pick how much to hold in each.
+    mode "fixed": hold 1 in bull, `correction` / `bear` / `rebound` of risk_on in the other states (the paper's
+                  static intermediate speeds).
+    mode "learned": hold risk_on in a state only while the gauge's average next-day return after that state has
+                  been positive so far (the paper's dynamic speed selection, estimated from past data only).
+    mode "sharpe": like learned, but weight = the state's past annualised Sharpe (mean/std of those next-day
+                  returns * sqrt(252)) clipped to 0..1: full weight at a state Sharpe >= 1, nothing at <= 0.
+    The rest of the weight goes to risk_off."""
+    c = d.close[gauge]
+    st = cycle_state(c, slow, fast)
+    ok = st.notna()
+    if mode == "fixed":
+        table = {0: 1.0, 1: float(correction), 2: float(bear), 3: float(rebound)}
+        on = st.map(table)
+    else:
+        stats = state_stats(st, c.pct_change(), int(window), int(min_obs))
+        on = pd.Series(np.nan, index=c.index)
+        for k in range(4):
+            mu, sd = stats[(k, "mu")], stats[(k, "sd")]
+            if mode == "learned":
+                v = (mu > 0).astype(float).where(mu.notna())
+            else:
+                v = (mu / sd.where(sd > 0) * np.sqrt(252.0)).clip(0, 1)
+            # before a state has min_obs past days, fall back to the paper's static weights
+            v = v.fillna({0: 1.0, 1: float(correction), 2: float(bear), 3: float(rebound)}[k])
+            on = on.where(st != k, v)
+    on = on.where(ok, 0.0).fillna(0.0).clip(0, 1)
+    w = pd.DataFrame(0.0, index=d.close.index, columns=d.close.columns)
+    w[risk_on] = on.values
+    if risk_off != "cash" and risk_off in w.columns:
+        w[risk_off] = np.where(ok, 1.0 - on.values, 0.0)
+    return _rebalance(w, freq) if freq != "D" else w
+
+
+def _sample_cycle_state_momentum(rng: random.Random) -> dict:
+    gauge, on, off = rng.choice(GAUGES), rng.choice(RISK_ON), rng.choice(RISK_OFF)
+    params = {"gauge": gauge, "risk_on": on, "risk_off": off, "slow": rng.choice([126, 189, 252, 378]),
+              "fast": rng.choice([5, 10, 21, 42, 63]), "mode": rng.choice(["fixed", "learned", "sharpe"]),
+              "correction": rng.choice([0.0, 0.25, 0.5, 0.75, 1.0]), "rebound": rng.choice([0.0, 0.25, 0.5, 0.75, 1.0]),
+              "bear": rng.choice([0.0, 0.0, 0.25]), "window": rng.choice([0, 0, 756, 1260]),
+              "min_obs": rng.choice([40, 60, 120]), "freq": rng.choice(["D", "D", "W"])}
+    overlays = ["vol_target"] if rng.random() < 0.2 else []
+    return _idea("cycle_state_momentum", [gauge], on, off, params, overlays)
+
+
+NEW_CATEGORIES["momentum_turning_points"] = {
+    "families": ["cycle_state_momentum"], "sprint": 8, "added": "2026-12-09",
+    "summary": "Split the market into bull / correction / bear / rebound states from a slow and a fast trend signal, "
+               "and pick how much stock to hold in each state (fixed in-between amounts, or learned from past data).",
+    "why": "plain trend rules lose most at turning points (late out at tops, late back in after crashes); "
+           "treating corrections and rebounds as their own states cut that loss and raised Sharpe out of sample",
+    "source": "Goulding, Harvey & Mazzoleni, 'Momentum turning points' (Journal of Financial Economics 149(3), 2023); "
+              "Garg, Goulding, Harvey & Mazzoleni, 'Breaking bad trends' (Financial Analysts Journal 2021)",
+    "url": "https://econpapers.repec.org/RePEc:eee:jfinec:v:149:y:2023:i:3:p:378-406"}
+SAMPLERS["cycle_state_momentum"] = _sample_cycle_state_momentum

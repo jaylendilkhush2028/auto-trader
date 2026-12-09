@@ -120,7 +120,6 @@ def fill(n: int | None = None) -> list[str]:
     room = max(0, n - waiting)
     added = []
     today = date.today().isoformat()
-    order = sorted(range(len(entries)), key=lambda i: (entries[i].get("priority", 2), entries[i].get("id", 0)))
     # testing mix (Jaylen, 2026-12-09): about a third each of minute, hourly and daily/weekly/monthly ideas;
     # a bucket with too few queued ideas leaves its room to the others
     mix = settings().get("research_queue", {}).get("mix", {"daily": 1, "hourly": 1, "minute": 1})
@@ -128,6 +127,10 @@ def fill(n: int | None = None) -> list[str]:
     # gets its share of this batch, the rest of the batch is everything else
     from .sprint import FMT, held, now_utc, sharing
     now = now_utc().strftime(FMT)
+    # ideas in their share hour go first (up to share_room), otherwise a low-priority new category never reaches
+    # the batch when the queue is long (sprint 7 got 0 tests in its hour this way)
+    order = sorted(range(len(entries)), key=lambda i: (not sharing(entries[i], now), entries[i].get("priority", 2),
+                                                       entries[i].get("id", 0)))
     shares = [e["share"] for e in entries if e.get("status") == "queued" and sharing(e, now)]
     share_room = int(room * max(shares) + 0.5) if shares else 0
     ok = [e for e in (entries[i] for i in order) if e.get("status") == "queued" and e.get("leverage", 1) <= max_lev

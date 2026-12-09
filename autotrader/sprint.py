@@ -194,8 +194,12 @@ def throughput(lap: list[dict], hours: float = 3.0) -> dict:
     n_lap = sum(1 for r in lap if (r.get("result") or {}).get("tested_at", "") >= start)
     pipe = json.loads((STATE_DIR / "pipeline.json").read_text()) if (STATE_DIR / "pipeline.json").exists() else {}
     n_act = sum(r.get("tested", 0) for r in pipe.get("runs", []) if str(r.get("at", "")) >= start)
+    # active = results in the last hour (it pushes every 10 minutes); a laptop that stopped an hour ago is off, so
+    # new ideas go to the front of the queue for Actions instead of waiting at the back for the laptop
+    recent = (end - timedelta(hours=1)).strftime(FMT)
+    active = any((r.get("result") or {}).get("tested_at", "") >= recent for r in lap)
     return {"laptop_per_hour": n_lap / hours, "actions_per_hour": n_act / hours,
-            "per_hour": (n_lap + n_act) / hours, "laptop_active": n_lap > 0}
+            "per_hour": (n_lap + n_act) / hours, "laptop_active": active}
 
 
 # ------------------------------------------------------------------ picking categories

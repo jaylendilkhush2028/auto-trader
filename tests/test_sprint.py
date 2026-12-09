@@ -106,6 +106,30 @@ def test_fill_skips_held_ideas_and_caps_the_share(tmp_path, monkeypatch):
     assert not added & set(names[20:30])               # held for later
 
 
+def test_fill_gives_the_share_even_when_the_new_category_sits_at_the_back(tmp_path, monkeypatch):
+    # sprint 7: its ideas had priority 5 behind 10k priority-1 ideas and got 0 pipeline tests in their hour
+    for st in ("candidates", "forward_test", "approved", "rejected"):
+        (tmp_path / "strategies" / st).mkdir(parents=True)
+    daily = [e for e in backlog.load() if not e.get("timeframe") and e["family"] != "blend"][:60]
+    now = sprint.now_utc()
+    lo, hi = (now - pd.Timedelta(minutes=5)).strftime(sprint.FMT), (now + pd.Timedelta(minutes=55)).strftime(sprint.FMT)
+    fresh = []
+    for i, e in enumerate(daily):
+        e = {k: v for k, v in e.items() if k not in ("result", "share", "hold_until", "share_until")}
+        e.update(status="queued", priority=5 if i < 20 else 1)
+        if i < 20:
+            e.update(share=0.1, hold_until=lo, share_until=hi)
+        fresh.append(e)
+    bl = tmp_path / "backlog.jsonl"
+    bl.write_text("".join(json.dumps(e) + "\n" for e in fresh))
+    monkeypatch.setattr(backlog, "FILE", bl)
+    monkeypatch.setattr(backlog, "LOG", tmp_path / "log.jsonl")
+    monkeypatch.setattr(backlog, "STRATEGY_DIR", tmp_path / "strategies")
+    added = set(backlog.fill(20))
+    assert len(added) == 20
+    assert len(added & {e["name"] for e in fresh[:20]}) == 2
+
+
 def test_plan_queues_new_unique_ideas_and_reports(tmp_path, monkeypatch):
     monkeypatch.setattr(sprint, "LOG", tmp_path / "sprints.jsonl")
     monkeypatch.setattr(sprint, "DIR", tmp_path)
