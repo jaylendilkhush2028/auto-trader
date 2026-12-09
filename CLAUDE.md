@@ -121,5 +121,13 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
 - AI chat + plain-words builder run in `worker/index.js` on Workers AI (binding, no key). Keep answers grounded
   in the context the page sends; never add live-trading actions to it.
 
+## Trading job (trade.yml)
+- Own concurrency group `trader`, so it never waits behind a pipeline run. Fires every 10 min 19:05-20:55 UTC on
+  weekdays (GitHub cron can be late or skipped); `autotrader/trade_gate.py` (stdlib only) lets a scheduled run
+  through only 15:15-15:57 New York time and only if `account.json` -> `last_run.traded_day` isn't today.
+- It is the only writer of `state/ledger.json`, `account.json`, `equity_history.json`, `risk.json`; the pipeline
+  reads the ledger but never saves it (the trader closes accounts of strategies that left). Its push re-applies
+  those files on the latest main (alerts.json is merged), so no rebase conflicts.
+
 ## Commands
 `python -m autotrader pipeline | trade [--dry-run] | backtest <file> | dashboard | serve | kill | unkill | status`
