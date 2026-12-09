@@ -94,6 +94,9 @@ research_queue:
   reserve_minutes_per_day: 25
   max_chained_runs_per_day_public: 200   # used instead of the two caps above when the repo is public (free minutes)
   run_overhead_minutes: 4
+  # Stop testing this many minutes into a run (candidates not reached wait for the next run), so a slow batch
+  # never runs into the job timeout in pipeline.yml and loses every result (2026-12-09: one did).
+  test_minutes: 50
   # Never run dry (Jaylen, 2026-12-09): when fewer than refill_below ideas are queued, autogen.py adds random
   # variations of tested ideas (settings, ETFs, overlays) until refill_to are queued.
   refill_below: 2000

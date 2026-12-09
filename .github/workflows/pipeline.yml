@@ -51,6 +51,7 @@ jobs:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
           GH_TOKEN: ${{ github.token }}   # read-only repo size lookup for the storage watch
+          PYTHONUNBUFFERED: "1"            # progress lines show up in the log while the run is going
         run: python -m autotrader pipeline ${{ inputs.retest_all && '--retest-all' || '' }}
       - name: Commit results
         run: |

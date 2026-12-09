@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import math
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -44,7 +45,9 @@ def read(name: str, default=None):
 def write(name: str, obj) -> Path:
     p = STATE_DIR / name
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(_clean(obj), default=_default, indent=1))
+    tmp = p.with_name(f".{p.name}.{os.getpid()}.tmp")   # atomic: a worker stopped mid-write leaves no half file
+    tmp.write_text(json.dumps(_clean(obj), default=_default, indent=1))
+    os.replace(tmp, p)
     return p
 
 

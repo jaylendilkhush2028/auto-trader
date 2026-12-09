@@ -135,10 +135,14 @@ def run(retest_all: bool = False) -> dict:
     fwd_keys = {backlog.idea_key(s) for _, s in fwd}
     found = discover()
     todo = [s for st, s in found if st == "candidates" or (retest_all and st != "candidates")]
-    results = _test_many(todo, data, regimes)  # all CPU cores (Jaylen, 2026-12-09: "get chugging")
+    budget = cfg.get("research_queue", {}).get("test_minutes", 0)
+    results = _test_many(todo, data, regimes,  # all CPU cores (Jaylen, 2026-12-09: "get chugging")
+                         deadline=(t0 + budget * 60) if budget else None)
     for stage, strat in found:
         rec = _record(pipe, strat.name)
         rec["meta"] = strat.meta()
+        if (stage == "candidates" or (retest_all and stage != "candidates")) and strat.name not in results:
+            continue  # not reached before the time budget: stays where it is, tested next run
         if stage == "candidates" or (retest_all and stage != "candidates"):
             out = results[strat.name]
             rec.update({k: v for k, v in out.items() if k != "passed"})
@@ -345,22 +349,50 @@ def _test_one(i: int) -> dict:
         return {"passed": False, "reasons": [f"error during testing: {exc}"], "tests": {}}
 
 
-def _test_many(strategies: list, data: MarketData, regimes: pd.Series) -> dict:
+def _test_indexed(i: int):
+    return i, _test_one(i)
+
+
+def _test_many(strategies: list, data: MarketData, regimes: pd.Series, deadline: float | None = None) -> dict:
     """Test strategies on every CPU core. Forked workers share the market data; each writes its own result
-    file and returns the summary. Falls back to one process where fork isn't available."""
+    file and returns the summary. Falls back to one process where fork isn't available.
+
+    With a `deadline` (time.time() value), testing stops once it passes: strategies not reached are left out of the
+    result and stay in candidates/ for the next run, so a slow batch never hits the job timeout and loses the run.
+    They are tested in a shuffled order so the leftovers are a fair slice of the mix."""
     import multiprocessing as mp
     import os
+    import random
+    import time
     global _POOL_ARGS
     intraday.preload(strategies)   # bars fetched once, serially; forked workers share them read-only
     _POOL_ARGS = (strategies, data, regimes)
+    order = list(range(len(strategies)))
+    random.Random(len(strategies)).shuffle(order)
     workers = int(os.environ.get("AUTOTRADER_WORKERS", 0)) or os.cpu_count() or 1
+    outs: dict[int, dict] = {}
+    t_start, step = time.time(), max(1, len(order) // 10)
     if workers > 1 and len(strategies) > 20 and "fork" in mp.get_all_start_methods():
-        with mp.get_context("fork").Pool(workers) as pool:
-            outs = pool.map(_test_one, range(len(strategies)), chunksize=8)
+        pool = mp.get_context("fork").Pool(workers)
+        try:
+            for i, out in pool.imap_unordered(_test_indexed, order, chunksize=4):
+                outs[i] = out
+                if len(outs) % step == 0:
+                    print(f"[pipeline] tested {len(outs)}/{len(order)} in {(time.time() - t_start) / 60:.1f} min", flush=True)
+                if deadline and time.time() > deadline:
+                    print(f"[pipeline] time budget reached: {len(order) - len(outs)} left for the next run", flush=True)
+                    break
+        finally:
+            pool.terminate()
+            pool.join()
     else:
-        outs = [_test_one(i) for i in range(len(strategies))]
+        for i in order:
+            outs[i] = _test_one(i)
+            if deadline and time.time() > deadline:
+                print(f"[pipeline] time budget reached: {len(order) - len(outs)} left for the next run", flush=True)
+                break
     _POOL_ARGS = ()
-    return {s.name: o for s, o in zip(strategies, outs)}
+    return {strategies[i].name: o for i, o in outs.items()}
 
 
 def _slim(rec: dict) -> None:
