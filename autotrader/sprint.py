@@ -240,7 +240,7 @@ def pick(entries: list[dict], lap: list[dict], n: int | None = None, history: li
     history = load_log() if history is None else history
     recent = {x for s in history[-c["avoid_recent"]:] for x in s.get("categories", [])}
     stats = category_stats(entries, lap)
-    skip = {"blend"} | (exclude or set())
+    skip = {"blend", "other"} | (exclude or set())   # "other" = leftovers with no rule of its own to vary
     usable = {k: v for k, v in stats.items() if k not in skip and v["tested"] >= 20}
     pool = {k: v for k, v in usable.items() if k not in recent}
     if len(pool) < n:          # too few left: allow recent ones again

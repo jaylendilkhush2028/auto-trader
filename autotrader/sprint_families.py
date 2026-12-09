@@ -83,3 +83,63 @@ NEW_CATEGORIES["correlation_regime"] = {
     "source": "Pollet & Wilson, 'Average correlation and stock market returns' (J. Financial Economics 2010)",
     "url": "https://doi.org/10.1016/j.jfineco.2009.12.004"}
 SAMPLERS["correlation_regime"] = _sample_correlation_regime
+
+
+# ---------------------------------------------------------------- sprint 2 (2026-12-09): psychological anchors
+
+def _nearness(c: pd.Series | pd.DataFrame, n: int | str) -> pd.Series | pd.DataFrame:
+    """Close divided by its highest close over the last n days ("all" = every day so far). 1.0 = at the high."""
+    hi = c.cummax() if n == "all" else c.rolling(int(n), min_periods=int(n)).max()
+    return c / hi
+
+
+@family
+def anchor_52w(d, anchor="SPY", risk_on="SPY", risk_off="IEF", window=252, hist="all", beta=0.0, mode="level",
+               thr=0.95, lookback=504, q=0.5, freq="D"):
+    """Li & Yu (2012) psychological anchors. x52 = anchor close / its 52-week (window) high, xmax = close / its
+    historical (`hist`) high. Investors under-react near the 52-week high (good news gets priced slowly, so
+    nearness predicts HIGHER returns), but the historical high marks overreaction (nearness predicts lower).
+    score = x52 - beta * xmax. mode "level": hold risk_on while score >= thr - beta (beta shifts the line by the
+    usual xmax ~ 1). mode "rank": hold risk_on while score is above its own q-quantile over `lookback` days.
+    Otherwise hold risk_off ("cash" = flat)."""
+    c = d.close[anchor]
+    score = _nearness(c, window) - beta * _nearness(c, hist)
+    if mode == "rank":
+        on = score >= score.rolling(lookback, min_periods=lookback // 2).quantile(q)
+    else:
+        on = score >= thr - beta
+    ok = score.notna()
+    w = pd.DataFrame(0.0, index=d.close.index, columns=d.close.columns)
+    w[risk_on] = np.where(ok & on, 1.0, 0.0)
+    if risk_off != "cash" and risk_off in w.columns:
+        w[risk_off] = np.where(ok & ~on, 1.0, 0.0)
+    return _rebalance(w, freq) if freq != "D" else w
+
+
+ANCHORS = ["SPY", "DIA", "QQQ", "IWM"]
+
+
+def _sample_anchor_52w(rng: random.Random) -> dict:
+    anchor, on, off = rng.choice(ANCHORS), rng.choice(RISK_ON), rng.choice(RISK_OFF)
+    mode = rng.choice(["level", "level", "rank"])
+    params = {"anchor": anchor, "risk_on": on, "risk_off": off, "window": rng.choice([126, 189, 252, 378]),
+              "hist": rng.choice(["all", 756, 1260]), "beta": rng.choice([0.0, 0.0, 0.25, 0.5, 0.75, 1.0]),
+              "mode": mode, "freq": rng.choice(["D", "W"])}
+    if mode == "level":
+        params["thr"] = rng.choice([0.85, 0.88, 0.9, 0.92, 0.94, 0.95, 0.96, 0.97, 0.98])
+    else:
+        params.update(lookback=rng.choice([252, 504, 756]), q=rng.choice([0.2, 0.3, 0.4, 0.5]))
+    overlays = ["vol_target"] if rng.random() < 0.25 else []
+    return _idea("anchor_52w", [anchor], on, off, params, overlays)
+
+
+NEW_CATEGORIES["psychological_anchors"] = {
+    "families": ["anchor_52w"], "sprint": 2, "added": "2026-12-09",
+    "summary": "Market timing on the index's distance from its 52-week high: stay in stocks while the index sits "
+               "near its 52-week high (discounted for nearness to its all-time high), step aside when it falls away.",
+    "why": "investors anchor on the 52-week high and under-react to good news near it, so nearness to the 52-week "
+           "high predicts higher returns (nearness to the all-time high predicts lower ones)",
+    "source": "Li & Yu, 'Investor attention, psychological anchors, and stock return predictability' (J. Financial "
+              "Economics 2012)",
+    "url": "https://doi.org/10.1016/j.jfineco.2011.12.001"}
+SAMPLERS["anchor_52w"] = _sample_anchor_52w
