@@ -151,6 +151,9 @@ def test_next_ideas_never_repeats():
 
 
 def test_power_rule():
-    assert laptop.power_ok(40, "Now drawing from 'AC Power'\n 10%; charging")
-    assert laptop.power_ok(40, "Now drawing from 'Battery Power'\n 75%; discharging")
-    assert not laptop.power_ok(40, "Now drawing from 'Battery Power'\n 39%; discharging")
+    assert not laptop.power_ok(40, "Now drawing from 'AC Power'\n -InternalBattery-0 (id=1)\t10%; charging")
+    assert not laptop.power_ok(40, "Now drawing from 'AC Power'\n -InternalBattery-0 (id=1)\t45%; charging", paused=True)
+    assert laptop.power_ok(40, "Now drawing from 'AC Power'\n -InternalBattery-0 (id=1)\t50%; charging", paused=True)
+    assert laptop.power_ok(40, "Now drawing from 'AC Power'\n")          # a Mac without a battery
+    assert laptop.power_ok(40, "Now drawing from 'Battery Power'\n -InternalBattery-0 (id=1)\t75%; discharging")
+    assert not laptop.power_ok(40, "Now drawing from 'Battery Power'\n -InternalBattery-0 (id=1)\t39%; discharging")

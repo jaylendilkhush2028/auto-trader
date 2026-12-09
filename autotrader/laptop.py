@@ -307,15 +307,16 @@ class Store:
 
 
 # ------------------------------------------------------------------ the loop
-def power_ok(min_pct: int, text: str | None = None) -> bool:
-    """Plugged in, or enough battery left."""
+def power_ok(min_pct: int, text: str | None = None, paused: bool = False) -> bool:
+    """Enough battery left, plugged in or not: on 2026-12-09 a charger too weak for the load let the battery run down
+    to 1% while plugged in, and the Mac shut itself down. Once paused, it waits for 10 points more before resuming."""
     if text is None:
         try:
             text = subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True, timeout=10).stdout
         except OSError:
             return True
     m = re.search(r"(\d+)%", text)
-    return "Battery Power" not in text or not m or int(m.group(1)) >= min_pct
+    return not m or "InternalBattery" not in text or int(m.group(1)) >= min_pct + (10 if paused else 0)
 
 
 def _code_version() -> str:
@@ -369,7 +370,7 @@ def run(max_batches: int | None = None, sync: bool = True) -> None:
             pool = ProcessPoolExecutor(workers, mp_context=get_context("spawn"), initializer=_init,
                                        initargs=(data, regimes))
             day = today
-        why = ("battery is low: plug in to continue" if not power_ok(c["min_battery_pct"]) else
+        why = ("battery is low: waiting for it to charge" if not power_ok(c["min_battery_pct"], paused=paused.startswith("battery")) else
                "disk is nearly full" if shutil.disk_usage(ROOT).free < c["min_free_gb"] * 1e9 else
                "GitHub hasn't confirmed a backup for 6 hours" if time.time() - last_saved > 6 * 3600 else "")
         if why != paused:
