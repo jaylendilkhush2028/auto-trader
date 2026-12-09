@@ -1,0 +1,17 @@
+"""Backlog idea #2269 (breadth_regime). Generated from research/backlog.jsonl.
+
+Hold SPY when more than 50% of the 9 SPDR sectors are above their 50-day average, else TLT
+Why it might work: other markets (credit, bonds, breadth, volatility) signal risk before stocks fall.
+"""
+from autotrader.families import BacklogStrategy
+
+
+class Idea(BacklogStrategy):
+    backlog_id = 2269
+    family = "breadth_regime"
+    description = "Hold SPY when more than 50% of the 9 SPDR sectors are above their 50-day average, else TLT"
+    source = "Zweig, 'Winning on Wall Street' (1986); Keller & Keuning breadth momentum (2017) https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3002624"
+    symbols = ["XLK", "XLF", "XLE", "XLV", "XLY", "XLP", "XLI", "XLU", "XLB", "SPY", "TLT"]
+    trade_symbols = ["SPY", "TLT"]
+    params = {'members': ['XLK', 'XLF', 'XLE', 'XLV', 'XLY', 'XLP', 'XLI', 'XLU', 'XLB'], 'n': 50, 'threshold': 0.5, 'risk_on': ['SPY'], 'risk_off': ['TLT']}
+    overlays = []

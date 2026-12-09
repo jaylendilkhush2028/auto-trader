@@ -1,0 +1,17 @@
+"""Backlog idea #2659 (xs_ma_distance). Generated from research/backlog.jsonl.
+
+Hold the top 2 of the 9 SPDR sectors by 21/100-day moving-average ratio (above 1 only)
+Why it might work: the relative winners keep winning as capital flows follow performance.
+"""
+from autotrader.families import BacklogStrategy
+
+
+class Idea(BacklogStrategy):
+    backlog_id = 2659
+    family = "xs_ma_distance"
+    description = "Hold the top 2 of the 9 SPDR sectors by 21/100-day moving-average ratio (above 1 only)"
+    source = "Avramov, Kaplanski & Subrahmanyam, 'Moving Average Distance as a Predictor of Equity Returns' (Rev. Financial Economics 2021) https://ideas.repec.org/a/wly/revfec/v39y2021i2p127-145.html"
+    symbols = ["XLK", "XLF", "XLE", "XLV", "XLY", "XLP", "XLI", "XLU", "XLB"]
+    trade_symbols = []
+    params = {'short': 21, 'long': 100, 'top_k': 2, 'freq': 'W'}
+    overlays = []

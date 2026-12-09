@@ -1,0 +1,17 @@
+"""Backlog idea #2090 (sma_cross). Generated from research/backlog.jsonl.
+
+Hold SPY while its 50-day average is above its 150-day
+Why it might work: investors under-react to news, then herd, so trends persist for months.
+"""
+from autotrader.families import BacklogStrategy
+
+
+class Idea(BacklogStrategy):
+    backlog_id = 2090
+    family = "sma_cross"
+    description = "Hold SPY while its 50-day average is above its 150-day"
+    source = "Brock, Lakonishok & LeBaron, 'Simple Technical Trading Rules' (J. Finance 1992) https://doi.org/10.1111/j.1540-6261.1992.tb04681.x"
+    symbols = ["SPY"]
+    trade_symbols = []
+    params = {'fast': 50, 'slow': 150}
+    overlays = []

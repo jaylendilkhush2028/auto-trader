@@ -1,0 +1,17 @@
+"""Backlog idea #2195 (breadth_regime). Generated from research/backlog.jsonl.
+
+Hold XLK when more than 40% of the 9 SPDR sectors are above their 50-day average, else TLT
+Why it might work: other markets (credit, bonds, breadth, volatility) signal risk before stocks fall.
+"""
+from autotrader.families import BacklogStrategy
+
+
+class Idea(BacklogStrategy):
+    backlog_id = 2195
+    family = "breadth_regime"
+    description = "Hold XLK when more than 40% of the 9 SPDR sectors are above their 50-day average, else TLT"
+    source = "Zweig, 'Winning on Wall Street' (1986); Keller & Keuning breadth momentum (2017) https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3002624"
+    symbols = ["XLK", "XLF", "XLE", "XLV", "XLY", "XLP", "XLI", "XLU", "XLB", "TLT"]
+    trade_symbols = ["XLK", "TLT"]
+    params = {'members': ['XLK', 'XLF', 'XLE', 'XLV', 'XLY', 'XLP', 'XLI', 'XLU', 'XLB'], 'n': 50, 'threshold': 0.4, 'risk_on': ['XLK'], 'risk_off': ['TLT']}
+    overlays = []
