@@ -55,6 +55,26 @@ def ideas() -> list[dict]:
                         if LEVERAGE.get(sym, 1) > 1:
                             e["leverage"] = LEVERAGE[sym]
                         out.append(e)
+    # round 2 (2026-12-09 verdicts): QLD cores beat SPY 7-11x but drew down 30-39%; QQQ cores kept DD at 15-18% but
+    # trailed SPY. Smaller leveraged cores with a separate tilt size, trend filter on, best two signals.
+    for sig in ("noise_area", "orb"):
+        for sym in ("QLD", "SSO", "QQQ"):
+            for tf in ("30m", "1h"):
+                for core in (0.3, 0.4, 0.5):
+                    for tilt in (0.3, 0.5):
+                        p = {"signal": sig, "signal_params": signal_params(sig, tf), "core": core, "tilt": tilt,
+                             "trend_days": 200, "long_only": True}
+                        name = f"co2_{sig}_{sym.lower()}_{tf}_c{int(core * 100)}_k{int(tilt * 100)}_t200"
+                        e = {"name": name, "family": "intraday_core_overlay", "core_idea": "intraday_core_overlay",
+                             "rule": "core_overlay", "symbols": [sym], "timeframe": tf, "flat_overnight": False,
+                             "params": p, "overlays": [], "priority": 1, "origin": "core_overlay",
+                             "summary": f"{desc} Core {core:.0%} of {sym} with a 200-day trend filter, {sig} tilt "
+                                        f"{tilt:.0%} on {tf} bars.",
+                             "why": "Smaller leveraged core: keep the excess return, bring drawdown under 20%.",
+                             "source": src, "url": url}
+                        if LEVERAGE.get(sym, 1) > 1:
+                            e["leverage"] = LEVERAGE[sym]
+                        out.append(e)
     return out
 
 
