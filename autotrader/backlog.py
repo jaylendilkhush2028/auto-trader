@@ -209,6 +209,47 @@ def passes(pipe: dict) -> dict:
     return {"clean": ok, "luck_flagged": lucky}
 
 
+def month_minutes_used() -> float | None:
+    """Actions minutes this repo used so far this calendar month (UTC), from GitHub's run list; None if unknown.
+
+    Each finished run counts its wall time rounded up to a minute; billing rounds per job, so this can read a bit
+    low, which the reserve in research_queue covers."""
+    import json
+    import os
+    import urllib.request
+    from datetime import datetime, timezone
+    repo, token = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if not (repo and token):
+        return None
+    start = datetime.now(timezone.utc).strftime("%Y-%m-01")
+    total = 0.0
+    try:
+        for page in range(1, 40):
+            req = urllib.request.Request(
+                f"https://api.github.com/repos/{repo}/actions/runs?per_page=100&page={page}&created=%3E%3D{start}",
+                headers={"Authorization": f"Bearer {token}", "User-Agent": "auto-trader"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                runs = json.load(r).get("workflow_runs", [])
+            if not runs:
+                break
+            for run in runs:
+                a, b = run.get("run_started_at"), run.get("updated_at")
+                if a and b:
+                    secs = (datetime.fromisoformat(b.replace("Z", "+00:00"))
+                            - datetime.fromisoformat(a.replace("Z", "+00:00"))).total_seconds()
+                    total += max(1, -(-secs // 60))
+    except Exception as exc:
+        print(f"[continue] minutes lookup failed: {type(exc).__name__}")
+        return None
+    return total
+
+
+def _days_left_in_month() -> int:
+    import calendar
+    t = date.today()
+    return calendar.monthrange(t.year, t.month)[1] - t.day + 1
+
+
 def should_continue(pipe: dict) -> tuple[bool, str]:
     """Whether the pipeline should immediately start another batch (see research_queue in settings)."""
     cfg = settings().get("research_queue", {})
@@ -227,10 +268,23 @@ def should_continue(pipe: dict) -> tuple[bool, str]:
         return False, "backlog empty: the daily research run will add ideas"
     today = date.today().isoformat()
     runs_today = sum(1 for r in pipe.get("runs", []) if str(r.get("at", "")).startswith(today))
+    overhead = cfg.get("run_overhead_minutes", 4)
+    free = cfg.get("monthly_free_minutes", 0)
+    if not public and free:
+        # Jaylen, 2026-12-09: never pause cloud testing while free minutes remain. Keep going until the month's free
+        # pool is down to what trading, intraday and the dashboard need for the rest of the month.
+        used = month_minutes_used()
+        if used is not None:
+            reserve = cfg.get("reserve_minutes_per_day", 25) * _days_left_in_month()
+            last = next((r.get("minutes") for r in reversed(pipe.get("runs", [])) if r.get("minutes")), 20)
+            room = free - reserve - used
+            if room < last + overhead:
+                return False, (f"free Actions minutes nearly used: {used:.0f} of {free} this month, {reserve} kept "
+                               "for trading/dashboard until the month ends")
+            return True, f"{queued} ideas queued, {len(counted)} passes so far, ~{room:.0f} free test minutes left this month"
     if runs_today >= max_runs:
         return False, f"daily cap of {max_runs} runs reached (protects free Actions minutes); resumes tomorrow"
     budget = 0 if public else cfg.get("daily_minutes", 0)
-    overhead = cfg.get("run_overhead_minutes", 4)
     used = sum((r.get("minutes") or 0) + overhead for r in pipe.get("runs", []) if str(r.get("at", "")).startswith(today))
     if budget and used >= budget:
         return False, f"daily Actions budget of {budget} min used (~{used:.0f} min today); resumes tomorrow"

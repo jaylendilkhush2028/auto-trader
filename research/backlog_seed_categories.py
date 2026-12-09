@@ -4,7 +4,7 @@ Each category was researched and turned into mechanical rules in autotrader/pric
 also reused on intraday bars as "pa_<name>") and autotrader/intraday_rules_extra.py (session rules). This
 script queues them on liquid ETFs with the source's settings plus a few nearby settings. Categories the
 existing rules already cover get a handful of new variants instead of duplicates, and categories that
-cannot be tested honestly here (HFT, market making, DCA) are documented in research/categories_50.md.
+cannot be tested honestly here (HFT, market making, DCA) are left out.
 
 Re-running only appends names that are not in the backlog yet; statuses written by the pipeline are kept.
 

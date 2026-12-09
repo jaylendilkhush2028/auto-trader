@@ -102,13 +102,13 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
   overnight_hold, gap_fade, vwap_trend). Add a variant to `SEEDS` and run `python -m autotrader intraday-seed`
   (writes `strategies/candidates/id_*.py` + research log lines; skips names already in any stage).
 - Forward tests: `python -m autotrader intraday` (hourly Actions workflow `intraday.yml`). Minute strategies run on
-  Jaylen's own computer: `python -m autotrader intraday --forever --sync` (setup: `docs/intraday-runner-setup.md`);
+  Jaylen's own computer: `python -m autotrader intraday --forever --sync` (setup guide kept in the project files);
   repo variable `INTRADAY_RUNNER=local` turns the Actions job off so only one writer updates
   `state/intraday_ledger.json` (trade.yml never touches it).
 
 ## MacBook tester (Jaylen, 2026-12-09)
 - `autotrader/laptop.py`, run by launchd on Jaylen's MacBook from `~/auto-trader` (`scripts/laptop.sh start|stop|status`,
-  docs/laptop-tester.md). Backtests daily ideas nonstop: the back of the backlog queue, then its own autogen
+  setup guide kept in the project files, not the repo). Backtests daily ideas nonstop: the back of the backlog queue, then its own autogen
   variations (`lap_*`). No keys, no orders. Settings: `laptop:` in config/settings.yaml.
 - It commits only `state/laptop/` (every 10 minutes, then deletes local copies once GitHub has them; trims local git history daily); nothing else may write
   there. `laptop.absorb()` runs at the start of each pipeline run: rejects are marked in the backlog, passes go to
@@ -135,7 +135,7 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
    and anything the kill switch / risk notes in `state/account.json` show.
 
 ## Jaylen's 50 categories (2026-12-09)
-- `research/categories_50.md` maps each category to its rule. Price action / ICT-SMC / indicator rules live in
+- Each category maps to a rule (map kept in the project files, not the repo). Price action / ICT-SMC / indicator rules live in
   `autotrader/price_action.py` (daily families, also intraday as `pa_<name>`; exact swing/FVG/zone definitions,
   swing points only used k bars after they form). Session rules (Silver Bullet, Judas swing, Power of Three,
   previous-day high/low, Williams volatility breakout, VWAP bands, Market/Volume Profile value area) live in
@@ -143,7 +143,7 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
   (`category_list: "jaylen_50"`). HFT, market making and DCA are documented as not testable, not faked.
 
 ## Jaylen's 500 categories (2026-12-09)
-- `research/categories_500.md` maps 51-500 to rules or says why one can't be tested (options, futures/crypto,
+- Categories 51-500 map to rules or to a reason they can't be tested (options, futures/crypto,
   order flow/L2, news/NLP, single-stock events, non-US sessions, execution algos; martingale refused).
   Rules: `autotrader/indicator_rules.py` (MA kinds/modes, 22 oscillators, exit/sizing overlays),
   `pattern_rules.py` (chart patterns, harmonics, Fibonacci, bar breakouts), `flow_rules.py` (VSA, Wyckoff, ICT zones,

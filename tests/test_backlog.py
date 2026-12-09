@@ -238,3 +238,26 @@ def test_archive_moves_rejects_out_and_keeps_trial_count(tmp_path, monkeypatch):
     assert archive.read(gone)["record"]["stage"] == "rejected"
     sigs, names, top = backlog.taken()
     assert gone in names and top == 60
+
+
+def test_continue_uses_monthly_free_minutes(monkeypatch):
+    from autotrader import config
+    real = config.settings()
+    cfg = {**real, "research_queue": {**real["research_queue"], "target_passes": 0, "monthly_free_minutes": 2000,
+                                      "reserve_minutes_per_day": 25, "daily_minutes": 60}}
+    monkeypatch.setattr(backlog, "settings", lambda: cfg)
+    monkeypatch.setattr(backlog, "_days_left_in_month", lambda: 10)      # reserve 250
+    monkeypatch.delenv("REPO_PRIVATE", raising=False)
+    today = __import__("datetime").date.today().isoformat()
+    pipe = {"strategies": {}, "runs": [{"at": f"{today}T01:00:00Z", "minutes": 30}] * 20}   # way past the daily cap
+    monkeypatch.setattr(backlog, "month_minutes_used", lambda: 1000.0)
+    go, why = backlog.should_continue(pipe)
+    if "backlog empty" in why:
+        return
+    assert go, why                      # 2000 - 250 - 1000 = 750 free: the daily caps no longer pause it
+    monkeypatch.setattr(backlog, "month_minutes_used", lambda: 1730.0)
+    go, why = backlog.should_continue(pipe)
+    assert not go and "nearly used" in why
+    monkeypatch.setattr(backlog, "month_minutes_used", lambda: None)   # lookup failed -> old daily caps
+    go, why = backlog.should_continue(pipe)
+    assert not go and "daily" in why

@@ -1,6 +1,6 @@
 """Nonstop strategy testing on Jaylen's MacBook, so research isn't capped by free GitHub Actions minutes.
 
-    python -m autotrader laptop          (normally started by scripts/laptop.sh; see docs/laptop-tester.md)
+    python -m autotrader laptop          (normally started by scripts/laptop.sh)
 
 It only backtests: it never places orders, needs no Alpaca keys and tests daily-bar ideas (hourly / minute
 ideas need Alpaca history, which the Actions pipeline has).
