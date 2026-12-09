@@ -1,0 +1,17 @@
+"""Backlog idea #88912 (blend). Generated from research/backlog.jsonl.
+
+Random equal-weight blend of 2 market-beating ideas: g_ratio_xli_xlu_50_tqqq_shy; sp1_lead_lag_22471.
+Why it might work: averaging several market-beating timing rules keeps the return but smooths drawdowns and crash days.
+"""
+from autotrader.families import BacklogStrategy
+
+
+class Idea(BacklogStrategy):
+    backlog_id = 88912
+    family = "blend"
+    description = "Random equal-weight blend of 2 market-beating ideas: g_ratio_xli_xlu_50_tqqq_shy; sp1_lead_lag_22471."
+    source = "Random combination of tested backlog ideas (portfolio diversification, Markowitz 1952)"
+    symbols = ["XLI", "XLU", "TQQQ", "SHY", "LQD", "QQQ"]
+    trade_symbols = ["TQQQ", "SHY"]
+    params = {'parts': [{'family': 'ratio_regime', 'symbols': ['XLI', 'XLU', 'TQQQ', 'SHY'], 'params': {'num': 'XLI', 'den': 'XLU', 'n': 50, 'risk_on': ['TQQQ'], 'risk_off': ['SHY']}, 'overlays': [], 'trade_symbols': ['TQQQ', 'SHY']}, {'family': 'lead_lag', 'symbols': ['LQD', 'QQQ', 'SHY', 'TQQQ'], 'params': {'leader': 'LQD', 'n': 101, 'risk_on': ['TQQQ'], 'risk_off': ['SHY'], 'invert': False}, 'overlays': [], 'trade_symbols': ['TQQQ', 'SHY']}], 'risk_parity': False}
+    overlays = []
