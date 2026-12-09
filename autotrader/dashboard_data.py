@@ -104,7 +104,8 @@ def build() -> dict:
                  black_day={"passed": x["black_day"].get("passed")} if x["black_day"] else {},
                  backtest={k: x["backtest"].get(k) for k in keep_bt if k in x["backtest"]},
                  reasons=x["reasons"][:3],
-                 meta={"description": x["meta"].get("description", "")[:200], "source": x["meta"].get("source", "")[:120]})
+                 meta={"description": x["meta"].get("description", "")[:200], "source": x["meta"].get("source", "")[:120],
+                       **{k: x["meta"].get(k) for k in ("timeframe", "symbols", "family") if x["meta"].get(k)}})
         x.pop("code", None)
     research = []
     rl = ROOT / "research" / "log.jsonl"
@@ -123,6 +124,11 @@ def build() -> dict:
                 _FULL[st["name"]]["research"] = st["research"]
             r["status"] = {"candidates": "waiting to be tested", "forward_test": "forward testing",
                            "approved": "approved", "rejected": "rejected"}[st["stage"]]
+    # The trimmed ones travel as one compact table (strategy_index) instead of thousands of objects: at 12,000+
+    # strategies the objects alone passed Cloudflare's 25 MiB per-file limit. app.js turns rows back into
+    # the same summary objects, so the page works the same; full results stay in the detail files.
+    index = _index([x for x in strategies if x.get("details")])
+    strategies = [x for x in strategies if not x.get("details")]
     reports = sorted(p.name for p in (ROOT / "reports").glob("*.md"))
     out = {
         "generated": state.now(),
@@ -133,13 +139,59 @@ def build() -> dict:
                                   "forward": cfg["forward_test"]["pass"]},
                    "risk": cfg["risk"]},
         "account": state.read("account.json"), "equity_history": state.read("equity_history.json", []),
-        "kill": risk.kill_status(), "strategies": strategies, "research": research[::-1],
+        "kill": risk.kill_status(), "strategies": strategies, "strategy_index": index, "research": research[::-1],
         "reports": reports, "runs": pipe.get("runs", [])[-30:],
         "backlog": pipe.get("backlog", {}), "multiple_testing": pipe.get("multiple_testing", {}),
-        "network": _network(pipe),
+        "network": _compact_network(_network(pipe)),
     }
     state.write("dashboard.json", out)
     return out
+
+
+INDEX_COLS = ["name", "stage", "status", "sharpe", "cagr", "max_drawdown", "trades", "total_return", "years", "worst_day",
+              "tests", "reason", "excess_cagr", "excess_total_return", "beats", "dsr", "luck", "tested_at", "timeframe",
+              "symbols", "family", "mc_profitable", "mc_within_dd", "bd_passed", "shard"]
+
+
+def _r(v, d=4):
+    return round(v, d) if isinstance(v, float) and v == v else (None if isinstance(v, float) else v)
+
+
+def _index(rows: list[dict]) -> dict:
+    """Summary rows of the trimmed strategies as a column table; repeated status texts are stored once."""
+    statuses: list[str] = []
+    pos: dict[str, int] = {}
+    out = []
+    for x in rows:
+        b, t, mk, m = x.get("backtest") or {}, x.get("tests") or {}, x.get("market") or {}, x.get("meta") or {}
+        st = x.get("status") or ""
+        if st not in pos:
+            pos[st] = len(statuses)
+            statuses.append(st)
+        out.append([x["name"], x["stage"], pos[st], _r(b.get("sharpe")), _r(b.get("cagr")), _r(b.get("max_drawdown")),
+                    b.get("trades"), _r(b.get("total_return")), _r(b.get("years"), 2), _r(b.get("worst_day")),
+                    [t.get("backtest"), t.get("monte_carlo"), t.get("black_day")],
+                    ((x.get("reasons") or [""])[0] or "")[:110],
+                    _r(mk.get("excess_cagr")), _r(mk.get("excess_total_return")), mk.get("beats"),
+                    _r(x.get("dsr"), 3), bool(x.get("luck_flag")), x.get("tested_at"), m.get("timeframe") or None,
+                    (m.get("symbols") or [])[:6], m.get("family") or None,
+                    _r((x.get("monte_carlo") or {}).get("profitable_pct"), 3),
+                    _r((x.get("monte_carlo") or {}).get("within_dd_pct"), 3),
+                    (x.get("black_day") or {}).get("passed"), None])
+    return {"cols": INDEX_COLS, "statuses": statuses, "rows": out}
+
+
+def _compact_network(net: dict) -> dict:
+    """Network nodes as a column table (dict-valued fields such as regime become lists); app.js expands it."""
+    nodes = net.get("nodes") or []
+    if not nodes:
+        return net
+    cols = sorted({k for n in nodes for k in n})
+    sub = {c: sorted({k for n in nodes if isinstance(n.get(c), dict) for k in n[c]}) for c in cols
+           if any(isinstance(n.get(c), dict) for n in nodes)}
+    rows = [[([_r(n[c].get(k), 3) for k in sub[c]] if c in sub and isinstance(n.get(c), dict) else _r(n.get(c), 3))
+             for c in cols] for n in nodes]
+    return {**{k: v for k, v in net.items() if k != "nodes"}, "node_table": {"cols": cols, "sub": sub, "rows": rows}}
 
 
 def detail(name: str) -> dict | None:
@@ -153,16 +205,60 @@ def detail_filename(name: str) -> str:
     return "".join(c for c in name if c.isalnum() or c in "_-") + ".json"
 
 
-def write_details(folder) -> int:
-    """Write details/<name>.json for every trimmed strategy into folder; returns how many."""
+SHARD_SIZE = 60  # strategies per detail file (about 1-2 MB, ~300 KB compressed)
+
+
+def shard_of(rows: list[list]) -> dict[str, str]:
+    """name -> detail file id. Grouped by the hour a strategy was tested, then by name in chunks of SHARD_SIZE,
+    so files from earlier hours stay byte-identical between deploys (only new files get uploaded) and the
+    file count stays far below Cloudflare's 20,000-file limit."""
+    ti, ni = INDEX_COLS.index("tested_at"), INDEX_COLS.index("name")
+    buckets: dict[str, list[str]] = {}
+    for r in rows:
+        hour = "".join(ch for ch in str(r[ti] or "untested")[:13] if ch.isalnum())
+        buckets.setdefault(hour, []).append(r[ni])
+    out = {}
+    for hour, names in buckets.items():
+        names.sort()
+        for i, n in enumerate(names):
+            out[n] = f"{hour}-{i // SHARD_SIZE}"
+    return out
+
+
+def _round_deep(o):
+    if isinstance(o, float):
+        return round(o, 6) if o == o else None
+    if isinstance(o, dict):
+        return {k: _round_deep(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [_round_deep(v) for v in o]
+    return o
+
+
+def write_details(folder, index: dict | None = None) -> int:
+    """Write the full results of every trimmed strategy into folder/details/.
+    With an index: grouped files details/<shard>.json ({name: entry}) and the shard id filled into each index row.
+    Without: one details/<name>.json per strategy (older layout, still read by the page)."""
     import shutil
     from pathlib import Path
     d = Path(folder) / DETAILS_DIR
     shutil.rmtree(d, ignore_errors=True)
     d.mkdir(parents=True)
-    for name, x in _FULL.items():
-        (d / detail_filename(name)).write_text(json.dumps(x, separators=(",", ":"), default=str))
-    return len(_FULL)
+    if index is None:
+        for name, x in _FULL.items():
+            (d / detail_filename(name)).write_text(json.dumps(x, separators=(",", ":"), default=str))
+        return len(_FULL)
+    shards = shard_of(index["rows"])
+    si, ni = INDEX_COLS.index("shard"), INDEX_COLS.index("name")
+    groups: dict[str, dict] = {}
+    for r in index["rows"]:
+        sid = shards[r[ni]]
+        r[si] = sid
+        if r[ni] in _FULL:
+            groups.setdefault(sid, {})[r[ni]] = _round_deep(_FULL[r[ni]])
+    for sid, entries in groups.items():
+        (d / f"{sid}.json").write_text(json.dumps(entries, separators=(",", ":"), sort_keys=True, default=str))
+    return len(groups)
 
 
 def snapshot() -> str:
@@ -187,7 +283,8 @@ def site() -> str:
     out.mkdir(parents=True, exist_ok=True)
     for f in ("index.html", "app.js", "style.css"):
         shutil.copy(ROOT / "dashboard" / f, out / f)
-    (out / "dashboard.json").write_text(json.dumps(build()))
-    write_details(out)
+    data = build()
+    write_details(out, data["strategy_index"])   # also fills each row's shard id
+    (out / "dashboard.json").write_text(json.dumps(data, separators=(",", ":"), default=str))
     (out / "_headers").write_text("/*\n  X-Robots-Tag: noindex\n/dashboard.json\n  Cache-Control: no-store\n/details/*\n  Cache-Control: no-cache\n")
     return str(out)

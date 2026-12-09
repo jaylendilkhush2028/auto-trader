@@ -330,3 +330,36 @@ pre.code, pre.md { background: var(--soft); border-radius: 10px; padding: 14px; 
 }
 .btn.primary, .msg.user { color: var(--surface); }
 @media (max-width: 700px) { .top { position: static; } .sticky { top: 0; } }
+.toolbar input#net-lw { flex: 0 0 110px; width: 110px; padding: 0; min-height: 0; border: 0; background: none; accent-color: var(--series-1); }
+
+/* closest to passing */
+#near-tf { width: fit-content; margin-bottom: 14px; }
+.grid-near { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.nsum { display: grid; gap: 8px; margin-bottom: 14px; }
+.nsum div { background: var(--soft); border-radius: 10px; padding: 10px 12px; display: flex; align-items: baseline; gap: 8px; }
+.nsum b { font: 700 22px "Inter Tight", Inter, sans-serif; font-variant-numeric: tabular-nums; }
+.nsum span { font-size: 13px; color: var(--muted); }
+.kbars { display: flex; flex-direction: column; gap: 6px; }
+.kb { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 3.6em; gap: 8px; align-items: center; font-size: 12.5px; }
+.kb .track { height: 10px; background: var(--grid); border-radius: 5px; overflow: hidden; }
+.kb .track div { height: 100%; background: var(--coral); border-radius: 5px; }
+.kb b { text-align: right; font-variant-numeric: tabular-nums; }
+#near-list td { vertical-align: middle; }
+@media (max-width: 900px) { .grid-near { grid-template-columns: minmax(0, 1fr); } }
+
+/* compare */
+.cmp-tray { position: fixed; left: 50%; transform: translateX(-50%); bottom: 16px; z-index: 35; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  max-width: min(94vw, 980px); padding: 8px 10px 8px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 14px 40px rgba(0,40,30,.28); }
+.cmp-tray[hidden] { display: none; }
+.cchip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; background: var(--soft); border-radius: 99px; padding: 4px 6px 4px 10px; max-width: 230px; }
+.cchip i, .cdot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+.cchip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cchip button { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 12px; padding: 2px 4px; }
+.cmp-tray ~ .fab, body:has(.cmp-tray:not([hidden])) .fab { bottom: 78px; }
+table.cmp td, table.cmp th { min-width: 150px; } table.cmp td:first-child { min-width: 170px; }
+table.cmp th a { font-weight: 600; overflow-wrap: anywhere; } .cdot { margin-right: 6px; }
+body.modal-open .cmp-tray { display: none; }
+/* chat actions */
+.mact { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.mact .chipbtn { font-size: 12px; min-height: 28px; padding: 4px 10px; }
+.chipbtn.hot { background: var(--accent); border-color: transparent; color: #0b2a22; font-weight: 600; }
