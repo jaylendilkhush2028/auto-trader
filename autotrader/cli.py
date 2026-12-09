@@ -59,6 +59,9 @@ def main(argv=None):
     sr.add_argument("--id", type=int, default=None, help="sprint to report on (default: the latest)")
     sr.add_argument("--seed", type=int, default=None)
     sr.add_argument("--dry-run", action="store_true", help="plan without saving anything")
+    mu = sub.add_parser("merge-upstream", help="after the results commit is rebased: add back other writers' new ideas")
+    mu.add_argument("--base", required=True)
+    mu.add_argument("--upstream", required=True)
     a = p.parse_args(argv)
 
     if a.cmd == "pipeline":
@@ -67,6 +70,9 @@ def main(argv=None):
         print(json.dumps(summary, indent=1))
         alerts.safe(alerts.after_pipeline, summary)
         dashboard_data.build()
+    elif a.cmd == "merge-upstream":
+        from . import merge_upstream
+        print(json.dumps(merge_upstream.merge(a.base, a.upstream)))
     elif a.cmd == "laptop":
         from . import laptop
         if a.backup_now:

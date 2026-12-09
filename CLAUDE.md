@@ -41,6 +41,13 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
   rejects, harder pruning) until under 80%. Testing never stops. Repo history only shrinks via an R2 offload or a
   history reset: ask Jaylen before either.
 
+## Pushing pipeline results (2026-12-09)
+- `scripts/push_results.sh` (pipeline.yml "Commit results"): the pipeline's commit wins every rebase conflict (no rename
+  detection), then `python -m autotrader merge-upstream` adds back backlog ideas (by name) and append-only log lines
+  other writers pushed during the run. The old `pull --rebase -X ours` dropped a whole run's results on 2026-12-09.
+  Other writers of `research/backlog.jsonl` should only append new ideas; status changes they make to existing
+  entries are overwritten by the next pipeline push.
+
 ## 2-hour research sprints (Jaylen, 2026-12-09)
 - `autotrader/sprint.py`, procedure in `docs/research-sprints.md`, run by a scheduled Claude session every 2 hours:
   report the last sprint (`reports/sprints/`), pick 3 categories (2 closest to passing + least explored), queue
