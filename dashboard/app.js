@@ -93,8 +93,10 @@ const okCell = (v) => v === undefined || v === null || Number.isNaN(v) ? "" : v 
 const rule = { h: "", f: (r) => okCell(r[3]) };
 const kv = [{ h: "Metric", f: (r) => r[0] }, { h: "Result", num: 1, f: (r) => r[1] }, { h: "Pass rule", num: 1, f: (r) => r[2] || "" }, rule];
 
-function openStrategy(name) { SEL = name; try { history.replaceState(null, "", name ? "#strategy=" + encodeURIComponent(name) : location.pathname + location.search + ($("#view-build").hidden ? "" : "#build")); } catch (e) {} renderDetail(); if (!name) markSel(); }
+let CMP_OPEN = false;   // the compare window uses the same overlay; a re-render (e.g. on resize) must not close it
+function openStrategy(name) { SEL = name; CMP_OPEN = false; try { history.replaceState(null, "", name ? "#strategy=" + encodeURIComponent(name) : location.pathname + location.search + ($("#view-build").hidden ? "" : "#build")); } catch (e) {} renderDetail(); if (!name) markSel(); }
 addEventListener("keydown", (e) => {
+  if (CMP_OPEN && e.key === "Escape") { if (CMP_CLOSE) CMP_CLOSE(); return; }
   if (!SEL) return;
   if (e.key === "Escape") openStrategy(null);
   if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
@@ -106,13 +108,53 @@ addEventListener("keydown", (e) => {
 // dashboard.json only summarises most rejected strategies; their full results live in details/<name>.json
 const DETAIL = new Map();  // name -> "loading" | "missing" | full entry
 const detailUrl = (name) => SRC.replace(/dashboard\.json$/, "details/" + name.replace(/[^A-Za-z0-9_-]/g, "") + ".json");
+// hosted copies group detail files (details/<shard>.json = {name: entry}); `serve` has one file per strategy
+const SHARDS = new Map();   // shard id -> Promise of {name: entry}
+function loadDetail(s) {
+  if (window.DASHBOARD_DATA) return Promise.reject(new Error("snapshot"));
+  if (!s.shard) return load(detailUrl(s.name));
+  const url = SRC.replace(/dashboard\.json$/, "details/" + s.shard.replace(/[^A-Za-z0-9_-]/g, "") + ".json");
+  if (!SHARDS.has(s.shard)) SHARDS.set(s.shard, load(url).catch((e) => { SHARDS.delete(s.shard); throw e; }));
+  return SHARDS.get(s.shard).then((g) => g[s.name] || null);
+}
+// dashboard.json carries most rejected strategies as a compact table; turn the rows back into summary objects
+function inflate(d) {
+  const ix = d.strategy_index;
+  if (ix && ix.rows) {
+    const c = Object.fromEntries(ix.cols.map((k, i) => [k, i])), v = (r, k) => (c[k] === undefined ? null : r[c[k]]);
+    const keep = (o) => { for (const k in o) if (o[k] === null || o[k] === undefined) delete o[k]; return o; };
+    for (const r of ix.rows) {
+      const t = v(r, "tests") || [], fam = v(r, "family"), reason = v(r, "reason");
+      const mk = keep({ excess_cagr: v(r, "excess_cagr"), excess_total_return: v(r, "excess_total_return"), beats: v(r, "beats") });
+      d.strategies.push({ name: v(r, "name"), stage: v(r, "stage"), status: ix.statuses[v(r, "status")] ?? "",
+        meta: keep({ description: fam ? fam.replace(/_/g, " ") : "", symbols: v(r, "symbols") || [], timeframe: v(r, "timeframe"), family: fam }),
+        tests: keep({ backtest: t[0], monte_carlo: t[1], black_day: t[2] }), reasons: reason ? [reason] : [],
+        backtest: keep({ sharpe: v(r, "sharpe"), cagr: v(r, "cagr"), max_drawdown: v(r, "max_drawdown"), trades: v(r, "trades"),
+          total_return: v(r, "total_return"), years: v(r, "years"), worst_day: v(r, "worst_day") }),
+        monte_carlo: keep({ profitable_pct: v(r, "mc_profitable"), within_dd_pct: v(r, "mc_within_dd") }),
+        black_day: v(r, "bd_passed") == null ? {} : { passed: v(r, "bd_passed") }, market: Object.keys(mk).length ? mk : null,
+        dsr: v(r, "dsr"), luck_flag: !!v(r, "luck"), tested_at: v(r, "tested_at"), details: true, shard: v(r, "shard"),
+        equity: {}, trades_recent: [], live_history: [], regime_perf: {}, history: [], yearly: {}, forward: null, live: null, rundown: null });
+    }
+    delete d.strategy_index;
+  }
+  const nt = d.network && d.network.node_table;
+  if (nt) {
+    d.network.nodes = nt.rows.map((r) => { const n = {};
+      nt.cols.forEach((k, i) => { const x = r[i]; if (x == null) return;
+        n[k] = nt.sub[k] && Array.isArray(x) ? Object.fromEntries(nt.sub[k].map((sk, j) => [sk, x[j]]).filter((p) => p[1] != null)) : x; });
+      return n; });
+    delete d.network.node_table;
+  }
+  return d;
+}
 function withDetail(s) {
   if (!s.details) return s;
   const d = DETAIL.get(s.name);
   if (d && typeof d === "object") return { ...s, ...d, details: false };
   if (!d) {
     DETAIL.set(s.name, "loading");
-    (window.DASHBOARD_DATA ? Promise.reject(new Error("snapshot")) : load(detailUrl(s.name)))
+    loadDetail(s)
       .then((full) => { DETAIL.set(s.name, full && full.name ? full : "missing"); })
       .catch(() => DETAIL.set(s.name, "missing"))
       .finally(() => { if (SEL === s.name) renderDetail(); });
@@ -122,6 +164,7 @@ function withDetail(s) {
 
 function renderDetail() {
   const el = $("#detail"), s0 = DATA.strategies.find((x) => x.name === SEL);
+  if (!s0 && CMP_OPEN) return;
   if (!s0) { el.classList.add("hidden"); document.body.classList.remove("modal-open"); return; }
   const s = withDetail(s0), dstate = s.details ? DETAIL.get(s.name) : null;
   el.classList.remove("hidden"); document.body.classList.add("modal-open");
@@ -143,7 +186,7 @@ function renderDetail() {
   el.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(s.name)} results">
     <div class="mhead"><button class="btn" id="d-prev" aria-label="Previous strategy">‹</button><button class="btn" id="d-next" aria-label="Next strategy">›</button>
       <h2>${esc(s.name)}</h2><span class="badge">${esc(s.stage.replace("_", " "))}</span><span class="muted">${esc(s.status)}</span>
-      <div class="spacer"></div><span class="muted">${i + 1} of ${L.length}</span><button class="btn" id="close">Close ✕</button></div>
+      <div class="spacer"></div><span class="muted">${i + 1} of ${L.length}</span><button class="btn" id="d-cmp" aria-pressed="${CMP.has(s.name)}">${CMP.has(s.name) ? "✓ In compare" : "＋ Compare"}</button><button class="btn" id="close">Close ✕</button></div>
     <div class="mbody">
     <p>${esc(m.description)}</p>
     <div class="muted">Source: ${esc(m.source)}${(s.research || []).map((r) => r.url ? ` · <a href="${esc(r.url)}" target="_blank" rel="noopener">read the paper</a>` : "").join("")}
@@ -214,6 +257,7 @@ function renderDetail() {
   el.onclick = (e) => { if (e.target === el) openStrategy(null); };
   $("#close").onclick = () => openStrategy(null);
   $("#d-prev").onclick = () => openStrategy(L[(i + L.length - 1) % L.length].name);
+  $("#d-cmp").onclick = () => { cmpToggle(s.name); renderDetail(); };
   $("#d-next").onclick = () => openStrategy(L[(i + 1) % L.length].name);
   el.querySelectorAll('a.ttile').forEach((a) => (a.onclick = (e) => { e.preventDefault(); el.querySelector(a.getAttribute("href")).scrollIntoView({ behavior: "smooth" }); }));
   const eq = s.equity || {};
@@ -301,7 +345,7 @@ function render() {
   renderAccount(d, acct, sim);
   renderResearch(d);
   renderDetail();
-  chatInit(); renderMine();
+  chatInit(); renderMine(); renderNear(); renderCmpTray();
 }
 
 function renderForward(list, waiting) {
@@ -449,10 +493,10 @@ let rT = null; addEventListener("resize", () => { clearTimeout(rT); rT = setTime
 const load = (u) => fetch(u, { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
 let SRC = "../state/dashboard.json";
 (window.DASHBOARD_DATA ? Promise.resolve(window.DASHBOARD_DATA) : load(SRC).catch(() => load((SRC = "dashboard.json"))))
-  .then((d) => { DATA = d; const h = decodeURIComponent((location.hash.match(/strategy=([^&]+)/) || [])[1] || ""); if (h) SEL = h; render(); showView();
+  .then((d) => { DATA = inflate(d); const h = decodeURIComponent((location.hash.match(/strategy=([^&]+)/) || [])[1] || ""); if (h) SEL = h; render(); showView();
     // Hosted / served copies pick up new data on their own every 5 minutes (snapshots stay fixed).
     if (!window.DASHBOARD_DATA) setInterval(() => { if (document.hidden) return;
-      load(SRC).then((n) => { if (n.generated !== DATA.generated) { DATA = n; DETAIL.clear(); render(); } }).catch(() => {}); }, 5 * 60 * 1000); })
+      load(SRC).then((n) => { if (n.generated !== DATA.generated) { DATA = inflate(n); DETAIL.clear(); SHARDS.clear(); render(); } }).catch(() => {}); }, 5 * 60 * 1000); })
   .catch((e) => { $("#finding").textContent = "Couldn't load the results"; $("#finding-sub").textContent = `state/dashboard.json didn't load (${e.message}). Run python -m autotrader pipeline first.`; });
 
 // ---- strategy network ---------------------------------------------------------
@@ -465,7 +509,7 @@ const KINDS = [["regime", "Regime switch", "--k1"], ["mr", "Mean reversion", "--
 const EDGE_TYPES = [["lineage", "Bred from"], ["blend", "Blended with"], ["similar", "Moves together"], ["proposed", "Just queued"]];
 const REG_LABEL = { bull_calm: "Bull, calm", bull_volatile: "Bull, volatile", bear_calm: "Bear, calm", bear_volatile: "Bear, volatile" };
 const NET = { view: "strong", size: "overall", show: { lineage: true, blend: true, similar: true, proposed: true }, q: "",
-  pos: new Map(), home: new Map(), homeKey: "", pinned: new Set(), held: null, anim: null, k: 1, tx: 0, ty: 0, hover: null, raf: 0, alpha: 0, key: "", nodes: [], edges: [], adj: new Map(), t0: performance.now() };
+  lw: (() => { try { return +(localStorage.getItem("at-net-lw") || 1.6) || 1.6; } catch (e) { return 1.6; } })(), pos: new Map(), home: new Map(), homeKey: "", pinned: new Set(), held: null, anim: null, k: 1, tx: 0, ty: 0, hover: null, raf: 0, alpha: 0, key: "", nodes: [], edges: [], adj: new Map(), t0: performance.now() };
 const kindOf = (n) => (KINDS.some((k) => k[0] === n.kind) ? n.kind : "other");
 
 function netSharpe(n) {
@@ -514,8 +558,8 @@ function renderNetwork(d) {
 }
 
 function netEdgeStyle() {
-  return { lineage: { c: css("--muted"), a: 0.55, w: 1 }, blend: { c: css("--k5"), a: 0.8, w: 1.6 },
-    similar: { c: css("--muted"), a: 0.22, w: 1, dash: [3, 3] }, proposed: { c: css("--good"), a: 0.95, w: 2, dash: [6, 4] } };
+  return { lineage: { c: css("--ink"), a: 0.5, w: 1.1 }, blend: { c: css("--k5"), a: 0.8, w: 1.6 },
+    similar: { c: css("--k1"), a: 0.35, w: 1, dash: [4, 3] }, proposed: { c: css("--good"), a: 0.95, w: 2, dash: [6, 4] } };
 }
 
 function netSetup(el) {
@@ -559,6 +603,8 @@ function netSetup(el) {
   cv.addEventListener("pointercancel", end);
   cv.addEventListener("pointerleave", () => { if (!drag) { NET.hover = null; hideTip(); netDraw(); } });
   $("#net-reset").onclick = netResetLayout;
+  const lw = $("#net-lw"); lw.value = NET.lw;
+  lw.oninput = () => { NET.lw = +lw.value; try { localStorage.setItem("at-net-lw", NET.lw); } catch (e) {} netDraw(); };
   el.querySelectorAll(".net-zoom button").forEach((b) => (b.onclick = () => {
     const z = +b.dataset.z, W = cv.clientWidth, H = cv.clientHeight;
     if (!z) { NET.fit = true; netFit(); } else { NET.fit = false; const cx = W / 2, cy = H / 2; NET.tx = cx - (cx - NET.tx) * z; NET.ty = cy - (cy - NET.ty) * z; NET.k *= z; }
@@ -673,10 +719,12 @@ function netDraw() {
   const t = (performance.now() - NET.t0) / 1000;
   for (const type of ["similar", "lineage", "blend", "proposed"]) {
     if (!NET.show[type]) continue;
-    const s = st[type]; g.strokeStyle = s.c; g.lineWidth = s.w / NET.k; g.setLineDash(s.dash ? s.dash.map((v) => v / NET.k) : []);
+    const s = st[type], L = NET.lw; g.strokeStyle = s.c; g.setLineDash(s.dash ? s.dash.map((v) => v / NET.k) : []);
     if (type === "proposed") g.lineDashOffset = -t * 12 / NET.k;
-    for (const pass of hv ? [false, true] : [true]) {   // with a hovered dot: faint lines first, its own links on top
-      g.globalAlpha = pass ? s.a : s.a * 0.12; g.beginPath();
+    for (const pass of hv ? [false, true] : [true]) {   // with a hovered dot: faint lines first, its own links on top, bolder
+      const own = hv && pass;   // "Line strength" scales width and opacity; a held / hovered dot's own links are drawn bold
+      g.lineWidth = s.w * L * (own ? 2.2 : 1) / NET.k;
+      g.globalAlpha = own ? 1 : pass ? Math.min(1, s.a * (0.45 + 0.55 * L)) : Math.min(0.25, s.a * 0.12 * L); g.beginPath();
       for (const e of NET.edges) { if (e.type !== type) continue; const p = P.get(e.s), r = P.get(e.t); if (!p || !r) continue;
         if (hv && (e.s === hv.id || e.t === hv.id) !== pass) continue;
         g.moveTo(p.x, p.y); g.lineTo(r.x, r.y); }
@@ -923,6 +971,9 @@ function wordsToSpec(text) {
   else if ((m = buy.match(/rsi\s*\(?\s*(\d+)?\s*\)?[^.]*?(above|over|greater than|>)\s*(\d+)/))) ent.push(`rsi(close, ${m[1] || 14}) > ${m[3]}`);
   if ((m = sell.match(/rsi\s*\(?\s*(\d+)?\s*\)?[^.]*?(above|over|greater than|>|goes over|crosses above)\s*(\d+)/))) ex.push(`rsi(close, ${m[1] || (ent[0]?.match(/rsi\(close, (\d+)/) || [])[1] || 14}) > ${m[3]}`);
   else if ((m = sell.match(/rsi\s*\(?\s*(\d+)?\s*\)?[^.]*?(below|under|<)\s*(\d+)/))) ex.push(`rsi(close, ${m[1] || 14}) < ${m[3]}`);
+  if (!ent.some((e) => e.startsWith("rsi")) && (m = buy.match(/rsi\s*\(?\s*(\d+)?\s*\)?\s*(?:dips?|oversold|pullbacks?)|(?:dips?|oversold|pullbacks?)[^.]*?rsi\s*\(?\s*(\d+)?/))) {
+    const n = +(m[1] || m[2] || 2); ent.push(`rsi(close, ${n}) < ${n <= 3 ? 10 : 30}`); notes.push(`"Dip" read as RSI(${n}) below ${n <= 3 ? 10 : 30}.`);
+    if (!ex.length) { ex.push(`rsi(close, ${n}) > ${n <= 3 ? 70 : 55}`); notes.push(`No sell rule given, so it sells when RSI(${n}) goes above ${n <= 3 ? 70 : 55}.`); } }
   if (/golden cross/.test(t)) { ent.push("crossover(sma(close, 50), sma(close, 200))"); ex.push("crossunder(sma(close, 50), sma(close, 200))"); }
   else if ((m = buy.match(/(\d+)\s*(?:\/|and|&|over|-)\s*(\d+)\s*(?:day |bar |period )?((?:simple |exponential )?(?:sma|ema|moving average|ma)s?)?[^.]*cross/)) || (m = buy.match(/cross[^.]*?(\d+)\s*(?:\/|and|&|-)\s*(\d+)\s*(?:day |bar )?((?:simple |exponential )?(?:sma|ema|moving average|ma))?/))) {
     const f = Math.min(+m[1], +m[2]), s = Math.max(+m[1], +m[2]), k = ma(m[3] || "");
@@ -1123,7 +1174,7 @@ function chatFind(q) {
 async function fullOf(s) {
   if (!s.details || window.DASHBOARD_DATA) return s;
   const d = DETAIL.get(s.name); if (d && typeof d === "object") return { ...s, ...d };
-  try { const full = await load(detailUrl(s.name)); if (full && full.name) { DETAIL.set(s.name, full); return { ...s, ...full }; } } catch (e) {}
+  try { const full = await loadDetail(s); if (full && full.name) { DETAIL.set(s.name, full); return { ...s, ...full }; } } catch (e) {}
   return s;
 }
 const r4 = (x) => (typeof x === "number" ? Math.round(x * 10000) / 10000 : x);
@@ -1213,10 +1264,15 @@ function md(text) {   // tiny, safe markdown: escape first, then bold / code / b
 }
 function chatRender() {
   const el = $("#chat-log");
-  el.innerHTML = CHAT.log.length ? CHAT.log.map((m) => `<div class="msg ${m.role}">${m.role === "user" ? `<p>${esc(m.content)}</p>` : md(m.content)}${m.note ? `<div class="mnote">${esc(m.note)}</div>` : ""}</div>`).join("")
+  const wantsBuild = (q) => /^\s*(try|test|build|make|create|run|backtest|what if|could you try|can you (try|test))\b/i.test(q || "");
+  el.innerHTML = CHAT.log.length ? CHAT.log.map((m, i) => `<div class="msg ${m.role}">${m.role === "user" ? `<p>${esc(m.content)}</p>` : md(m.content)}${m.note ? `<div class="mnote">${esc(m.note)}</div>` : ""}${m.role === "assistant" && m.q
+      ? `<div class="mact"><button type="button" class="chipbtn tryvar ${wantsBuild(m.q) ? "hot" : ""}" data-i="${i}" title="Turn this question into rules in the Build a strategy tab">Try a variation</button>${m.base ? `<button type="button" class="chipbtn cmpq" data-n="${esc(m.base)}">${CMP.has(m.base) ? "✓" : "＋"} Compare</button>` : ""}</div>` : ""}</div>`).join("")
     + (CHAT.busy ? `<div class="msg assistant typing"><span></span><span></span><span></span></div>` : "")
     : `<div class="chat-empty"><b>Hi Jaylen.</b> I can see every tested strategy, its backtest, Monte Carlo, crash-day and paper results. Ask me anything about them.</div>`;
   el.querySelectorAll("a.sopen").forEach((a) => (a.onclick = (e) => { e.preventDefault(); openStrategy(a.dataset.n); }));
+  el.querySelectorAll(".tryvar").forEach((b) => (b.onclick = () => { const m = CHAT.log[+b.dataset.i];
+    tryVariation(m.q, (DATA.strategies || []).find((x) => x.name === m.base), b); }));
+  el.querySelectorAll(".cmpq").forEach((b) => (b.onclick = () => { cmpToggle(b.dataset.n); chatRender(); renderNear(); }));
   el.scrollTop = el.scrollHeight;
   $("#chat-mode").textContent = CHAT.mode === "ai" ? "Answers by Workers AI (Llama 3.3), from this page's data." : CHAT.mode === "local" ? "AI not connected here: built-in answers from this page's data." : "";
 }
@@ -1224,7 +1280,7 @@ function chatSuggest() {
   const S = DATA.strategies || [], top = S.filter((s) => tested(s) && s.name.length <= 28).sort((a, b) => (b.backtest?.sharpe ?? -9) - (a.backtest?.sharpe ?? -9))[0];
   const fwd = S.find((s) => s.stage === "forward_test");
   const q = ["Which strategies look best right now?", top && `Why didn't ${top.name} pass?`, fwd && `How is ${fwd.name} doing on paper?`,
-    "What test do most strategies fail?", "Which strategies do well in bear markets?"].filter(Boolean).slice(0, 4);
+    "What test do most strategies fail?", "Try buying QQQ hourly when RSI(2) is below 10 with a 1% stop"].filter(Boolean).slice(0, 4);
   $("#chat-suggest").innerHTML = q.map((x) => `<button type="button" class="chipbtn">${esc(x)}</button>`).join("");
   $("#chat-suggest").querySelectorAll("button").forEach((b) => (b.onclick = () => { $("#chat-in").value = b.textContent; chatAsk(); }));
 }
@@ -1238,7 +1294,7 @@ async function chatAsk() {
   try { const r = await api("chat", { question: q, context: txt, history }); ans = r.answer; CHAT.mode = "ai"; }
   catch (e) { ans = localAnswer(q, hits); CHAT.mode = "local";
     note = e.quota ? "Today's free AI allowance is used up (it resets at 00:00 UTC), so this is a built-in answer." : e.offline ? "" : "The AI didn't answer, so this is a built-in answer."; }
-  CHAT.busy = false; CHAT.log.push({ role: "assistant", content: ans, note }); CHAT.log = CHAT.log.slice(-30);
+  CHAT.busy = false; CHAT.log.push({ role: "assistant", content: ans, note, q, base: hits[0]?.name || null }); CHAT.log = CHAT.log.slice(-30);
   try { localStorage.setItem("at-chat", JSON.stringify(CHAT.log)); } catch (e) {}
   chatRender();
 }
@@ -1257,4 +1313,122 @@ function chatInit() {
   else { CHAT.mode = "local"; chatRender(); }
 }
 window.AutoTrader = { NET, data: () => DATA, selected: () => SEL };   // for checks from the browser console
+
+// ---- closest to passing ---------------------------------------------------------------------------
+const NEAR = { tf: "all" };
+const tfGroup = (s) => { const t = s.meta?.timeframe || "1d"; return t === "1d" ? "daily" : t === "1h" || t === "30m" ? "hourly" : "minute"; };
+function failedTests(s) { const t = s.tests || {}; return [["backtest", "Backtest"], ["monte_carlo", "Monte Carlo"], ["black_day", "Crash days"]].filter(([k]) => t[k] === false).map((x) => x[1]); }
+function reasonKind(r) {
+  if (!r) return "Other";
+  if (/SPY|benchmark|market/i.test(r)) return "Doesn't beat SPY";
+  if (/total return .*not positive|not positive/i.test(r)) return "Loses money";
+  if (/Sharpe/i.test(r) && /Backtest/i.test(r)) return "Sharpe below 1";
+  if (/trades/i.test(r)) return "Too few trades";
+  if (/drawdown/i.test(r) && /Backtest/i.test(r)) return "Drawdown over 20%";
+  if (/Monte Carlo/i.test(r)) return "Monte Carlo";
+  if (/Black|crash|single day|day loss/i.test(r)) return "Crash days";
+  if (/history|years/i.test(r)) return "Not enough history";
+  return r.split(":")[0] || "Other";
 }
+function renderNear() {
+  const el = $("#near-block"); if (!el || !DATA) return;
+  const th = DATA.config?.thresholds?.backtest || {}, minS = th.min_sharpe || 1;
+  const T = (DATA.strategies || []).filter((s) => tested(s) && !passedAll(s) && s.stage !== "forward_test" && s.stage !== "approved");
+  const groups = { all: T.length, daily: 0, hourly: 0, minute: 0 }; T.forEach((s) => groups[tfGroup(s)]++);
+  $("#near-tf").innerHTML = [["all", "All"], ["daily", "Daily"], ["hourly", "Hourly"], ["minute", "Minute"]]
+    .map(([k, l]) => `<button type="button" role="tab" aria-selected="${NEAR.tf === k}" data-k="${k}">${l} <span class="muted">${groups[k].toLocaleString()}</span></button>`).join("");
+  $("#near-tf").querySelectorAll("button").forEach((b) => (b.onclick = () => { NEAR.tf = b.dataset.k; renderNear(); }));
+  const L = T.filter((s) => NEAR.tf === "all" || tfGroup(s) === NEAR.tf);
+  // closeness: fewer failed tests first, then how near the Sharpe is to the bar, then return vs SPY
+  const score = (s) => -failedTests(s).length * 10 + Math.min(1.2, (s.backtest?.sharpe ?? -1) / minS) * 3 + Math.max(-1, Math.min(1, s.market?.excess_cagr ?? -0.2)) ;
+  const top = L.slice().sort((a, b) => score(b) - score(a)).slice(0, 15);
+  const one = {}; L.forEach((s) => { const f = failedTests(s); if (f.length === 1) one[f[0]] = (one[f[0]] || 0) + 1; });
+  const kinds = {}; L.forEach((s) => { const k = reasonKind((s.reasons || [])[0]); kinds[k] = (kinds[k] || 0) + 1; });
+  const kmax = Math.max(1, ...Object.values(kinds));
+  $("#near-sum").innerHTML = `<div class="nsum">${["Backtest", "Monte Carlo", "Crash days"].map((k) => `<div><b>${(one[k] || 0).toLocaleString()}</b><span>failed only the ${k.toLowerCase()} test</span></div>`).join("")}</div>
+    <h4>What stops them first</h4><div class="kbars">${Object.entries(kinds).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k, n]) =>
+      `<div class="kb"><span>${esc(k)}</span><div class="track"><div style="width:${(n / kmax) * 100}%"></div></div><b>${n.toLocaleString()}</b></div>`).join("")}</div>`;
+  $("#near-list").innerHTML = table([
+    { h: "Strategy", f: (s) => `<div class="sname">${esc(s.name)}</div><div class="reason">${esc(s.meta?.timeframe || "1d")} · ${esc((s.meta?.symbols || []).slice(0, 4).join(", "))}</div>` },
+    { h: "Missed", f: (s) => failedTests(s).map((x) => `<span class="pill rej">${x}</span>`).join(" ") || "–" },
+    { h: "Why", f: (s) => `<span class="reason">${esc((s.reasons || [])[0] || "")}</span>` },
+    { h: "Sharpe", num: 1, f: (s) => num(s.backtest?.sharpe) }, { h: "Max DD", num: 1, f: (s) => pct(s.backtest?.max_drawdown) },
+    { h: "vs SPY / yr", num: 1, f: (s) => s.market?.excess_cagr != null ? `<span class="${cls(s.market.excess_cagr)}">${(s.market.excess_cagr > 0 ? "+" : "") + pct(s.market.excess_cagr)}</span>` : "–" },
+    { h: "", f: (s) => `<button type="button" class="chipbtn cmpadd" data-n="${esc(s.name)}">${CMP.has(s.name) ? "✓" : "＋"} Compare</button>` }], top, "Nothing tested in this group yet.");
+  $("#near-list").querySelectorAll("tbody tr").forEach((tr, i) => { tr.classList.add("click"); tr.dataset.name = top[i].name;
+    tr.onclick = (e) => { if (e.target.closest(".cmpadd")) return; openStrategy(top[i].name); }; });
+  $("#near-list").querySelectorAll(".cmpadd").forEach((b) => (b.onclick = () => { cmpToggle(b.dataset.n); renderNear(); }));
+}
+
+// ---- compare 2-4 strategies ----------------------------------------------------------------------
+const CMP = new Set();
+let CMP_CLOSE = null;
+const CMP_COLORS = ["--k1", "--k2", "--k3", "--k5"];
+function cmpToggle(name) {
+  if (CMP.has(name)) CMP.delete(name);
+  else { if (CMP.size >= 4) CMP.delete(CMP.values().next().value); CMP.add(name); }
+  renderCmpTray();
+}
+function renderCmpTray() {
+  let tray = $("#cmp-tray");
+  if (!tray) { tray = document.createElement("div"); tray.id = "cmp-tray"; tray.className = "cmp-tray"; document.body.appendChild(tray); }
+  tray.hidden = CMP.size === 0;
+  tray.innerHTML = `<span class="muted">Compare</span>${[...CMP].map((n, i) => `<span class="cchip"><i style="background:${css(CMP_COLORS[i])}"></i>${esc(n)}<button type="button" aria-label="Remove ${esc(n)}" data-n="${esc(n)}">✕</button></span>`).join("")}
+    <button type="button" class="btn primary" id="cmp-go" ${CMP.size < 2 ? "disabled" : ""}>${CMP.size < 2 ? "Pick one more" : `Compare ${CMP.size}`}</button>`;
+  tray.querySelectorAll(".cchip button").forEach((b) => (b.onclick = () => { cmpToggle(b.dataset.n); if (!$("#detail").classList.contains("hidden")) renderDetail(); renderNear(); }));
+  const go = $("#cmp-go"); if (go) go.onclick = openCompare;
+}
+async function openCompare() {
+  const el = $("#detail"), names = [...CMP];
+  SEL = null; CMP_OPEN = true; el.classList.remove("hidden"); document.body.classList.add("modal-open");
+  el.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="Compare strategies"><div class="mhead"><h2>Compare ${names.length} strategies</h2><div class="spacer"></div><button class="btn" id="close">Close ✕</button></div>
+    <div class="mbody"><div class="empty">Loading full results…</div></div></div>`;
+  const close = () => { CMP_OPEN = false; el.classList.add("hidden"); document.body.classList.remove("modal-open"); renderCmpTray(); };
+  $("#close").onclick = close; CMP_CLOSE = close; el.onclick = (e) => { if (e.target === el) close(); };
+  const S = await Promise.all(names.map((n) => fullOf((DATA.strategies || []).find((x) => x.name === n) || { name: n })));
+  const col = (i) => css(CMP_COLORS[i]);
+  const rowsDef = [
+    ["Where", (s) => stagePill(s)], ["Bar size", (s) => esc(s.meta?.timeframe || "1d")], ["Trades", (s) => esc((s.meta?.symbols || []).slice(0, 8).join(", "))],
+    ["Sharpe", (s) => num(s.backtest?.sharpe)], ["Yearly return", (s) => pct(s.backtest?.cagr)], ["Worst drawdown", (s) => pct(s.backtest?.max_drawdown)],
+    ["Total return", (s) => pct(s.backtest?.total_return, 0)], ["vs SPY per year", (s) => s.market?.excess_cagr != null ? (s.market.excess_cagr > 0 ? "+" : "") + pct(s.market.excess_cagr) : "–"],
+    ["Number of trades", (s) => s.backtest?.trades ?? "–"], ["Worst day", (s) => pct(s.backtest?.worst_day)],
+    ["Monte Carlo: profitable", (s) => pct(s.monte_carlo?.profitable_pct, 0)], ["Tests", (s) => `<span class="dots">${dot(s.tests?.backtest, "Backtest")}${dot(s.tests?.monte_carlo, "Monte Carlo")}${dot(s.tests?.black_day, "Crash days")}</span>`],
+    ["Luck check (deflated Sharpe)", (s) => s.dsr != null ? num(s.dsr) + (s.luck_flag ? ' <span class="flag">▲</span>' : "") : "–"],
+    ["Main reason", (s) => `<span class="reason">${esc(passedAll(s) ? "Passed" : (s.reasons || [])[0] || "")}</span>`]];
+  const regs = Object.keys(REG_LABEL);
+  const body = el.querySelector(".mbody");
+  body.innerHTML = `<div class="scroll"><table class="cmp"><thead><tr><th></th>${S.map((s, i) => `<th><i class="cdot" style="background:${col(i)}"></i><a href="#" class="sopen" data-n="${esc(s.name)}">${esc(s.name)}</a></th>`).join("")}</tr></thead><tbody>
+    ${rowsDef.map(([l, f]) => `<tr><td class="muted">${l}</td>${S.map((s) => `<td>${f(s)}</td>`).join("")}</tr>`).join("")}
+    ${regs.map((r) => `<tr><td class="muted">Sharpe in ${REG_LABEL[r].toLowerCase()} markets</td>${S.map((s) => { const v = s.regime_perf?.[r]; const x = v && typeof v === "object" ? v.sharpe : v; return `<td>${num(x)}</td>`; }).join("")}</tr>`).join("")}
+    </tbody></table></div>
+    <h3 class="sec">Growth of $1 over each backtest</h3><div id="cmp-eq" class="chart"></div>
+    <p class="muted" id="cmp-note"></p>`;
+  body.querySelectorAll("a.sopen").forEach((a) => (a.onclick = (e) => { e.preventDefault(); openStrategy(a.dataset.n); }));
+  // one date axis: every date any of them has; each line starts at 1 on its own first date
+  const withEq = S.filter((s) => s.equity?.dates?.length);
+  const dates = [...new Set(withEq.flatMap((s) => s.equity.dates))].sort();
+  const series = S.map((s, i) => { if (!s.equity?.dates?.length) return null; const m = new Map(s.equity.dates.map((d, j) => [d, s.equity.values[j]])); const v0 = s.equity.values[0] || 1;
+    let last = null; return { name: s.name, color: col(i), values: dates.map((d) => { if (m.has(d)) last = m.get(d) / v0; return d < s.equity.dates[0] ? null : last; }) }; }).filter(Boolean);
+  if (series.length) lineChart($("#cmp-eq"), { dates, series, fmt: (v) => "$" + num(v, 2) });
+  else $("#cmp-eq").innerHTML = '<div class="empty">No equity curves in this copy of the dashboard.</div>';
+  $("#cmp-note").textContent = (S.length - withEq.length ? `${S.length - withEq.length} of them have no saved curve here. ` : "") + "Each line starts at $1 on its own first backtest day.";
+}
+
+// ---- "try a variation": turn a chat question into builder rules -----------------------------------
+async function tryVariation(q, base, btn) {
+  if (btn) { btn.disabled = true; btn.textContent = "Building rules…"; }
+  const desc = base ? `${q}\n\nStart from this existing strategy: ${base.name}: ${base.meta?.description || ""} (trades ${(base.meta?.symbols || []).join(", ")}, ${base.meta?.timeframe || "daily"} bars).` : q;
+  let spec, notes = [], from;
+  try { const r = await api("build", { text: desc }); spec = r.spec || {}; if (spec.notes) notes.push(spec.notes); from = "the chat (AI)"; }
+  catch (e) { try { let o; try { o = wordsToSpec(q); } catch (e1) { o = wordsToSpec(desc); }   // the question's own tickers and rules first
+      spec = o.spec; notes = o.notes; from = "the chat (built-in reader)"; }
+    catch (e2) { if (btn) { btn.disabled = false; btn.textContent = "Couldn't turn that into rules"; } return; } }
+  spec.built_from = "words"; if (!spec.description) spec.description = q.slice(0, 300);
+  if (base) notes.unshift(`Based on ${base.name}. The original's exact rule isn't copied; check the rules match what you meant.`);
+  location.hash = "#build"; builderInit();
+  B.input = desc; fillForm(spec, from, notes);
+  if (btn) { btn.disabled = false; btn.textContent = "Try a variation"; }
+}
+window.AutoTrader.compare = (names) => { names.forEach((n) => CMP.add(n)); renderCmpTray(); return openCompare(); };
+}
+

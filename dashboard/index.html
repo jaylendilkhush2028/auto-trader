@@ -52,6 +52,12 @@
     <div id="scatter" class="fig"></div>
   </section>
 
+  <section class="block" id="near-block">
+    <div class="head"><h2>Closest to passing</h2><p>The strategies that came nearest: the fewest failed tests first, then how close the Sharpe got to 1 and how far ahead of SPY they ran. Click one to open it, or add it to Compare.</p></div>
+    <div id="near-tf" class="seg" role="tablist" aria-label="Bar size"></div>
+    <div class="grid-near"><div id="near-sum" class="panel"></div><div id="near-list" class="scroll"></div></div>
+  </section>
+
   <section class="block" id="network">
     <div class="head"><h2>How the strategies connect</h2><p id="net-sub">Each dot is a strategy, coloured by the kind of rule it uses and sized by its Sharpe. Lines show where one strategy was bred from another, where two were blended, and where two make and lose money at the same times. Dashed lines with moving sparks are new pairings the system has just queued for testing.</p></div>
     <div class="toolbar net-tools">
@@ -59,6 +65,7 @@
       <label class="net-sel">Size dots by <select id="net-size" aria-label="Size dots by"></select></label>
       <div id="net-edges" class="net-edges" aria-label="Line types"></div>
       <input id="net-q" type="search" placeholder="Find a strategy" aria-label="Find a strategy on the map">
+      <label class="net-sel">Line strength <input id="net-lw" type="range" min="0.5" max="3.5" step="0.1" aria-label="Line strength"></label>
       <button type="button" id="net-reset" class="btn" title="Put every dot back where the map started">Reset layout</button>
     </div>
     <div class="legend" id="net-legend"></div>

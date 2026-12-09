@@ -93,18 +93,20 @@ def test_site_build(tmp_state):
 
 
 def test_trimmed_strategies_get_detail_files(tmp_state, monkeypatch):
-    """Rejects summarised in dashboard.json keep their full charts in details/<name>.json."""
+    """Rejects summarised in dashboard.json (the strategy_index table) keep their full charts in grouped
+    details/<shard>.json files."""
     from pathlib import Path
 
     from autotrader import dashboard_data
     monkeypatch.setattr(dashboard_data, "KEEP_FULL_REJECTED", 0)
     out = Path(dashboard_data.site())
-    rows = json.loads((out / "dashboard.json").read_text())["strategies"]
-    trimmed = [r for r in rows if r.get("details")]
-    assert trimmed
-    for r in trimmed:
-        assert r["equity"] == {}
-        full = json.loads((out / "details" / dashboard_data.detail_filename(r["name"])).read_text())
+    data = json.loads((out / "dashboard.json").read_text())
+    idx = data["strategy_index"]
+    rows = [dict(zip(idx["cols"], r)) for r in idx["rows"]]
+    assert rows and not any(s.get("details") for s in data["strategies"])
+    for r in rows:
+        group = json.loads((out / "details" / f"{r['shard']}.json").read_text())
+        full = group[r["name"]]
         assert full["name"] == r["name"] and "details" not in full
         assert dashboard_data.detail(r["name"])["name"] == r["name"]
 

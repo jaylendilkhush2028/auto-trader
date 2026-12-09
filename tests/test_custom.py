@@ -111,3 +111,33 @@ def test_add_writes_loadable_candidate(tmp_path, monkeypatch):
     s = load_file(tmp_path / out["file"])
     assert isinstance(s, custom.CustomStrategy) and s.symbols == ["SPY"]
     assert "user_golden_cross" in (tmp_path / "research" / "log.jsonl").read_text()
+
+
+def test_dashboard_index_and_detail_shards(tmp_path):
+    """Trimmed strategies travel as a compact table; their full results go into grouped detail files."""
+    import json
+
+    from autotrader import dashboard_data as D
+    rows = [{"name": f"s{i}", "stage": "rejected", "status": "failed pre-forward tests", "details": True,
+             "backtest": {"sharpe": 0.123456, "cagr": 0.01, "max_drawdown": -0.2, "trades": 5},
+             "tests": {"backtest": False, "monte_carlo": True}, "reasons": ["Backtest: Sharpe 0.12 < 1.0"],
+             "market": {"excess_cagr": -0.01, "beats": False}, "meta": {"timeframe": "1h", "symbols": ["SPY"]},
+             "monte_carlo": {}, "black_day": {"passed": True}, "tested_at": f"2026-12-0{1 + i % 2}T03:00:00Z"} for i in range(130)]
+    idx = D._index(rows)
+    assert idx["cols"] == D.INDEX_COLS and len(idx["rows"]) == 130 and idx["statuses"] == ["failed pre-forward tests"]
+    r = dict(zip(idx["cols"], idx["rows"][0]))
+    assert r["sharpe"] == 0.1235 and r["tests"] == [False, True, None] and r["timeframe"] == "1h"
+    D._FULL.clear()
+    D._FULL.update({x["name"]: {**x, "equity": {"values": [1.0, 1.1]}} for x in rows})
+    n = D.write_details(tmp_path, idx)
+    files = sorted((tmp_path / "details").iterdir())
+    assert n == len(files) == 4   # 65 per hour bucket -> 60 + 5, two buckets
+    si = D.INDEX_COLS.index("shard")
+    for row in idx["rows"]:
+        g = json.loads((tmp_path / "details" / f"{row[si]}.json").read_text())
+        assert row[0] in g and g[row[0]]["equity"]["values"] == [1.0, 1.1]
+    # deterministic: same input, same files
+    before = {f.name: f.read_text() for f in files}
+    D.write_details(tmp_path, D._index(rows))
+    assert before == {f.name: f.read_text() for f in sorted((tmp_path / "details").iterdir())}
+    D._FULL.clear()

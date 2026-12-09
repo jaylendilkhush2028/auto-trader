@@ -101,6 +101,12 @@ Set the repo variable `DASHBOARD_URL` to the site's address so alerts link to it
   issue titled `[strategy] ...`; `.github/workflows/build_strategy.yml` (owner's issues only) checks it,
   writes `strategies/candidates/user_<name>.py`, runs the tests, commits, starts the pipeline and replies on
   the issue. Same tests and thresholds as every idea. CLI: `python -m autotrader custom-add --file spec.json`.
+- Size: dashboard.json lists most rejects as one compact table (`strategy_index`, expanded by app.js), and their
+  full results go into grouped files `details/<tested-hour>-<n>.json` (60 strategies each). Files from earlier hours
+  don't change between deploys, so only new ones upload, and the count stays far below Cloudflare's 20,000-file limit.
+- Also on the page: "Closest to passing" (near-misses by bar size), Compare (2-4 strategies side by side, from any
+  strategy window, the near-miss table or the chat), "Try a variation" under chat answers, and a line-strength
+  slider on the network map.
 - Deploy: `dashboard.yml` runs `wrangler deploy --config worker/wrangler.jsonc`; if that is refused it falls
   back to the old assets-only deploy, so the site always updates.
 
