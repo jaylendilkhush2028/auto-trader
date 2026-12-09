@@ -129,7 +129,7 @@ def run(retest_all: bool = False) -> dict:
             rec["stage"], rec["status"] = "candidates", "passed tests, waiting (a similar strategy is forward testing)"
             _event(rec, f"moved back to waiting: {group[0].name} already forward-tests the same idea ({key})")
             led0["sleeves"].pop(s.name, None)
-    ledger.save(led0)
+    # (no ledger.save: trade.yml is the only writer of ledger.json and closes accounts that left)
     fwd = discover("forward_test")
     fwd_count = len(fwd)
     fwd_keys = {backlog.idea_key(s) for _, s in fwd}
@@ -258,7 +258,7 @@ def run(retest_all: bool = False) -> dict:
             _event(rec, "rejected after the 2-month forward test: " + "; ".join(reasons))
             summary["rejected"].append(strat.name)
             led["sleeves"].pop(strat.name, None)
-    ledger.save(led)
+    # (no ledger.save: trade.yml is the only writer of ledger.json and closes accounts that left)
 
     for _, strat in discover("approved"):
         rec = _record(pipe, strat.name)
@@ -391,7 +391,7 @@ def recheck_market(pipe: dict, data: MarketData) -> list[str]:
             _event(rec, f"pulled out of {stage.replace('_', ' ')} by the beat-the-market rule: " + "; ".join(why))
             led["sleeves"].pop(strat.name, None)
             pulled.append(strat.name)
-    ledger.save(led)
+    # (no ledger.save: trade.yml is the only writer of ledger.json and closes accounts that left)
     return pulled
 
 
