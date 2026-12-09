@@ -143,3 +143,68 @@ NEW_CATEGORIES["psychological_anchors"] = {
               "Economics 2012)",
     "url": "https://doi.org/10.1016/j.jfineco.2011.12.001"}
 SAMPLERS["anchor_52w"] = _sample_anchor_52w
+
+
+# ---------------------------------------------------------------- sprint 3 (2026-12-09): serial-correlation regime
+
+def serial_dependence(r: pd.Series, n: int, stat: str = "vr", k: int = 5) -> pd.Series:
+    """How trending (> 0) or mean-reverting (< 0) the last n daily returns were.
+    stat "vr": Lo-MacKinlay variance ratio minus 1, VR(k) = var(k-day sums) / (k * var(1-day)), both over the
+    trailing n days. stat "ac1": lag-1 autocorrelation over the trailing n days. Uses returns up to t only."""
+    if stat == "ac1":
+        return r.rolling(n, min_periods=n).corr(r.shift(1))
+    rk = r.rolling(k, min_periods=k).sum()
+    v1 = r.rolling(n, min_periods=n).var()
+    vk = rk.rolling(n, min_periods=n).var()
+    return vk / (k * v1) - 1.0
+
+
+@family
+def autocorr_switch(d, anchor="SPY", risk_on="SPY", risk_off="IEF", stat="vr", n=126, k=5, band=0.0,
+                    trend_n=100, rev_n=5, neutral="trend", freq="D"):
+    """Adaptive-markets switch between trend following and dip buying. Measure how the anchor index's returns
+    have been behaving lately (variance ratio or lag-1 autocorrelation, `serial_dependence`). Trending regime
+    (dependence > band): hold risk_on while the anchor is above its trend_n-day average. Mean-reverting regime
+    (dependence < -band): hold risk_on after a down move (anchor's rev_n-day return < 0), step aside after an up
+    move. In between: neutral "trend" uses the trend signal, "on" just holds risk_on. Otherwise risk_off
+    ("cash" = flat)."""
+    c = d.close[anchor]
+    r = np.log(c).diff()
+    dep = serial_dependence(r, int(n), stat, int(k))
+    trend_on = c > _sma(c, int(trend_n))
+    dip_on = c.pct_change(int(rev_n)) < 0
+    neutral_on = trend_on if neutral == "trend" else pd.Series(True, index=c.index)
+    on = np.where(dep > band, trend_on, np.where(dep < -band, dip_on, neutral_on))
+    ok = (dep.notna() & _sma(c, int(trend_n)).notna()).to_numpy()
+    w = pd.DataFrame(0.0, index=d.close.index, columns=d.close.columns)
+    w[risk_on] = np.where(ok & on, 1.0, 0.0)
+    if risk_off != "cash" and risk_off in w.columns:
+        w[risk_off] = np.where(ok & ~on, 1.0, 0.0)
+    return _rebalance(w, freq) if freq != "D" else w
+
+
+def _sample_autocorr_switch(rng: random.Random) -> dict:
+    anchor, on, off = rng.choice(ANCHORS), rng.choice(RISK_ON), rng.choice(RISK_OFF)
+    stat = rng.choice(["vr", "vr", "ac1"])
+    params = {"anchor": anchor, "risk_on": on, "risk_off": off, "stat": stat,
+              "n": rng.choice([42, 63, 126, 252, 504]),
+              "band": rng.choice([0.0, 0.02, 0.05, 0.1, 0.15] if stat == "vr" else [0.0, 0.02, 0.05, 0.08]),
+              "trend_n": rng.choice([20, 50, 100, 150, 200]), "rev_n": rng.choice([1, 2, 3, 5, 10]),
+              "neutral": rng.choice(["trend", "on"]), "freq": rng.choice(["D", "D", "W"])}
+    if stat == "vr":
+        params["k"] = rng.choice([2, 5, 10, 21])
+    overlays = ["vol_target"] if rng.random() < 0.25 else []
+    return _idea("autocorr_switch", [anchor], on, off, params, overlays)
+
+
+NEW_CATEGORIES["serial_correlation_regime"] = {
+    "families": ["autocorr_switch"], "sprint": 3, "added": "2026-12-09",
+    "summary": "Measure whether the index has lately been trending or snapping back (variance ratio / "
+               "autocorrelation of its daily returns) and switch rules to match: follow the trend in trending "
+               "spells, buy dips in mean-reverting spells.",
+    "why": "return predictability comes and goes (adaptive markets): the sign and size of serial correlation in US "
+           "stocks shift with market conditions, so one fixed rule (trend or reversal) is wrong half the time",
+    "source": "Kim, Shamsuddin & Lim, 'Stock return predictability and the adaptive markets hypothesis: evidence "
+              "from century-long U.S. data' (J. Empirical Finance 2011); Lo & MacKinlay (1988) variance ratio",
+    "url": "https://ideas.repec.org/a/eee/empfin/v18y2011i5p868-879.html"}
+SAMPLERS["autocorr_switch"] = _sample_autocorr_switch
