@@ -233,3 +233,22 @@ def test_alpaca_backfills_once_over_a_yahoo_cache(tmp_path, monkeypatch):
     assert calls[0] <= pd.Timestamp("2016-01-01") and len(got) == len(full)
     intraday.load_bars(["SPY"], "30m")
     assert calls[1] > pd.Timestamp("2024-12-01")                   # incremental afterwards
+
+
+def test_core_overlay_no_lookahead_holds_core_overnight():
+    from autotrader.intraday_rules import IntradayRule
+    from autotrader.strategy import MarketData
+    data = MarketData.from_bars(synthetic_intraday(["SPY"], "30m", start="2023-01-03", end="2024-12-31"))
+    for p in ({"signal": "noise_area", "core": 0.7, "trend_days": 50},
+              {"signal": "vwap_trend", "core": 0.6, "trend_days": 0, "long_only": False}):
+        s = type("S", (IntradayRule,), {"rule": "core_overlay", "symbols": ["SPY"], "timeframe": "30m",
+                                         "flat_overnight": False, "params": p})()
+        cut = data.close.index[-300]
+        trunc = MarketData(*(getattr(data, f).loc[:cut] for f in ("open", "high", "low", "close", "volume")))
+        full, part = intraday.intraday_target(s, data), intraday.intraday_target(s, trunc)
+        assert np.allclose(full.loc[:cut].iloc[:-1].values, part.iloc[:-1].values), "looks ahead"
+        assert (full.abs().sum(axis=1) <= 1 + 1e-9).all()
+        last = full[intraday.last_bar_mask(full.index)]["SPY"]
+        assert (last > 0).any()                         # the core is held overnight
+        res = intraday.run(s, data)
+        assert len(res.returns) > 100
