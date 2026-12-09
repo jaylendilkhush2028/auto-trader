@@ -47,7 +47,9 @@ def momentum_last(data: MarketData, p: dict) -> pd.DataFrame:
     first_close = fc[~fc.index.duplicated()].reindex(day).set_axis(idx)
     sig = np.sign(first_close / intraday.prev_session_close(data) - 1)
     sig = sig.where((first_close / intraday.prev_session_close(data) - 1).abs() > p.get("min_move", 0.0), 0.0)
-    hold = (end >= 960 - p.get("hold_minutes", 30)) & (end < 960)
+    # only after the first interval has closed: a long hold window (autogen variations) must not reach back into
+    # bars before the signal exists, which would look ahead
+    hold = (end >= 960 - p.get("hold_minutes", 30)) & (end < 960) & (end > 570 + p.get("first_minutes", 30))
     return sig.where(pd.Series(hold, index=idx), 0.0, axis=0).fillna(0.0)
 
 
