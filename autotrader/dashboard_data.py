@@ -279,6 +279,21 @@ def snapshot() -> str:
     return str(out)
 
 
+def _network_nodes(data: dict) -> dict:
+    """The live map nodes as dicts again (build() stores them as a column table)."""
+    net = data.get("network") or {}
+    t = net.get("node_table")
+    if not t:
+        return net
+    nodes = []
+    for row in t["rows"]:
+        n = {}
+        for c, v in zip(t["cols"], row):
+            n[c] = dict(zip(t["sub"][c], v)) if c in t.get("sub", {}) and isinstance(v, list) else v
+        nodes.append(n)
+    return {"nodes": nodes}
+
+
 def site() -> str:
     """dist/site/: index.html + app.js + style.css + dashboard.json + details/, ready for a static host."""
     import shutil
@@ -288,6 +303,15 @@ def site() -> str:
         shutil.copy(ROOT / "dashboard" / f, out / f)
     data = build()
     write_details(out, data["strategy_index"])   # also fills each row's shard id
+    try:   # every tested idea (live + archive + MacBook) for the map's "Everything tested" view, loaded on demand
+        from . import network_all
+        allt = network_all.build(_network_nodes(data), data.get("generated", ""))
+        (out / "network_all.json").write_text(json.dumps(allt, separators=(",", ":")))
+        if isinstance(data.get("network"), dict):
+            data["network"]["all_total"] = allt["total"]
+            data["network"]["all_by_source"] = allt["by_source"]
+    except Exception as exc:  # noqa: BLE001  the extra view must never break the dashboard
+        print(f"[dashboard] full map skipped: {exc}")
     (out / "dashboard.json").write_text(json.dumps(data, separators=(",", ":"), default=str))
-    (out / "_headers").write_text("/*\n  X-Robots-Tag: noindex\n/dashboard.json\n  Cache-Control: no-store\n/details/*\n  Cache-Control: no-cache\n")
+    (out / "_headers").write_text("/*\n  X-Robots-Tag: noindex\n/dashboard.json\n  Cache-Control: no-store\n/details/*\n  Cache-Control: no-cache\n/network_all.json\n  Cache-Control: no-cache\n")
     return str(out)

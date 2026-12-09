@@ -193,6 +193,18 @@ def main(argv=None):
                     self.end_headers()
                     self.wfile.write(body)
                     return
+                if path == "/state/network_all.json":   # every tested idea, built on first request
+                    if not hasattr(Handler, "_all"):
+                        from . import network_all
+                        data = dashboard_data.build()
+                        Handler._all = json.dumps(network_all.build(dashboard_data._network_nodes(data), data.get("generated", ""))).encode()
+                    body = Handler._all
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
                 if path.startswith("/api/"):   # the AI chat needs the hosted Worker; the page falls back to built-in answers
                     return self._json(200 if path == "/api/health" else 404, {"ai": False} if path == "/api/health" else {"error": "not found"})
                 super().do_GET()
