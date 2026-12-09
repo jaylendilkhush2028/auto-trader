@@ -124,7 +124,14 @@ def fill(n: int | None = None) -> list[str]:
     # testing mix (Jaylen, 2026-12-09): about a third each of minute, hourly and daily/weekly/monthly ideas;
     # a bucket with too few queued ideas leaves its room to the others
     mix = settings().get("research_queue", {}).get("mix", {"daily": 1, "hourly": 1, "minute": 1})
-    ok = [e for e in (entries[i] for i in order) if e.get("status") == "queued" and e.get("leverage", 1) <= max_lev]
+    # 2-hour sprints (autotrader/sprint.py): ideas held for a later hour are skipped; a new category in its hour
+    # gets its share of this batch, the rest of the batch is everything else
+    from .sprint import FMT, held, now_utc, sharing
+    now = now_utc().strftime(FMT)
+    shares = [e["share"] for e in entries if e.get("status") == "queued" and sharing(e, now)]
+    share_room = int(room * max(shares) + 0.5) if shares else 0
+    ok = [e for e in (entries[i] for i in order) if e.get("status") == "queued" and e.get("leverage", 1) <= max_lev
+          and not held(e, now)]
     avail = {b: sum(1 for e in ok if bucket(e) == b) for b in mix}
     quota, left = {b: 0 for b in mix}, room
     while left > 0 and any(quota[b] < avail[b] for b in mix):
@@ -143,8 +150,12 @@ def fill(n: int | None = None) -> list[str]:
         for e in (entries[i] for i in order):
             if room <= 0:
                 break
-            if e.get("status") != "queued" or e.get("leverage", 1) > max_lev:
+            if e.get("status") != "queued" or e.get("leverage", 1) > max_lev or held(e, now):
                 continue
+            if sharing(e, now):
+                if share_room <= 0:
+                    continue
+                share_room -= 1
             if quota.get(bucket(e), 0) <= 0:
                 continue
             quota[bucket(e)] -= 1

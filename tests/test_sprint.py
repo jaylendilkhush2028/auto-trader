@@ -1,0 +1,143 @@
+import json
+import random
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from autotrader import backlog, laptop, sprint, sprint_families
+from autotrader.evolve import signature
+
+
+def test_implied_avg_corr_is_the_vol_weighted_average_pairwise_correlation():
+    rng = np.random.default_rng(3)
+    common = rng.normal(0, 0.01, 400)
+    r = pd.DataFrame({f"a{i}": 0.5 * common + rng.normal(0, 0.005 * (i + 1), 400) for i in range(5)})
+    got = sprint_families.implied_avg_corr(r, 60).iloc[-1]
+    w = r.iloc[-60:]
+    c, sd = w.corr().values, w.std().values
+    off = ~np.eye(5, dtype=bool)
+    want = (c * np.outer(sd, sd))[off].sum() / np.outer(sd, sd)[off].sum()
+    assert got == pytest.approx(want, abs=1e-9)
+
+
+@pytest.mark.parametrize("fam", sorted({f for c in sprint_families.NEW_CATEGORIES.values() for f in c["families"]}))
+def test_sprint_rules_have_no_lookahead_and_no_leverage(wide_market, fam):
+    rng = random.Random(0)
+    cut = wide_market.close.index[-300]
+    trunc = type(wide_market)(*(getattr(wide_market, f).loc[:cut] for f in ("open", "high", "low", "close", "volume")))
+    have = set(wide_market.close.columns)
+    checked = 0
+    for _ in range(60):
+        e = sprint_families.SAMPLERS[fam](rng)
+        if not set(e["symbols"]) <= have:
+            continue
+        s = backlog.make_strategy({**e, "name": "t", "summary": "t"})
+        full, part = s.target(wide_market.subset(s.symbols)), s.target(trunc.subset(s.symbols))
+        assert np.allclose(full.loc[:cut].iloc[:-1].values, part.iloc[:-1].values), e
+        assert (full.abs().sum(axis=1) <= 1 + 1e-9).all(), e
+        assert set(full.columns) <= set(e["trade_symbols"])
+        checked += 1
+    assert checked >= 10, f"{fam}: the test market lacks the ETFs its sampler uses"
+
+
+def test_every_category_family_exists():
+    from autotrader.families import FAMILIES
+    from autotrader.intraday_rules import RULES
+    for name, c in sprint.categories().items():
+        assert all(f in FAMILIES for f in c["families"]), name
+        assert all(r in RULES for r in c["rules"]), name
+    for k, v in sprint_families.NEW_CATEGORIES.items():
+        assert v["source"] and v["why"] and v["summary"] and v["families"], k
+
+
+def test_split_shared_holds_then_gives_the_new_category_its_share():
+    now = "2026-12-09T05:30:00Z"
+    new = [{"name": f"n{i}", "share": 0.1, "hold_until": "2026-12-09T05:20:00Z", "share_until": "2026-12-09T06:20:00Z"}
+           for i in range(100)]
+    held = [{**e, "name": "h" + e["name"], "hold_until": "2026-12-09T06:00:00Z"} for e in new[:5]]
+    rest = [{"name": f"o{i}"} for i in range(500)]
+    shared, others = sprint.split_shared(new + held + rest, 400, now)
+    assert len(shared) == 40 and all(e["name"].startswith("n") for e in shared)
+    assert not any(e["name"].startswith("h") for e in shared + others)
+    # after its hour the new category is ordinary queue again
+    shared, others = sprint.split_shared(new + rest, 400, "2026-12-09T07:00:00Z")
+    assert shared == [] and len(others) == 600
+
+
+def test_laptop_batch_is_ten_percent_new_category(monkeypatch):
+    daily = [e for e in backlog.load() if not e.get("timeframe") and e["family"] != "blend"][:500]
+    now = sprint.now_utc()
+    lo, hi = (now - pd.Timedelta(minutes=5)).strftime(sprint.FMT), (now + pd.Timedelta(minutes=55)).strftime(sprint.FMT)
+    entries = [{**e, "status": "queued", "share": 0.1, "hold_until": lo, "share_until": hi} if i < 100
+               else {**e, "status": "queued"} for i, e in enumerate(daily)]
+    have = {s for e in entries for s in e["symbols"]}
+    got = laptop.next_ideas(entries, set(), have, 200, seed=1)
+    assert len(got) == 200
+    assert sum(1 for e in got if e.get("share")) == 20
+
+
+def test_fill_skips_held_ideas_and_caps_the_share(tmp_path, monkeypatch):
+    for st in ("candidates", "forward_test", "approved", "rejected"):
+        (tmp_path / "strategies" / st).mkdir(parents=True)
+    daily = [e for e in backlog.load() if not e.get("timeframe") and e["family"] != "blend"][:60]
+    now = sprint.now_utc()
+    later = (now + pd.Timedelta(minutes=30)).strftime(sprint.FMT)
+    lo, hi = (now - pd.Timedelta(minutes=5)).strftime(sprint.FMT), (now + pd.Timedelta(minutes=55)).strftime(sprint.FMT)
+    fresh = []
+    for i, e in enumerate(daily):
+        e = {**e, "status": "queued", "priority": 0}
+        e.pop("result", None)
+        if i < 20:
+            e.update(share=0.1, hold_until=lo, share_until=hi)
+        elif i < 30:
+            e.update(share=0.1, hold_until=later, share_until=hi)
+        fresh.append(e)
+    bl = tmp_path / "backlog.jsonl"
+    bl.write_text("".join(json.dumps(e) + "\n" for e in fresh))
+    monkeypatch.setattr(backlog, "FILE", bl)
+    monkeypatch.setattr(backlog, "LOG", tmp_path / "log.jsonl")
+    monkeypatch.setattr(backlog, "STRATEGY_DIR", tmp_path / "strategies")
+    added = set(backlog.fill(20))
+    assert len(added) == 20
+    names = [e["name"] for e in fresh]
+    assert len(added & set(names[:20])) == 2           # 10% of the batch
+    assert not added & set(names[20:30])               # held for later
+
+
+def test_plan_queues_new_unique_ideas_and_reports(tmp_path, monkeypatch):
+    monkeypatch.setattr(sprint, "LOG", tmp_path / "sprints.jsonl")
+    monkeypatch.setattr(sprint, "DIR", tmp_path)
+    monkeypatch.setattr(sprint, "REPORTS", tmp_path / "reports")
+    entries = backlog.load()
+    bl = tmp_path / "backlog.jsonl"
+    bl.write_text("".join(json.dumps(e) + "\n" for e in entries))
+    monkeypatch.setattr(backlog, "FILE", bl)
+    cat = next(iter(sprint_families.NEW_CATEGORIES))
+    rec = sprint.plan(cat, seed=5, per_category=15, new_n=12)
+    ideas = rec["ideas"]
+    assert len(rec["categories"]) == 3 and cat not in rec["categories"]
+    old = {signature(e) for e in entries}
+    sigs = [signature(e) for e in ideas]
+    assert len(set(sigs)) == len(sigs) and not set(sigs) & old
+    assert all(e["name"].startswith(f"sp{rec['id']}_") for e in ideas)
+    assert sum(e["sprint_category"] == cat for e in ideas) == 12
+    assert all(e.get("hold_until") for e in ideas if e["sprint_category"] == cat)
+    assert len(backlog.load()) == len(entries) + len(ideas)
+    # pretend the laptop tested the new category in its hour, and one idea passed
+    nc = [e for e in ideas if e["sprint_category"] == cat]
+    t = rec["new_category"]["hold_until"]
+    lap = [{"name": e["name"], "sig": signature(e), "passed": i == 0,
+            "result": {"sharpe": 1.2 if i == 0 else 0.4, "max_drawdown": -0.1, "cagr": 0.2, "excess_cagr": 0.03,
+                       "tested_at": t}} for i, e in enumerate(nc)]
+    lap += [{"name": f"lap_x{i}_sma_trend", "sig": f"x{i}", "passed": False,
+             "result": {"sharpe": 0.1, "max_drawdown": -0.3, "cagr": 0.0, "excess_cagr": -0.1, "tested_at": t}}
+            for i in range(108)]
+    monkeypatch.setattr(sprint, "laptop_records", lambda since=None: lap)
+    text = sprint.report()
+    assert f"| {cat} (new) | 12 | 12 | 1 |" in text
+    assert "12 of 120 laptop tests = 10%" in text
+    assert (tmp_path / "reports" / f"sprint_{rec['id']:04d}.md").exists()
+    # the next sprint avoids the categories just used
+    nxt = {p["category"] for p in sprint.pick(backlog.load(), [], history=sprint.load_log())}
+    assert not nxt & set(rec["categories"])

@@ -102,6 +102,19 @@ research_queue:
   # above this stay queued and are skipped. Jaylen, 2026-12-09: allow 2x and 3x.
   max_etf_leverage: 3
 
+sprint:
+  # 2-hour research sprints (Jaylen, 2026-12-09; autotrader/sprint.py, run by a scheduled Claude session).
+  categories: 3                   # target categories per sprint (2 closest to passing + the least explored)
+  avoid_recent: 2                 # skip categories used in the last N sprints
+  per_category_min: 300           # "hundreds" of new variations per category...
+  per_category_max: 3000
+  per_category_hourly_share: 0.25 # ...sized to ~25% of an hour's testing each (so the 3 fill most of hour 1)
+  intraday_per_category: 100      # hourly/minute variations per category (Actions minutes are limited)
+  new_category_share: 0.10        # the invented category's share of every batch in hour 2
+  new_category_min: 200
+  new_category_max: 6000
+  templates: 60                   # best tested ideas per category used as starting points
+
 laptop:
   # Nonstop testing on Jaylen's MacBook (autotrader/laptop.py, docs/laptop-tester.md). Daily-bar ideas only.
   workers: 4                      # processes; never more than half the CPU cores

@@ -53,6 +53,12 @@ def main(argv=None):
     cp.add_argument("--file", help="file holding the JSON spec (or text with a ```json block)")
     cp.add_argument("--env", help="name of an environment variable holding that text (used by the GitHub Action)")
     cp.add_argument("--check", action="store_true", help="only check the spec, don't write anything")
+    sr = sub.add_parser("sprint", help="2-hour research sprints: report the last one, queue the next")
+    sr.add_argument("action", choices=["run", "plan", "report", "pick", "status"])
+    sr.add_argument("--new-category", default=None, help="the invented category (sprint_families.NEW_CATEGORIES)")
+    sr.add_argument("--id", type=int, default=None, help="sprint to report on (default: the latest)")
+    sr.add_argument("--seed", type=int, default=None)
+    sr.add_argument("--dry-run", action="store_true", help="plan without saving anything")
     a = p.parse_args(argv)
 
     if a.cmd == "pipeline":
@@ -66,6 +72,26 @@ def main(argv=None):
         if a.backup_now:
             raise SystemExit(0 if laptop.Store().backup() else 1)
         laptop.run(max_batches=a.batches, sync=not a.no_sync)
+    elif a.cmd == "sprint":
+        from . import backlog, sprint
+        if a.action == "run":
+            out = sprint.run(a.new_category, seed=a.seed)
+            if out["previous_report"]:
+                print(out["previous_report"])
+            print(sprint.fmt_plan(out["sprint"]))
+        elif a.action == "plan":
+            rec = sprint.plan(a.new_category, seed=a.seed, save=not a.dry_run)
+            rec.pop("ideas", None)
+            print(sprint.fmt_plan(rec))
+        elif a.action == "report":
+            print(sprint.report(a.id))
+        elif a.action == "pick":
+            print(json.dumps(sprint.pick(backlog.load(), sprint.laptop_records()), indent=1))
+        else:
+            lap = sprint.laptop_records()
+            print(json.dumps({"throughput": sprint.throughput(lap),
+                              "categories": sprint.category_stats(backlog.load(), lap),
+                              "last_sprint": (sprint.load_log() or [None])[-1]}, indent=1))
     elif a.cmd == "intraday-seed":
         from . import intraday_rules
         print(json.dumps(intraday_rules.seed(), indent=1))

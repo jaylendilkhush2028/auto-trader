@@ -28,6 +28,13 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
   Evolution, network and random blends use daily ideas only; autogen varies intraday ones.
 - `autogen.random_blends`: random blends of 2-4 SPY-beating daily ideas (`mix*` names) every run.
 
+## 2-hour research sprints (Jaylen, 2026-12-09)
+- `autotrader/sprint.py`, procedure in `docs/research-sprints.md`, run by a scheduled Claude session every 2 hours:
+  report the last sprint (`reports/sprints/`), pick 3 categories (2 closest to passing + least explored), queue
+  hundreds of new variations in each (names `sp<id>_*`, `origin: "sprint"`), and invent one new category
+  (rule + sampler + `NEW_CATEGORIES` in `autotrader/sprint_families.py`) whose ideas wait an hour (`hold_until`)
+  and then fill 10% of every laptop / pipeline batch until `share_until`. Log: `research/sprints/sprints.jsonl`.
+
 ## Strategy backlog (500-idea queue)
 - `research/backlog.jsonl` is a queue of ideas: one published rule (`family` in `autotrader/families.py`)
   applied to one set of ETFs with the source's own settings, plus optional overlays. Built by

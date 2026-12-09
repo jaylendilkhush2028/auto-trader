@@ -157,7 +157,10 @@ def next_ideas(entries: list[dict], seen: set[str], have: set[str], n: int, seed
     todo = [e for e in entries if e.get("status") == "queued" and not e.get("timeframe")
             and e.get("leverage", 1) <= max_lev and signature(e) not in seen and set(e["symbols"]) <= have]
     todo.sort(key=lambda e: (e.get("priority", 2), e.get("id", 0)), reverse=True)
-    todo = todo[:n]
+    # 2-hour sprints: a new category's ideas wait for their hour (hold_until), then fill their share of every batch
+    from .sprint import split_shared
+    shared, others = split_shared(todo, n)
+    todo = shared + others[:n - len(shared)]
     short = n - len(todo)
     if short > 0:
         used = seen | {signature(e) for e in entries}
