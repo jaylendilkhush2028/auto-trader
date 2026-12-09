@@ -41,23 +41,27 @@ FMT = "%Y-%m-%dT%H:%M:%SZ"
 # listed here fall into "other"; categories invented by sprints come from sprint_families.NEW_CATEGORIES.
 BASE_CATEGORIES: dict[str, dict] = {
     "mean_reversion": {
-        "families": ["ibs_reversion", "ibs_rsi_combo", "rsi_reversion", "cumulative_rsi", "double_seven",
+        "families": ["keltner_reversion", "ou_reversion", "rsi_failure_swing", "bollinger_rule", "osc_rule",
+                     "ibs_reversion", "ibs_rsi_combo", "rsi_reversion", "cumulative_rsi", "double_seven",
                      "three_day_lows", "down_streak", "pctb_reversion", "zscore_reversion", "stochastic_reversion",
                      "williams_r", "lower_band_touch", "weekly_low_reversion", "gap_down_reversion",
                      "vol_spike_reversion", "capitulation", "turnaround_tuesday", "pullback_in_trend"],
-        "rules": ["gap_fade", "vwap_bands"]},
+        "rules": ["pa_keltner_reversion", "pa_rsi_failure_swing", "pa_bollinger_rule", "pa_osc_rule", "dev_poc", "gap_fade", "vwap_bands"]},
     "pairs_stat_arb": {
-        "families": ["pairs_ols", "pairs_reversion", "stat_arb_residual", "ratio_regime", "lead_lag"], "rules": []},
+        "families": ["kalman_pairs",
+                     "pairs_ols", "pairs_reversion", "stat_arb_residual", "ratio_regime", "lead_lag"], "rules": []},
     "breakouts_orb": {
-        "families": ["donchian", "bollinger_breakout", "keltner_breakout", "nr7_breakout", "bb_squeeze",
+        "families": ["atr_rule", "bar_breakout",
+                     "donchian", "bollinger_breakout", "keltner_breakout", "nr7_breakout", "bb_squeeze",
                      "breakout_volume", "breakout_retest"],
-        "rules": ["orb", "noise_area", "vol_breakout", "pdhl", "pa_bb_squeeze", "pa_breakout_volume",
+        "rules": ["pa_atr_rule", "pa_bar_breakout", "gap_and_go", "hod_breakout", "ib_breakout", "opening_drive", "orb", "noise_area", "vol_breakout", "pdhl", "pa_bb_squeeze", "pa_breakout_volume",
                   "pa_breakout_retest"]},
     "trend_following": {
-        "families": ["sma_trend", "sma_cross", "sma_switch", "sma_band", "ema_cross", "ema_trend", "macd_cross",
+        "families": ["kalman_trend", "ma_rule", "parabolic_sar", "elder_ray", "rsi_range_shift",
+                     "sma_trend", "sma_cross", "sma_switch", "sma_band", "ema_cross", "ema_trend", "macd_cross",
                      "macd_trend", "adx_trend", "supertrend", "ichimoku", "regression_trend", "efficiency_trend",
                      "trend_ensemble", "tsmom", "regression_channel", "channel_position"],
-        "rules": ["momentum_last", "vwap_trend", "pa_adx_trend", "pa_ema_cross", "pa_ema_trend", "pa_macd_cross",
+        "rules": ["pa_ma_rule", "pa_parabolic_sar", "pa_elder_ray", "pa_rsi_range_shift", "momentum_last", "vwap_trend", "pa_adx_trend", "pa_ema_cross", "pa_ema_trend", "pa_macd_cross",
                   "pa_supertrend", "pa_ichimoku", "pa_regression_channel"]},
     "cross_sectional_momentum": {
         "families": ["xs_momentum", "xs_riskadj_momentum", "xs_13612w", "xs_52w_high", "xs_frog_in_pan",
@@ -70,17 +74,26 @@ BASE_CATEGORIES: dict[str, dict] = {
         "families": ["canary_aa", "protective_aa", "vigilant_aa", "risk_parity_trend", "min_variance_trend",
                      "drawdown_control", "trend_and_vol"], "rules": []},
     "volatility_regime": {
-        "families": ["vix_term_structure", "vol_regime", "breadth_regime", "breadth_scaled",
+        "families": ["vrp_switch",
+                     "vix_term_structure", "vol_regime", "breadth_regime", "breadth_scaled",
                      "stock_bond_corr_regime"], "rules": []},
     "calendar_seasonal": {
         "families": ["turn_of_month", "day_of_week", "fomc_cycle", "macro_announcement", "mid_month_payday",
                      "month_end_rebalance_flow", "opex_week", "seasonal_switch"],
         "rules": ["periodicity", "overnight_hold"]},
+    "chart_patterns": {
+        "families": ["chart_pattern", "flag_pattern", "harmonic", "rounding", "fib_rule", "wyckoff", "vsa_signal",
+                     "volume_profile"],
+        "rules": ["pa_chart_pattern", "pa_flag_pattern", "pa_harmonic", "pa_rounding", "pa_fib_rule", "pa_wyckoff",
+                  "pa_vsa_signal"]},
+    "statistical_ml": {
+        "families": ["bayes_updown", "hmm_regime", "markov_chain", "q_learning", "wf_model"], "rules": []},
     "price_action_smc": {
-        "families": ["candle_pattern", "demand_zone", "displacement", "fvg_retrace", "liquidity_sweep",
+        "families": ["ict_2022", "ict_zone", "liquidity_pool", "smt_divergence", "weekly_profile",
+                     "candle_pattern", "demand_zone", "displacement", "fvg_retrace", "liquidity_sweep",
                      "market_structure", "order_block", "premium_discount", "structure_block", "sr_bounce",
                      "trendline", "rsi_divergence", "grid_ladder"],
-        "rules": ["judas_swing", "silver_bullet", "power_of_three", "value_area", "pa_candle_pattern",
+        "rules": ["pa_ict_2022", "pa_ict_zone", "pa_liquidity_pool", "judas_swing", "silver_bullet", "power_of_three", "value_area", "pa_candle_pattern",
                   "pa_demand_zone", "pa_displacement", "pa_fvg_retrace", "pa_liquidity_sweep", "pa_market_structure",
                   "pa_order_block", "pa_premium_discount", "pa_structure_block", "pa_sr_bounce", "pa_trendline",
                   "pa_rsi_divergence", "pa_grid_ladder"]},
@@ -227,7 +240,7 @@ def pick(entries: list[dict], lap: list[dict], n: int | None = None, history: li
     history = load_log() if history is None else history
     recent = {x for s in history[-c["avoid_recent"]:] for x in s.get("categories", [])}
     stats = category_stats(entries, lap)
-    skip = {"other", "blend"} | (exclude or set())
+    skip = {"blend"} | (exclude or set())
     usable = {k: v for k, v in stats.items() if k not in skip and v["tested"] >= 20}
     pool = {k: v for k, v in usable.items() if k not in recent}
     if len(pool) < n:          # too few left: allow recent ones again
