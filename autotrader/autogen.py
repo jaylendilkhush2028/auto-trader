@@ -177,3 +177,69 @@ def refill(seed: int | None = None) -> list[str]:
         next_id += 1
     backlog.save(entries)
     return added
+
+
+def random_blends(n: int | None = None, seed: int | None = None) -> list[str]:
+    """Jaylen, 2026-12-09: "randomly combine a bunch of the strats to see if it works". Each run queues `n`
+    random equal-weight or equal-risk blends of 2-4 tested ideas that beat (or nearly beat) SPY. Averaging
+    several market-beating timing rules keeps most of the return but smooths drawdowns and crash days, which
+    is exactly where most SPY-beaters fail. Queued first; every blend counts as a trial in the luck check."""
+    rq = settings().get("research_queue", {})
+    n = rq.get("random_blends_per_run", 150) if n is None else n
+    max_lev = rq.get("max_etf_leverage", 1)
+    entries = backlog.load()
+    pool = [e for e in entries if e["family"] != "blend" and (e.get("result") or {}).get("excess_cagr") is not None
+            and e["result"]["excess_cagr"] > -0.02 and (e["result"].get("sharpe") or 0) >= 0.5
+            and e.get("leverage", 1) <= max_lev]
+    if n <= 0 or len(pool) < 2:
+        return []
+    rng = random.Random(seed if seed is not None else date.today().toordinal() * 31 + len(entries))
+    # better parts are picked more often: return above SPY plus Sharpe, minus drawdown beyond 20%
+    w = [max(0.05, 5 * e["result"]["excess_cagr"] + e["result"]["sharpe"] - 3 * max(0, -e["result"].get("max_drawdown", 0) - 0.2))
+         for e in pool]
+    seen = {signature(e) for e in entries}
+    names = {e["name"] for e in entries}
+    next_id = max(e.get("id", 0) for e in entries) + 1
+    market = _smoke_market(sorted({s for e in pool for s in e["symbols"]} | {"SPY"}))
+    today = date.today().isoformat()
+    added, tries = [], 0
+    while len(added) < n and tries < n * 8:
+        tries += 1
+        k = rng.choice([2, 2, 3, 3, 4])
+        parts_e = []
+        for _ in range(k * 3):
+            c = rng.choices(pool, weights=w)[0]
+            if c["name"] not in {p["name"] for p in parts_e} and c["family"] not in {p["family"] for p in parts_e}:
+                parts_e.append(c)
+            if len(parts_e) == k:
+                break
+        if len(parts_e) < 2:
+            continue
+        parts = [{k2: x.get(k2) for k2 in ("family", "symbols", "params", "overlays", "trade_symbols")} for x in parts_e]
+        rp = rng.random() < 0.5
+        syms = list(dict.fromkeys(s for x in parts for s in x["symbols"]))
+        trade = list(dict.fromkeys(s for x in parts for s in (x.get("trade_symbols") or x["symbols"])))
+        e = {"family": "blend", "symbols": syms, "trade_symbols": trade, "overlays": [],
+             "params": {"parts": parts, "risk_parity": rp}}
+        sg = signature(e)
+        if sg in seen or not _runs_ok({**e, "parent": "random blend"}, market):
+            continue
+        seen.add(sg)
+        name = f"mix{next_id}_{'_'.join(x['family'][:6] for x in parts_e)}"
+        if name in names:
+            continue
+        lev = max([LEVERAGE.get(s, 1) for s in trade] + [1])
+        e.update(id=next_id, name=name, added=today, status="queued", priority=0, origin="random_blend",
+                 core_idea="blend", parents=[x["name"] for x in parts_e], generation=1,
+                 summary=f"Random {'equal-risk' if rp else 'equal-weight'} blend of {len(parts_e)} market-beating ideas: "
+                         + "; ".join(x["name"] for x in parts_e) + ".",
+                 why="averaging several market-beating timing rules keeps the return but smooths drawdowns and crash days",
+                 source="Random combination of tested backlog ideas (portfolio diversification, Markowitz 1952)", url="")
+        if lev > 1:
+            e["leverage"] = lev
+        entries.append(e)
+        names.add(name)
+        added.append(name)
+        next_id += 1
+    backlog.save(entries)
+    return added
