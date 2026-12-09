@@ -233,7 +233,7 @@ def pick(entries: list[dict], lap: list[dict], n: int | None = None, history: li
     if len(pool) < n:          # too few left: allow recent ones again
         pool = usable
     scored = sorted((k for k in pool if pool[k]["score"] is not None), key=lambda k: pool[k]["score"], reverse=True)
-    picks = [{"category": k, "why": f"its best ideas came closest to passing (top-25 distance {-pool[k]['score']:.2f}; "
+    picks = [{"category": k, "why": f"its best ideas came closest to passing (top-25 distance {abs(pool[k]['score']):.2f}; "
                                    f"best {pool[k]['best']['name']}, Sharpe {pool[k]['best']['sharpe']})"}
              for k in scored[:max(1, n - 1)]]
     rest = sorted((k for k in pool if k not in {p["category"] for p in picks}), key=lambda k: pool[k]["tested"])
