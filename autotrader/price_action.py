@@ -990,3 +990,11 @@ def macro_announcement(d, events=("nfp", "fomc"), pre=0):
                      columns=d.close.columns)
     return w / max(w.shape[1], 1)
 
+
+
+# more rule modules for Jaylen's 500-category list; imported here (not in families.py) so either import
+# order works without a circular-import failure
+from . import indicator_rules  # noqa: E402,F401  (registers its families and overlays itself)
+from . import pattern_rules  # noqa: E402,F401
+from . import flow_rules  # noqa: E402,F401
+from . import stat_rules  # noqa: E402,F401
