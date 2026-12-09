@@ -144,6 +144,11 @@ def should_continue(pipe: dict) -> tuple[bool, str]:
     runs_today = sum(1 for r in pipe.get("runs", []) if str(r.get("at", "")).startswith(today))
     if runs_today >= max_runs:
         return False, f"daily cap of {max_runs} runs reached (protects free Actions minutes); resumes tomorrow"
+    budget = cfg.get("daily_minutes", 0)
+    overhead = cfg.get("run_overhead_minutes", 4)
+    used = sum((r.get("minutes") or 0) + overhead for r in pipe.get("runs", []) if str(r.get("at", "")).startswith(today))
+    if budget and used >= budget:
+        return False, f"daily Actions budget of {budget} min used (~{used:.0f} min today); resumes tomorrow"
     return True, f"{queued} ideas queued, {len(counted)} passes so far, run {runs_today + 1} today"
 
 

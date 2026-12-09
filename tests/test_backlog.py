@@ -178,3 +178,22 @@ def test_continue_never_stops_on_passes_when_target_is_zero(monkeypatch):
     pipe = {"strategies": {f"s{i}": {"stage": "forward_test"} for i in range(50)}, "runs": []}
     go, why = backlog.should_continue(pipe)
     assert go or "target" not in why
+
+
+def test_autogen_refills_with_valid_unique_ideas(tmp_path, monkeypatch):
+    from autotrader import autogen, evolve
+    bl = tmp_path / "backlog.jsonl"
+    fake = []
+    for i, e in enumerate(ENTRIES[:: max(1, len(ENTRIES) // 80)]):
+        e = dict(e, status="rejected", result={"sharpe": 0.8, "excess_cagr": -0.02 * (i % 5)})
+        fake.append(e)
+    bl.write_text("".join(json.dumps(e) + "\n" for e in fake))
+    monkeypatch.setattr(backlog, "FILE", bl)
+    monkeypatch.setattr(autogen, "_cfg", lambda: {"refill_below": 50, "refill_to": 60, "max_lev": 3})
+    new = autogen.refill(seed=1)
+    assert 40 <= len(new) <= 60
+    out = backlog.load()
+    kids = [e for e in out if e["name"] in set(new)]
+    assert len({evolve.signature(k) for k in kids}) == len(kids)
+    assert all(k["status"] == "queued" and k["source"] and k["summary"] for k in kids)
+    assert autogen.refill(seed=2) == []        # full again: nothing added

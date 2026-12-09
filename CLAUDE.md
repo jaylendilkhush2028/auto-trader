@@ -18,7 +18,11 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
 - A strategy passes only if, over its own backtest dates, its total return is positive AND above SPY
   buy-and-hold (`backtest.market_check`, `backtest.pass.must_beat_benchmark`). It is part of the Backtest test
   (`tests.market` too). Every run re-checks forward tests and approved strategies and pulls any that fail.
-- Leveraged-ETF ideas (`leverage` field in the backlog) only run when `research_queue.max_etf_leverage` allows.
+- Leveraged-ETF ideas (`leverage` field in the backlog) only run when `research_queue.max_etf_leverage` allows
+  (Jaylen, 2026-12-09: 3 = 2x and 3x allowed).
+- Never run dry (Jaylen, 2026-12-09: "just keep finding more strats"): `autotrader/autogen.py` refills the queue
+  with variations of tested ideas when fewer than `refill_below` are queued. Chained runs stop at
+  `research_queue.daily_minutes` of Actions time per UTC day so trading workflows keep their free minutes.
 
 ## Strategy backlog (500-idea queue)
 - `research/backlog.jsonl` is a queue of ideas: one published rule (`family` in `autotrader/families.py`)

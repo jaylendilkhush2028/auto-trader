@@ -81,6 +81,16 @@ research_queue:
   count_luck_flagged: true
   # ...but at most this many runs per UTC day (~3 min each) to stay inside free Actions minutes.
   max_chained_runs_per_day: 12
+  # ...and at most about this many Actions minutes of pipeline runs per UTC day (run time + run_overhead_minutes
+  # for setup and tests each). Private repos get 2,000 free minutes a month and trading, the intraday job and the
+  # dashboard need ~25 min a day of them, so ~60 min/day of research keeps paper trading from ever being cut off.
+  # Raise it if the account has more minutes (Pro: 3,000/month; public repos: unlimited).
+  daily_minutes: 60
+  run_overhead_minutes: 4
+  # Never run dry (Jaylen, 2026-12-09): when fewer than refill_below ideas are queued, autogen.py adds random
+  # variations of tested ideas (settings, ETFs, overlays) until refill_to are queued.
+  refill_below: 2000
+  refill_to: 3000
   # Leveraged ETFs (SSO/QLD = 2x, UPRO/TQQQ = 3x) appear in some backlog ideas. Ideas whose leverage is
   # above this stay queued and are skipped. Jaylen, 2026-12-09: allow 2x and 3x.
   max_etf_leverage: 3
