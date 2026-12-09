@@ -75,6 +75,9 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
   small parameter steps), queued first. `parent` / `generation` fields trace lineage; max 3 generations.
   Every child counts as a trial in the deflated-Sharpe check.
 
+- Map view "Everything tested" (`autotrader/network_all.py`): `dashboard_data.site()` writes `network_all.json` (every idea from
+  live records + `state/archive/` + `state/laptop/batches/`, column table, best Sharpe first), loaded only when that view
+  opens; deterministic spiral islands per kind, no links. Display only.
 - Strategy network (`autotrader/network.py`, dashboard section "How the strategies connect"): nodes = strategies,
   edges = bred-from, blended-with, and monthly-return correlation >= 0.8. After each run it queues up to
   `network.proposals_per_run` equal-risk blends of two tested ideas (Sharpe >= 0.6, different rules, correlation <= 0.3),
