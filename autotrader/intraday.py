@@ -334,12 +334,33 @@ def load_bars(symbols: list[str], tf: str, refresh: bool = True) -> dict[str, pd
     return out
 
 
+_MARKETS: dict = {}  # (symbols, timeframe) -> MarketData, filled once per pipeline run (see preload)
+
+
 def load_market(strategy: Strategy) -> MarketData:
     syms = list(strategy.symbols) or list(settings()["universe"]["symbols"])
+    key = (tuple(syms), timeframe_of(strategy))
+    if key in _MARKETS:
+        return _MARKETS[key]
     bars = load_bars(syms, timeframe_of(strategy))
     if not bars:
         raise RuntimeError(f"no {timeframe_of(strategy)} bars available for {syms}")
-    return MarketData.from_bars(bars)
+    _MARKETS[key] = MarketData.from_bars(bars)
+    return _MARKETS[key]
+
+
+def preload(strategies: list) -> int:
+    """Fetch and cache the bars every intraday strategy needs, one (symbols, bar size) at a time, BEFORE the
+    parallel workers start. Workers then read the shared copy and never write the CSV cache at the same time."""
+    n = 0
+    for s in strategies:
+        if is_intraday(s):
+            try:
+                load_market(s)
+                n += 1
+            except Exception as exc:  # the strategy's own test reports the problem
+                print(f"[intraday] no bars for {s.name}: {exc}")
+    return len(_MARKETS)
 
 
 def latest_bars(symbols: list[str], tf: str, days: int = 40) -> dict[str, pd.DataFrame]:

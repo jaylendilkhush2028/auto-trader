@@ -23,6 +23,10 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
 - Never run dry (Jaylen, 2026-12-09: "just keep finding more strats"): `autotrader/autogen.py` refills the queue
   with variations of tested ideas when fewer than `refill_below` are queued. Chained runs stop at
   `research_queue.daily_minutes` of Actions time per UTC day so trading workflows keep their free minutes.
+- Testing mix (Jaylen, 2026-12-09): `research_queue.mix` = 1/3 minute (1m/5m/15m), 1/3 hourly (30m/1h), 1/3 daily.
+  Intraday backlog entries carry `timeframe` + `rule` (an `intraday_rules.RULES` key), names `gi_*`/`auto*_intraday_*`.
+  Evolution, network and random blends use daily ideas only; autogen varies intraday ones.
+- `autogen.random_blends`: random blends of 2-4 SPY-beating daily ideas (`mix*` names) every run.
 
 ## Strategy backlog (500-idea queue)
 - `research/backlog.jsonl` is a queue of ideas: one published rule (`family` in `autotrader/families.py`)

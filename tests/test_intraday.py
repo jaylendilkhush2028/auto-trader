@@ -35,7 +35,40 @@ def synthetic_intraday(symbols, tf, start="2023-01-03", end="2024-12-31", seed=3
 
 
 def intraday_strategies():
-    return [s for _, s in discover() if intraday.is_intraday(s)]
+    """Hand-written / seeded intraday strategies. Generated backlog ideas are checked by
+    test_backlog_intraday_ideas below (a sample, plus everything waiting to be tested)."""
+    return [s for _, s in discover() if intraday.is_intraday(s) and not hasattr(s, "backlog_id")]
+
+
+def _backlog_intraday_sample():
+    from autotrader import backlog
+    es = [e for e in backlog.load() if e.get("timeframe")]
+    testing = [e for e in es if e.get("status") == "testing"]
+    other = [e for e in es if e.get("status") != "testing"]
+    pick = testing + other[:: max(1, len(other) // 150)]
+    return pick[:400]
+
+
+def test_backlog_intraday_ideas(markets, tmp_path):
+    """Generated intraday ideas: no look-ahead, within 1x, flat at the close, and the candidate file matches."""
+    from autotrader import backlog
+    from autotrader.strategy import load_file
+    for e in _backlog_intraday_sample():
+        s = backlog.make_strategy(e)
+        data = markets(s.timeframe, s.symbols)
+        cut = data.close.index[-400]
+        trunc = MarketData(*(getattr(data, f).loc[:cut] for f in ("open", "high", "low", "close", "volume")))
+        full = intraday.intraday_target(s, data)
+        part = intraday.intraday_target(s, trunc)
+        assert np.allclose(full.loc[:cut].iloc[:-1].values, part.iloc[:-1].values), f"{e['name']} looks ahead"
+        assert (full.abs().sum(axis=1) <= 1 + 1e-9).all(), e["name"]
+        if s.flat_overnight:
+            assert (full[intraday.last_bar_mask(full.index)].abs().sum(axis=1) == 0).all(), e["name"]
+    e = _backlog_intraday_sample()[0]
+    p = tmp_path / f"{e['name']}.py"
+    p.write_text(backlog.candidate_source({"id": 1, **e}))
+    f = load_file(p)
+    assert (f.rule, f.timeframe, f.symbols, f.params) == (e["rule"], e["timeframe"], e["symbols"], e["params"])
 
 
 @pytest.fixture(scope="module")

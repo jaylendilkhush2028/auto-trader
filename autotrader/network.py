@@ -96,7 +96,8 @@ def _blend_entry(a: dict, b: dict) -> dict:
 def candidates(entries: list[dict], R: pd.DataFrame, cfg: dict) -> list[dict]:
     """Best low-correlation pairs among tested backlog ideas, by estimated equal-risk blend Sharpe."""
     by = {e["name"]: e for e in entries}
-    pool = [n for n in R.columns if n in by and (by[n].get("result") or {}).get("sharpe") is not None
+    pool = [n for n in R.columns if n in by and not by[n].get("timeframe")   # daily rules only (blends are daily)
+            and (by[n].get("result") or {}).get("sharpe") is not None
             and by[n]["result"]["sharpe"] >= cfg["min_sharpe"]
             and (by[n]["result"].get("tests") or {}).get("black_day", True) is not False
             and len(_parts(by[n])) <= 3]

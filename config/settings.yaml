@@ -95,6 +95,9 @@ research_queue:
   # Random combinations (Jaylen, 2026-12-09): each run queues this many random blends of 2-4 tested ideas that
   # beat or nearly beat SPY (autogen.random_blends). They go to the front of the queue.
   random_blends_per_run: 150
+  # Testing mix (Jaylen, 2026-12-09): each batch is about 1/3 minute-bar (1m/5m/15m), 1/3 hourly (30m/1h) and
+  # 1/3 daily/weekly/monthly ideas; autogen refills each third separately.
+  mix: {daily: 1, hourly: 1, minute: 1}
   # Leveraged ETFs (SSO/QLD = 2x, UPRO/TQQQ = 3x) appear in some backlog ideas. Ideas whose leverage is
   # above this stay queued and are skipped. Jaylen, 2026-12-09: allow 2x and 3x.
   max_etf_leverage: 3

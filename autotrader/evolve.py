@@ -28,8 +28,11 @@ SYMBOL_PARAMS = {"risky", "safe", "canary", "risk_on", "risk_off", "members", "a
 
 
 def signature(e: dict) -> str:
-    key = json.dumps([e["family"], sorted(e["symbols"]), e.get("params") or {}, e.get("overlays") or [],
-                      sorted(e.get("trade_symbols") or [])], sort_keys=True, default=str)
+    parts = [e["family"], sorted(e["symbols"]), e.get("params") or {}, e.get("overlays") or [],
+             sorted(e.get("trade_symbols") or [])]
+    if e.get("timeframe"):  # intraday ideas: the bar size and overnight rule are part of the idea
+        parts += [e["timeframe"], bool(e.get("flat_overnight", True))]
+    key = json.dumps(parts, sort_keys=True, default=str)
     return hashlib.sha1(key.encode()).hexdigest()[:12]
 
 
@@ -167,7 +170,8 @@ def run(pipe: dict | None = None) -> list[str]:
         return []
     seen = {signature(e) for e in entries}
     names = {e["name"] for e in entries}
-    tested = [e for e in entries if e.get("status") == "rejected" and (e.get("result") or {}).get("sharpe") is not None]
+    tested = [e for e in entries if e.get("status") == "rejected" and (e.get("result") or {}).get("sharpe") is not None
+              and not backlog.is_intraday_entry(e)]  # intraday ideas get their variations from autogen
     # parents: good Sharpe first, but under the beat-the-market rule (2026-12-08) ideas whose yearly return
     # is within 5 points of SPY's come before high-Sharpe ideas that earn far less than the market
     def _near_market(e):

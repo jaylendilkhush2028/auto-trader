@@ -27,8 +27,32 @@ def save(entries: list[dict]) -> None:
     FILE.write_text("".join(json.dumps(e) + "\n" for e in entries))
 
 
+MINUTE_TFS = ("1m", "5m", "15m")
+HOURLY_TFS = ("1h", "30m")
+
+
+def bucket(e: dict) -> str:
+    """Which third of the testing mix an idea belongs to (Jaylen, 2026-12-09): minute, hourly or daily
+    (daily also covers weekly and monthly rebalancing)."""
+    tf = e.get("timeframe")
+    return "minute" if tf in MINUTE_TFS else "hourly" if tf in HOURLY_TFS else "daily"
+
+
+def is_intraday_entry(e: dict) -> bool:
+    return bool(e.get("timeframe"))
+
+
 def make_strategy(e: dict):
     """Instantiate a backlog idea directly (used by tests and by the candidate files)."""
+    if is_intraday_entry(e):
+        from .intraday_rules import IntradayRule
+        cls = type("Idea", (IntradayRule,), {
+            "rule": e["rule"], "symbols": list(e["symbols"]), "timeframe": e["timeframe"],
+            "flat_overnight": e.get("flat_overnight", True), "params": dict(e.get("params") or {}),
+            "description": e.get("summary", ""), "source": f"{e.get('source', '')} {e.get('url', '')}".strip()})
+        s = cls()
+        s.name = e["name"]
+        return s
     from .families import BacklogStrategy
 
     cls = type("Idea", (BacklogStrategy,), {
@@ -44,6 +68,21 @@ def make_strategy(e: dict):
 def candidate_source(e: dict) -> str:
     """A small, readable candidate file for one backlog idea."""
     j = lambda x: json.dumps(x)  # noqa: E731  JSON literals are valid Python here (no true/false/null)
+    if is_intraday_entry(e):
+        return (
+            f'"""Backlog idea #{e["id"]} ({e["family"]}, {e["timeframe"]} bars). Generated from research/backlog.jsonl.\n\n'
+            f'{e["summary"]}\nWhy it might work: {e.get("why", "")}.\n"""\n'
+            "from autotrader.intraday_rules import IntradayRule\n\n\n"
+            "class Idea(IntradayRule):\n"
+            f"    backlog_id = {e['id']}\n"
+            f"    rule = {e['rule']!r}\n"
+            f"    symbols = {e['symbols']!r}\n"
+            f"    timeframe = {e['timeframe']!r}\n"
+            f"    flat_overnight = {bool(e.get('flat_overnight', True))!r}\n"
+            f"    params = {_pyrepr(e.get('params') or {})}\n"
+            f"    description = {e['summary']!r}\n"
+            f"    source = {(e.get('source', '') + ' ' + e.get('url', '')).strip()!r}\n"
+        )
     return (
         f'"""Backlog idea #{e["id"]} ({e["family"]}). Generated from research/backlog.jsonl.\n\n'
         f'{e["summary"]}\nWhy it might work: {e.get("why", "")}.\n"""\n'
@@ -82,12 +121,33 @@ def fill(n: int | None = None) -> list[str]:
     added = []
     today = date.today().isoformat()
     order = sorted(range(len(entries)), key=lambda i: (entries[i].get("priority", 2), entries[i].get("id", 0)))
+    # testing mix (Jaylen, 2026-12-09): about a third each of minute, hourly and daily/weekly/monthly ideas;
+    # a bucket with too few queued ideas leaves its room to the others
+    mix = settings().get("research_queue", {}).get("mix", {"daily": 1, "hourly": 1, "minute": 1})
+    ok = [e for e in (entries[i] for i in order) if e.get("status") == "queued" and e.get("leverage", 1) <= max_lev]
+    avail = {b: sum(1 for e in ok if bucket(e) == b) for b in mix}
+    quota, left = {b: 0 for b in mix}, room
+    while left > 0 and any(quota[b] < avail[b] for b in mix):
+        open_b = [b for b in mix if quota[b] < avail[b] and mix[b] > 0]
+        if not open_b:
+            break
+        tot = sum(mix[b] for b in open_b)
+        give = {b: max(1, int(left * mix[b] / tot)) for b in open_b}
+        for b in open_b:
+            g = min(give[b], avail[b] - quota[b], left)
+            quota[b] += g
+            left -= g
+            if left <= 0:
+                break
     with LOG.open("a") as log:
         for e in (entries[i] for i in order):
             if room <= 0:
                 break
             if e.get("status") != "queued" or e.get("leverage", 1) > max_lev:
                 continue
+            if quota.get(bucket(e), 0) <= 0:
+                continue
+            quota[bucket(e)] -= 1
             path = STRATEGY_DIR / "candidates" / f"{e['name']}.py"
             if any((STRATEGY_DIR / st / f"{e['name']}.py").exists() for st in ("forward_test", "approved", "rejected")):
                 e["status"] = "duplicate name, skipped"
@@ -98,7 +158,7 @@ def fill(n: int | None = None) -> list[str]:
             log.write(json.dumps({"date": today, "name": e["name"], "summary": e["summary"],
                                   "source": e.get("source", ""), "url": e.get("url", ""),
                                   "status": "queued for testing", "backlog_id": e["id"],
-                                  "family": e["family"]}) + "\n")
+                                  "family": e["family"], **({"timeframe": e["timeframe"]} if e.get("timeframe") else {})}) + "\n")
             added.append(e["name"])
             room -= 1
     save(entries)
