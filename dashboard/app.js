@@ -597,7 +597,7 @@ function netLayout() {
 
 // fit the whole map in the box (until the person pans or zooms)
 function netFit() {
-  const cv = $("#net-canvas"), W = cv.clientWidth, H = cv.clientHeight; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  const cv = $("#net-canvas"), W = cv.clientWidth, H = cv.clientHeight; if (W < 50 || H < 50) return; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (const n of NET.nodes) { const p = NET.pos.get(n.id); if (!p) continue; x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
   if (x1 <= x0) return;
   const pad = 36, k = Math.min((W - 2 * pad) / (x1 - x0 || 1), (H - 2 * pad - 14) / (y1 - y0 || 1), 3);
@@ -661,6 +661,7 @@ function netPick(x, y) {   // nearest dot in screen pixels
 function netDraw() {
   const cv = $("#net-canvas"); if (!cv || !NET.nodes.length) return;
   const W = cv.clientWidth, H = cv.clientHeight, dpr = window.devicePixelRatio || 1;
+  if (W < 50 || H < 50 || !(NET.k > 0)) return;   // hidden (other tab) or not laid out yet
   if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const g = cv.getContext("2d"), P = NET.pos, st = netEdgeStyle(), hv = NET.hover, nb = hv ? NET.adj.get(hv.id) || new Set() : null;
   const q = NET.q, match = (n) => q && n.id.toLowerCase().includes(q);
@@ -721,7 +722,6 @@ function renderNetProposals(net) {
     { h: "Status", f: (r) => esc(r.status || "") }], P.slice(0, 20), "No pairings yet. The first ones are queued after the next pipeline run.");
   $("#net-props").querySelectorAll("a.sopen").forEach((a) => (a.onclick = (e) => { e.preventDefault(); openStrategy(a.dataset.n); }));
 }
-}
 
 // ---- views: dashboard / build a strategy / ask the AI ------------------------------------------
 function showView() {
@@ -776,7 +776,7 @@ function ruleTokens(src) {
 function ruleParse(src) {   // returns the set of names used; throws Error with a plain message
   const t = ruleTokens(src); let i = 0; const names = new Set();
   const peek = (k, v) => t[i][0] === k && (v === undefined || t[i][1] === v);
-  const take = (k, v) => { if (!peek(k, v)) throw new Error(`expected ${v || k} but found ${t[i][1] ?? "the end"}`); return t[i++]; };
+  const take = (k, v) => { if (k !== undefined && !peek(k, v)) throw new Error(`expected ${v || k} but found ${t[i][1] ?? "the end"}`); return t[i++]; };
   const canon = (n) => n.replace(/^(ta|math|strategy)\./, "");
   const ternary = () => { orx(); if (peek("op", "?")) { take(); ternary(); take("op", ":"); ternary(); } };
   const orx = () => { andx(); while (peek("op", "or")) { take(); andx(); } };
@@ -834,8 +834,9 @@ function pineToSpec(src) {
       closes.push([id, [cond, when].filter(Boolean).map((x) => "(" + x + ")").join(" and ") || "true"]); return; }
     m = stmt.match(/^strategy\.exit\s*\((.*)\)\s*$/);
     if (m) { const s = m[1];
-      const sl = s.match(/stop\s*=\s*strategy\.position_avg_price\s*\*\s*\(\s*1\s*-\s*([\d.]+)\s*(?:\/\s*100)?\s*\)/), tpm = s.match(/limit\s*=\s*strategy\.position_avg_price\s*\*\s*\(\s*1\s*\+\s*([\d.]+)\s*(?:\/\s*100)?\s*\)/);
+      const sl = s.match(/stop\s*=\s*strategy\.position_avg_price\s*\*\s*\(\s*1\s*-\s*([\w.]+)\s*(?:\/\s*100)?\s*\)/), tpm = s.match(/limit\s*=\s*strategy\.position_avg_price\s*\*\s*\(\s*1\s*\+\s*([\w.]+)\s*(?:\/\s*100)?\s*\)/);
       const resolve = (x) => { const v = vars[x]; return v != null && !isNaN(+v) ? +v : +x; };
+      if ((sl && isNaN(resolve(sl[1]))) || (tpm && isNaN(resolve(tpm[1])))) { notes.push("A stop or target in strategy.exit isn't a plain number; set the stop loss % below."); return; }
       if (sl) { let v = resolve(sl[1]); if (/\/\s*100/.test(sl[0]) || v > 1) v /= 100; stop = v; }
       if (tpm) { let v = resolve(tpm[1]); if (/\/\s*100/.test(tpm[0]) || v > 1) v /= 100; tp = v; }
       if (!sl && !tpm) notes.push("strategy.exit with ticks or prices isn't supported; add a stop loss % below instead");
@@ -1045,7 +1046,8 @@ async function builderWords() {
     fillForm(s, "your words (AI)", s.notes ? [s.notes] : []); msg.textContent = "Done. Check the rules below, then send.";
   } catch (e) {
     try { const { spec, notes } = wordsToSpec(text); fillForm(spec, "your words (built-in reader)", notes);
-      msg.textContent = (e.offline ? "The AI isn't connected here, so the built-in reader was used." : "The AI didn't answer, so the built-in reader was used.") + " Check the rules below.";
+      msg.textContent = (e.offline ? "The AI isn't connected here, so the built-in reader was used." : e.quota ? "Today's free AI allowance is used up, so the built-in reader was used."
+        : "The AI didn't answer, so the built-in reader was used.") + " Check the rules below.";
     } catch (e2) { msg.textContent = e2.message; }
   } finally { btn.disabled = false; }
 }
@@ -1160,8 +1162,11 @@ function overview() {
     passed: P.slice(0, 15).map((s) => s.name),
   };
 }
-async function chatContext(q) {
-  const hits = chatFind(q), full = await Promise.all(hits.map(fullOf));
+async function chatContext(q, prev) {
+  let hits = chatFind(q);
+  // follow-ups ("why did it fail?") are about the strategy from the previous question
+  if (!hits.length && prev && /\b(it|its|it's|this|that|they|them|those|these|both|same)\b/i.test(q)) hits = chatFind(prev);
+  const full = await Promise.all(hits.map(fullOf));
   const ctx = { overview: overview(), strategies_asked_about: full.map((s) => brief(s, true)) };
   let txt = JSON.stringify(ctx);
   if (txt.length > 23000) { ctx.strategies_asked_about = full.map((s) => brief(s, false)); txt = JSON.stringify(ctx); }
@@ -1213,7 +1218,7 @@ function chatRender() {
   $("#chat-mode").textContent = CHAT.mode === "ai" ? "Answers by Workers AI (Llama 3.3), from this page's data." : CHAT.mode === "local" ? "AI not connected here: built-in answers from this page's data." : "";
 }
 function chatSuggest() {
-  const S = DATA.strategies || [], top = S.filter(tested).sort((a, b) => (b.backtest?.sharpe ?? -9) - (a.backtest?.sharpe ?? -9))[0];
+  const S = DATA.strategies || [], top = S.filter((s) => tested(s) && s.name.length <= 28).sort((a, b) => (b.backtest?.sharpe ?? -9) - (a.backtest?.sharpe ?? -9))[0];
   const fwd = S.find((s) => s.stage === "forward_test");
   const q = ["Which strategies look best right now?", top && `Why didn't ${top.name} pass?`, fwd && `How is ${fwd.name} doing on paper?`,
     "What test do most strategies fail?", "Which strategies do well in bear markets?"].filter(Boolean).slice(0, 4);
@@ -1226,7 +1231,7 @@ async function chatAsk() {
   const history = CHAT.log.slice(-6).map((m) => ({ role: m.role, content: m.content }));
   CHAT.log.push({ role: "user", content: q }); CHAT.busy = true; chatRender();
   let ans, note = "";
-  const { txt, hits } = await chatContext(q + " " + history.filter((m) => m.role === "user").slice(-1).map((m) => m.content).join(" "));
+  const { txt, hits } = await chatContext(q, history.filter((m) => m.role === "user").slice(-1).map((m) => m.content).join(" "));
   try { const r = await api("chat", { question: q, context: txt, history }); ans = r.answer; CHAT.mode = "ai"; }
   catch (e) { ans = localAnswer(q, hits); CHAT.mode = "local";
     note = e.quota ? "Today's free AI allowance is used up (it resets at 00:00 UTC), so this is a built-in answer." : e.offline ? "" : "The AI didn't answer, so this is a built-in answer."; }
@@ -1247,4 +1252,6 @@ function chatInit() {
     fetch(API_BASE + "api/health").then((r) => (r.headers.get("content-type") || "").includes("json") ? r.json() : null)
       .then((j) => { CHAT.mode = j && j.ai ? "ai" : "local"; chatRender(); }).catch(() => { CHAT.mode = "local"; chatRender(); });
   else { CHAT.mode = "local"; chatRender(); }
+}
+window.AutoTrader = { NET, data: () => DATA, selected: () => SEL };   // for checks from the browser console
 }

@@ -13,7 +13,7 @@ def _data(market, syms=("SPY",)):
 
 def test_parser_rejects_unsafe_and_unknown():
     for bad in ["__import__('os')", "close[-1]", "close[1.5]", "foo(close)", "open.__class__", "close +", "1 ;2",
-                "eval(close)", "request.security(close)", "close[x]"]:
+                "eval(close)", "request.security(close)", "close[x]", "rsi(close) < 30", "bb_upper(close, 20)"]:
         with pytest.raises(SpecError):
             custom.parse(bad)
 

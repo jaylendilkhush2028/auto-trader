@@ -185,6 +185,9 @@ class _Parser:
                 self.take("op", ")")
                 if name not in FUNCS:
                     raise SpecError(f"unknown function '{name}'. Available: {', '.join(sorted(FUNCS))}")
+                lo, hi, _ = FUNCS[name]
+                if not lo <= len(args) <= hi:
+                    raise SpecError(f"{name}() takes {lo if lo == hi else f'{lo} to {hi}'} values, got {len(args)}")
                 return ("call", name, args)
             if name in ("true", "false"):
                 return ("num", 1.0 if name == "true" else 0.0)

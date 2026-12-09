@@ -84,5 +84,13 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
 7. Report: ideas added, yesterday's verdicts, backlog progress (queued / tested), trial count and any luck flags, any new rundowns in `reports/`, any strategy approved,
    and anything the kill switch / risk notes in `state/account.json` show.
 
+## Dashboard-built strategies, AI chat
+- Jaylen builds strategies in the dashboard's "Build a strategy" tab -> GitHub issue `[strategy] ...` ->
+  `build_strategy.yml` -> `strategies/candidates/user_<name>.py` (a `CustomStrategy` holding a JSON spec,
+  rules in the Pine-like language of `autotrader/custom.py`). The `user_` prefix belongs to them; don't use it
+  for generated ideas. Same pipeline and thresholds as everything else.
+- AI chat + plain-words builder run in `worker/index.js` on Workers AI (binding, no key). Keep answers grounded
+  in the context the page sends; never add live-trading actions to it.
+
 ## Commands
 `python -m autotrader pipeline | trade [--dry-run] | backtest <file> | dashboard | serve | kill | unkill | status`
