@@ -1,0 +1,17 @@
+"""Backlog idea #8391 (ratio_regime). Generated from research/backlog.jsonl.
+
+Risk-on when the credit (HYG/IEF) ratio is above its 50-day average: hold TQQQ, else IEF
+Why it might work: other markets (credit, bonds, breadth, volatility) signal risk before stocks fall.
+"""
+from autotrader.families import BacklogStrategy
+
+
+class Idea(BacklogStrategy):
+    backlog_id = 8391
+    family = "ratio_regime"
+    description = "Risk-on when the credit (HYG/IEF) ratio is above its 50-day average: hold TQQQ, else IEF"
+    source = "Gilchrist & Zakrajsek, 'Credit Spreads and Business Cycle Fluctuations' (AER 2012); Stangl, Jacobsen & Visaltanachoti, sector rotation https://doi.org/10.1257/aer.102.4.1692"
+    symbols = ["HYG", "IEF", "TQQQ"]
+    trade_symbols = ["TQQQ", "IEF"]
+    params = {'num': 'HYG', 'den': 'IEF', 'n': 50, 'risk_on': ['TQQQ'], 'risk_off': ['IEF']}
+    overlays = []

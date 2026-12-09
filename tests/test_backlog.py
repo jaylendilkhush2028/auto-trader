@@ -15,7 +15,8 @@ def test_backlog_is_well_formed():
     assert len(names) == len(set(names)), "duplicate backlog names"
     assert all(not n.startswith("ml_") for n in names), "ml_ prefix belongs to the ML generator"
     for e in ENTRIES:
-        assert e["family"] in FAMILIES or e["family"] == "blend", e["name"]
+        assert e["family"] in FAMILIES or e["family"] == "blend" or (
+            e.get("timeframe") and e["family"] == "intraday_" + e.get("rule", "")), e["name"]
         assert e.get("source") and e.get("summary"), e["name"]
 
 
@@ -36,7 +37,8 @@ def _to_check():
     # every other queued idea (evolution / network children, hand-added ideas) is checked in full
     grid = [e for e in queued if e["name"].startswith("g_")]
     other = [e for e in queued if not e["name"].startswith("g_")]
-    return testing + other + grid[:: max(1, len(grid) // 300)] + done[:: max(1, len(done) // 100)]
+    out = testing + other + grid[:: max(1, len(grid) // 300)] + done[:: max(1, len(done) // 100)]
+    return [e for e in out if not e.get("timeframe")]   # intraday ideas are checked in test_intraday.py
 
 
 def test_every_backlog_idea_has_no_lookahead_and_no_leverage(cut_markets):
@@ -57,7 +59,7 @@ def test_every_backlog_idea_has_no_lookahead_and_no_leverage(cut_markets):
 
 def test_generated_candidate_file_matches_backlog(cut_markets, tmp_path):
     market, _, _ = cut_markets
-    for e in ENTRIES[:: max(1, len(ENTRIES) // 25)]:
+    for e in [x for x in ENTRIES if not x.get("timeframe")][:: max(1, len(ENTRIES) // 25)]:
         p = tmp_path / f"{e['name']}.py"
         p.write_text(backlog.candidate_source(e))
         s = load_file(p)

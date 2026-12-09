@@ -120,55 +120,210 @@ def _mutate(t: dict, rng: random.Random, equity: list[str]) -> tuple[dict, list[
     return (e, changes) if changes else None
 
 
+def _intraday_ok(e: dict) -> bool:
+    """An intraday variation must run, stay within 1x and be flat at the close (if it says so) on random bars."""
+    try:
+        from . import intraday
+        from .strategy import MarketData
+        s = backlog.make_strategy({**e, "name": "check"})
+        data = MarketData.from_bars(_smoke_intraday(tuple(s.symbols), s.timeframe))
+        w = intraday.intraday_target(s, data)
+        if (w.abs().sum(axis=1) > 1 + 1e-9).any():
+            return False
+        return not (s.flat_overnight and (w[intraday.last_bar_mask(w.index)].abs().sum(axis=1) > 0).any())
+    except Exception as exc:  # a broken idea must never reach candidates/
+        print(f"[autogen] dropped intraday variation of {e.get('rule')}: {exc}")
+        return False
+
+
+_SMOKE: dict = {}
+
+
+def _smoke_intraday(symbols: tuple, tf: str) -> dict:
+    """60 sessions of random regular-hours bars (New York time) for the run check."""
+    import numpy as np
+    import pandas as pd
+    from . import intraday
+    key = (symbols, tf)
+    if key not in _SMOKE:
+        rng = np.random.default_rng(0)
+        step = intraday.MINUTES[tf]
+        days = pd.bdate_range("2024-01-02", periods=60)
+        idx = pd.DatetimeIndex([d + pd.Timedelta(minutes=m) for d in days for m in range(570, 960, step)])
+        out = {}
+        for s in symbols:
+            c = 100 * np.exp(np.cumsum(rng.normal(0, 0.001, len(idx))))
+            out[s] = pd.DataFrame({"open": c, "high": c * 1.001, "low": c * 0.999, "close": c, "volume": 1e5}, index=idx)
+        _SMOKE[key] = out
+    return _SMOKE[key]
+
+
+INTRADAY_SYMBOLS = ["SPY", "QQQ", "IWM", "DIA", "XLK", "XLF", "SMH", "TLT", "GLD", "TQQQ", "UPRO", "SSO", "QLD"]
+
+
+def _mutate_intraday(t: dict, rng: random.Random, max_lev: int) -> tuple[dict, list[str]] | None:
+    """Variation of an intraday idea: other settings, another liquid ETF, or a neighbouring bar size in the
+    same third of the mix (minute stays minute, hourly stays hourly)."""
+    e = {k: t[k] for k in ("family", "rule", "symbols", "timeframe", "flat_overnight", "params", "source", "url", "why",
+                           "summary") if k in t}
+    e["params"], e["symbols"] = dict(e.get("params") or {}), list(e["symbols"])
+    changes = []
+    for _ in range(rng.randint(1, 3)):
+        kind = rng.choice(["num", "num", "symbol", "timeframe"])
+        if kind == "num":
+            nums = [k for k, v in e["params"].items() if isinstance(v, (int, float)) and not isinstance(v, bool) and v != 0]
+            if not nums:
+                continue
+            k = rng.choice(nums)
+            cur = e["params"][k]
+            new = cur * rng.choice([0.5, 0.7, 0.8, 1.25, 1.5, 2.0])
+            new = max(1, int(round(new))) if isinstance(cur, int) else round(new, 4)
+            if k == "direction" or new == cur:
+                continue
+            e["params"][k] = new
+            changes.append(f"{k} {cur} -> {new}")
+        elif kind == "symbol":
+            opts = [x for x in INTRADAY_SYMBOLS if x not in e["symbols"] and LEVERAGE.get(x, 1) <= max_lev]
+            new = rng.choice(opts)
+            changes.append(f"{e['symbols'][0]} -> {new}")
+            e["symbols"] = [new]
+        else:
+            same = [tf for tf in (backlog.MINUTE_TFS if e["timeframe"] in backlog.MINUTE_TFS else backlog.HOURLY_TFS)
+                    if tf != e["timeframe"]]
+            new = rng.choice(same)
+            changes.append(f"{e['timeframe']} -> {new} bars")
+            e["timeframe"] = new
+    return (e, changes) if changes else None
+
+
 def refill(seed: int | None = None) -> list[str]:
-    """Top the backlog back up to refill_to queued ideas when it has fallen below refill_below."""
+    """Per third of the testing mix (minute / hourly / daily), top the queue back up to its share of
+    refill_to when it has fallen below its share of refill_below."""
     cfg = _cfg()
     entries = backlog.load()
-    queued = sum(1 for e in entries if e.get("status") == "queued" and e.get("leverage", 1) <= cfg["max_lev"])
-    if not entries or queued >= cfg["refill_below"]:
+    if not entries:
         return []
-    want = cfg["refill_to"] - queued
+    mix = settings().get("research_queue", {}).get("mix", {"daily": 1, "hourly": 1, "minute": 1})
+    tot = sum(mix.values()) or 1
     rng = random.Random(seed if seed is not None else date.today().toordinal() * 7919 + len(entries))
     equity = [x for x in EQUITY if LEVERAGE.get(x, 1) <= cfg["max_lev"]]
-    templates = [e for e in entries if e["family"] != "blend"]
-    tested = [e for e in templates if (e.get("result") or {}).get("sharpe") is not None]
+    seen = {signature(e) for e in entries}
+    names = {e["name"] for e in entries}
+    next_id = max(e.get("id", 0) for e in entries) + 1
+    today = date.today().isoformat()
+    added = []
 
     def weight(e):  # ideas closest to beating the market are picked most often
         r = e.get("result") or {}
         x = r.get("excess_cagr")
         return max(0.05, 1.0 + 10 * x) if x is not None else max(0.05, 0.3 + (r.get("sharpe") or 0) * 0.3)
-    pool = tested or templates
-    weights = [weight(e) for e in pool]
+
+    for b, share in mix.items():
+        queued = sum(1 for e in entries if e.get("status") == "queued" and backlog.bucket(e) == b
+                     and e.get("leverage", 1) <= cfg["max_lev"])
+        if share <= 0 or queued >= cfg["refill_below"] * share / tot:
+            continue
+        want = int(cfg["refill_to"] * share / tot) - queued
+        templates = [e for e in entries if e["family"] != "blend" and backlog.bucket(e) == b]
+        tested = [e for e in templates if (e.get("result") or {}).get("sharpe") is not None]
+        pool = tested or templates
+        if not pool:
+            continue
+        weights = [weight(e) for e in pool]
+        market = None if b != "daily" else _smoke_market(sorted({s for e in pool for s in e["symbols"]} | set(EQUITY) | set(SAFE)))
+        n_b, tries = 0, 0
+        while n_b < want and tries < want * 6:
+            tries += 1
+            t = rng.choices(pool, weights=weights)[0]
+            m = _mutate_intraday(t, rng, cfg["max_lev"]) if t.get("timeframe") else _mutate(t, rng, equity)
+            if not m:
+                continue
+            e, changes = m
+            traded = e.get("trade_symbols") or e["symbols"]
+            lev = max([LEVERAGE.get(x, 1) for x in traded] + [1])
+            if lev > cfg["max_lev"]:
+                continue
+            sg = signature(e)
+            if sg in seen or not (_intraday_ok(e) if e.get("timeframe") else _runs_ok({**e, "parent": t["name"]}, market)):
+                continue
+            seen.add(sg)
+            name = f"auto{next_id}_{e['family']}" + (f"_{e['timeframe']}" if e.get("timeframe") else "")
+            if name in names:
+                continue
+            e.update(id=next_id, name=name, added=today, status="queued", priority=4, origin="autogen", parent=t["name"],
+                     generation=t.get("generation", 0) + 1,
+                     summary=f"{t['summary'].split(' | ')[0].rstrip('.')} | variation: {'; '.join(changes)}.")
+            e.setdefault("core_idea", t["family"])
+            e.setdefault("source", t.get("source", ""))
+            e.setdefault("why", t.get("why", ""))
+            if lev > 1:
+                e["leverage"] = lev
+            entries.append(e)
+            names.add(name)
+            added.append(name)
+            next_id += 1
+            n_b += 1
+    backlog.save(entries)
+    return added
+
+
+def random_blends(n: int | None = None, seed: int | None = None) -> list[str]:
+    """Jaylen, 2026-12-09: "randomly combine a bunch of the strats to see if it works". Each run queues `n`
+    random equal-weight or equal-risk blends of 2-4 tested ideas that beat (or nearly beat) SPY. Averaging
+    several market-beating timing rules keeps most of the return but smooths drawdowns and crash days, which
+    is exactly where most SPY-beaters fail. Queued first; every blend counts as a trial in the luck check."""
+    rq = settings().get("research_queue", {})
+    n = rq.get("random_blends_per_run", 150) if n is None else n
+    max_lev = rq.get("max_etf_leverage", 1)
+    entries = backlog.load()
+    pool = [e for e in entries if e["family"] != "blend" and not e.get("timeframe")
+            and (e.get("result") or {}).get("excess_cagr") is not None
+            and e["result"]["excess_cagr"] > -0.02 and (e["result"].get("sharpe") or 0) >= 0.5
+            and e.get("leverage", 1) <= max_lev]
+    if n <= 0 or len(pool) < 2:
+        return []
+    rng = random.Random(seed if seed is not None else date.today().toordinal() * 31 + len(entries))
+    # better parts are picked more often: return above SPY plus Sharpe, minus drawdown beyond 20%
+    w = [max(0.05, 5 * e["result"]["excess_cagr"] + e["result"]["sharpe"] - 3 * max(0, -e["result"].get("max_drawdown", 0) - 0.2))
+         for e in pool]
     seen = {signature(e) for e in entries}
     names = {e["name"] for e in entries}
     next_id = max(e.get("id", 0) for e in entries) + 1
-    market = _smoke_market(sorted({s for e in pool for s in e["symbols"]} | set(EQUITY) | set(SAFE)))
+    market = _smoke_market(sorted({s for e in pool for s in e["symbols"]} | {"SPY"}))
     today = date.today().isoformat()
     added, tries = [], 0
-    while len(added) < want and tries < want * 6:
+    while len(added) < n and tries < n * 8:
         tries += 1
-        t = rng.choices(pool, weights=weights)[0]
-        m = _mutate(t, rng, equity)
-        if not m:
+        k = rng.choice([2, 2, 3, 3, 4])
+        parts_e = []
+        for _ in range(k * 3):
+            c = rng.choices(pool, weights=w)[0]
+            if c["name"] not in {p["name"] for p in parts_e} and c["family"] not in {p["family"] for p in parts_e}:
+                parts_e.append(c)
+            if len(parts_e) == k:
+                break
+        if len(parts_e) < 2:
             continue
-        e, changes = m
-        traded = e.get("trade_symbols") or e["symbols"]
-        lev = max([LEVERAGE.get(s, 1) for s in traded] + [1])
-        if lev > cfg["max_lev"]:
-            continue
+        parts = [{k2: x.get(k2) for k2 in ("family", "symbols", "params", "overlays", "trade_symbols")} for x in parts_e]
+        rp = rng.random() < 0.5
+        syms = list(dict.fromkeys(s for x in parts for s in x["symbols"]))
+        trade = list(dict.fromkeys(s for x in parts for s in (x.get("trade_symbols") or x["symbols"])))
+        e = {"family": "blend", "symbols": syms, "trade_symbols": trade, "overlays": [],
+             "params": {"parts": parts, "risk_parity": rp}}
         sg = signature(e)
-        if sg in seen or not _runs_ok({**e, "parent": t["name"]}, market):
+        if sg in seen or not _runs_ok({**e, "parent": "random blend"}, market):
             continue
         seen.add(sg)
-        name = f"auto{next_id}_{e['family']}"
+        name = f"mix{next_id}_{'_'.join(x['family'][:6] for x in parts_e)}"
         if name in names:
             continue
-        e.update(id=next_id, name=name, added=today, status="queued", priority=4, origin="autogen", parent=t["name"],
-                 generation=t.get("generation", 0) + 1,
-                 summary=f"{t['summary'].split(' | ')[0].rstrip('.')} | variation: {'; '.join(changes)}.")
-        e.setdefault("core_idea", t["family"])
-        e.setdefault("source", t.get("source", ""))
-        e.setdefault("why", t.get("why", ""))
+        lev = max([LEVERAGE.get(s, 1) for s in trade] + [1])
+        e.update(id=next_id, name=name, added=today, status="queued", priority=0, origin="random_blend",
+                 core_idea="blend", parents=[x["name"] for x in parts_e], generation=1,
+                 summary=f"Random {'equal-risk' if rp else 'equal-weight'} blend of {len(parts_e)} market-beating ideas: "
+                         + "; ".join(x["name"] for x in parts_e) + ".",
+                 why="averaging several market-beating timing rules keeps the return but smooths drawdowns and crash days",
+                 source="Random combination of tested backlog ideas (portfolio diversification, Markowitz 1952)", url="")
         if lev > 1:
             e["leverage"] = lev
         entries.append(e)
