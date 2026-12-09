@@ -163,7 +163,7 @@ function withDetail(s) {
 }
 
 function renderDetail() {
-  const el = $("#detail"), s0 = DATA.strategies.find((x) => x.name === SEL);
+  const el = $("#detail"), s0 = SEL ? findStrategy(SEL) : null;
   if (!s0 && CMP_OPEN) return;
   if (!s0) { el.classList.add("hidden"); document.body.classList.remove("modal-open"); return; }
   const s = withDetail(s0), dstate = s.details ? DETAIL.get(s.name) : null;
@@ -186,10 +186,13 @@ function renderDetail() {
   el.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(s.name)} results">
     <div class="mhead"><button class="btn" id="d-prev" aria-label="Previous strategy">‹</button><button class="btn" id="d-next" aria-label="Next strategy">›</button>
       <h2>${esc(s.name)}</h2><span class="badge">${esc(s.stage.replace("_", " "))}</span><span class="muted">${esc(s.status)}</span>
-      <div class="spacer"></div><span class="muted">${i + 1} of ${L.length}</span><button class="btn" id="d-cmp" aria-pressed="${CMP.has(s.name)}">${CMP.has(s.name) ? "✓ In compare" : "＋ Compare"}</button><button class="btn" id="close">Close ✕</button></div>
+      <div class="spacer"></div><span class="muted">${i >= 0 ? `${i + 1} of ${L.length}` : ""}</span><button class="btn" id="d-cmp" aria-pressed="${CMP.has(s.name)}">${CMP.has(s.name) ? "✓ In compare" : "＋ Compare"}</button><button class="btn" id="close">Close ✕</button></div>
     <div class="mbody">
     <p>${esc(m.description)}</p>
-    <div class="muted">Source: ${esc(m.source)}${(s.research || []).map((r) => r.url ? ` · <a href="${esc(r.url)}" target="_blank" rel="noopener">read the paper</a>` : "").join("")}
+    ${m.where === "laptop" ? '<div class="note">Tested on the MacBook. It keeps only the summary numbers and the test verdicts, so there are no charts. Passes are re-tested in the cloud, where the full results are kept.</div>'
+      : m.where === "archive" ? '<div class="note">Archived reject: its summary, yearly returns, Monte Carlo and crash-day numbers were kept, the equity curve was not.</div>' : ""}
+    ${m.params ? `<div class="muted">Settings: ${esc(Object.entries(m.params).map(([k, v]) => `${k} ${typeof v === "object" ? JSON.stringify(v) : v}`).join(", "))}${m.overlays ? " · overlays " + esc([].concat(m.overlays).map((o) => typeof o === "object" ? JSON.stringify(o) : o).join(", ")) : ""}${m.parent ? " · bred from " + esc(m.parent) : ""}</div>` : ""}
+    <div class="muted">Source: ${esc(m.source || (m.where === "laptop" ? "MacBook tester" : ""))}${(s.research || []).map((r) => r.url ? ` · <a href="${esc(r.url)}" target="_blank" rel="noopener">read the paper</a>` : "").join("")}
       · Trades ${esc((m.symbols || []).join(", "))}${s.tested_at ? " · Last tested " + esc(s.tested_at.slice(0, 16).replace("T", " ")) : ""}</div>
     ${dstate === "loading" ? '<div class="empty">Loading the full backtest, Monte Carlo and black-day results…</div>'
       : dstate === "missing" ? '<div class="empty">This copy of the dashboard only has the summary numbers for this strategy. The live dashboard (or <code>python -m autotrader serve</code>) shows its full charts.</div>' : ""}
@@ -306,7 +309,8 @@ function render() {
   $("#updated").textContent = "Updated " + new Date(d.generated).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
 
   // ideas archived to keep the files small (autotrader/archive.py) still count as tested
-  const T = S.filter(tested), nT = T.length + (d.archive?.count || 0);
+  // every unique idea tested anywhere (live records + archive + MacBook) once network_all.json is known
+  const T = S.filter(tested), nT = d.network?.all_total || (T.length + (d.archive?.count || 0));
   const nBT = T.filter((s) => s.tests?.backtest).length;
   const nMC = T.filter((s) => s.tests?.backtest && s.tests?.monte_carlo).length;
   const P = S.filter(passedAll), nP = P.length;
@@ -326,7 +330,7 @@ function render() {
   $("#kpis").innerHTML = [
     ["Account", usd(acct.equity), sim ? "simulated" : `today ${pct(day, 2)}`],
     ["Tested", nT.toLocaleString(), `${(d.backlog?.queued ?? 0).toLocaleString()} in the queue`],
-    ["Pass rate", nT ? pct(nP / nT, 1) : "–", "all three tests"],
+    ["Pass rate", nT ? pct(nP / nT, nP / nT < 0.01 ? 2 : 1) : "–", "all three tests"],
     ["Luck bar", mt.sharpe_needed_to_beat_luck != null ? num(mt.sharpe_needed_to_beat_luck) : "–", "Sharpe luck alone can reach"],
   ].map(([l, v, s]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
 
@@ -377,7 +381,12 @@ function renderScatter(T) {
   const el = $("#scatter"), th = DATA.config.thresholds.backtest;
   const pts = T.filter((s) => s.backtest && s.backtest.sharpe != null && s.backtest.max_drawdown != null);
   const cPass = css("--dot-pass"), cLuck = css("--dot-luck"), cDot = css("--dot");
-  $("#sc-legend").innerHTML = `<span><i class="dot" style="background:${cDot}"></i>Failed (${pts.filter((s) => !passedAll(s)).length})</span>` +
+  // every other tested idea (archive + MacBook + pipeline records without a strategy file), from network_all.json
+  const have = new Set(pts.map((s) => s.name)), ex = [];
+  if (ALL.cols) { const c = ALL.cols; for (let i = 0; i < ALL.n; i++) if (c.sharpe[i] != null && c.dd[i] != null && !have.has(c.name[i])) ex.push(i); }
+  const exPass = ex.filter((i) => ALL.cols.st[i]).length;
+  $("#sc-legend").innerHTML = `<span><i class="dot" style="background:${cDot}"></i>Failed (${(pts.filter((s) => !passedAll(s)).length + ex.length - exPass).toLocaleString()})</span>` +
+    (exPass ? `<span><i class="dot" style="background:transparent;border:2px solid ${cPass}"></i>Passed elsewhere, waiting for the cloud re-test (${exPass.toLocaleString()})</span>` : "") +
     `<span><i class="dot" style="background:${cPass}"></i>Passed (${pts.filter((s) => passedAll(s) && !s.luck_flag).length})</span>` +
     `<span><i class="dot" style="background:${cLuck}"></i>Passed with luck warning (${pts.filter((s) => passedAll(s) && s.luck_flag).length})</span>` +
     `<span><i class="dot" style="background:${css("--zone")};border:1px solid ${css("--accent")}"></i>Pass zone</span>`;
@@ -397,15 +406,36 @@ function renderScatter(T) {
     return `<circle cx="${X(s.backtest.max_drawdown).toFixed(1)}" cy="${Y(s.backtest.sharpe).toFixed(1)}" r="${p ? 5.5 : 3.5}" fill="${c}" ${p ? `stroke="${css("--bg")}" stroke-width="2"` : 'fill-opacity=".85"'}/>`; }).join("");
   g += `<circle id="sc-hl" r="9" fill="none" stroke="${css("--ink")}" stroke-width="2" visibility="hidden"/>`;
   g += `<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent" style="cursor:pointer"/>`;
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sharpe ratio against drawdown for ${pts.length} strategies">${g}</svg>`;
+  el.innerHTML = (ex.length ? `<canvas class="sc-all" width="${Math.round(W * (devicePixelRatio || 1))}" height="${Math.round(H * (devicePixelRatio || 1))}"></canvas>` : "") +
+    `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sharpe ratio against drawdown for ${(pts.length + ex.length).toLocaleString()} strategies">${g}</svg>`;
   const svg = el.querySelector("svg"), hl = svg.querySelector("#sc-hl");
   const xy = pts.map((s) => [X(s.backtest.max_drawdown), Y(s.backtest.sharpe), s]);
+  // the extra dots go on a canvas under the chart (100k+ SVG circles would freeze the page); a grid finds the nearest
+  const grid = new Map();
+  if (ex.length) {
+    const cv = el.querySelector("canvas"), g2 = cv.getContext("2d"), dpr = devicePixelRatio || 1, c = ALL.cols;
+    g2.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // drawn under the box and axes: put the canvas behind the svg, clip to the plot area
+    g2.beginPath(); g2.rect(m.l, m.t, W - m.l - m.r, H - m.t - m.b); g2.clip();
+    g2.fillStyle = cDot; g2.globalAlpha = 0.28; g2.beginPath();
+    const ok = [];
+    for (const i of ex) { const x = X(c.dd[i] / 1000), y = Y(c.sharpe[i] / 100); if (c.st[i]) { ok.push([x, y]); }
+      else g2.rect(x - 1.3, y - 1.3, 2.6, 2.6);
+      const k = ((x / 8) | 0) + "," + ((y / 8) | 0); (grid.get(k) || grid.set(k, []).get(k)).push([x, y, i]); }
+    g2.fill(); g2.globalAlpha = 1; g2.strokeStyle = cPass; g2.lineWidth = 1.6;
+    for (const [x, y] of ok) { g2.beginPath(); g2.arc(x, y, 3.5, 0, 7); g2.stroke(); }
+  }
   const near = (e) => { const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * (W / r.width), py = (e.clientY - r.top) * (H / r.height);
-    let best = null, bd = 400; for (const p of xy) { const dd = (p[0] - px) ** 2 + (p[1] - py) ** 2; if (dd < bd) { bd = dd; best = p; } } return best; };
+    let best = null, bd = 400; for (const p of xy) { const dd = (p[0] - px) ** 2 + (p[1] - py) ** 2; if (dd < bd) { bd = dd; best = p; } }
+    if (!best || bd > 16) { const gx = (px / 8) | 0, gy = (py / 8) | 0; let b2 = null, d2 = 64;
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const q of grid.get((gx + a) + "," + (gy + b)) || []) {
+        const dd = (q[0] - px) ** 2 + (q[1] - py) ** 2; if (dd < d2) { d2 = dd; b2 = q; } }
+      if (b2 && (!best || d2 < bd)) { const s = allStub(ALL.cols.name[b2[2]]); best = [b2[0], b2[1], s]; } }
+    return best; };
   svg.onmousemove = (e) => { const p = near(e); if (!p) { hl.setAttribute("visibility", "hidden"); hideTip(); return; }
     hl.setAttribute("cx", p[0]); hl.setAttribute("cy", p[1]); hl.setAttribute("visibility", "visible");
-    const s = p[2]; showTip(`<b>${esc(s.name)}</b><div class="muted">${passedAll(s) ? "Passed all three tests" : esc((s.reasons || [])[0] || "Rejected")}</div>
-      Sharpe <b>${num(s.backtest.sharpe)}</b> · drawdown <b>${pct(s.backtest.max_drawdown)}</b> · CAGR <b>${pct(s.backtest.cagr)}</b>`, e.clientX, e.clientY); };
+    const s = p[2]; showTip(`<b>${esc(s.name)}</b><div class="muted">${s.extra ? (passedAll(s) ? "Passed (re-test pending)" : "Rejected") + " · " + esc((s.meta.family || "").replace(/_/g, " ")) : passedAll(s) ? "Passed all three tests" : esc((s.reasons || [])[0] || "Rejected")}</div>
+      Sharpe <b>${num(s.backtest.sharpe)}</b> · drawdown <b>${pct(s.backtest.max_drawdown)}</b>${s.extra ? "" : ` · CAGR <b>${pct(s.backtest.cagr)}</b>`}<div class="muted">Click to open</div>`, e.clientX, e.clientY); };
   svg.onmouseleave = () => { hl.setAttribute("visibility", "hidden"); hideTip(); };
   svg.onclick = (e) => { const p = near(e); if (p) { hideTip(); openStrategy(p[2].name); } };
 }
@@ -494,9 +524,10 @@ const load = (u) => fetch(u, { cache: "no-store" }).then((r) => { if (!r.ok) thr
 let SRC = "../state/dashboard.json";
 (window.DASHBOARD_DATA ? Promise.resolve(window.DASHBOARD_DATA) : load(SRC).catch(() => load((SRC = "dashboard.json"))))
   .then((d) => { DATA = inflate(d); const h = decodeURIComponent((location.hash.match(/strategy=([^&]+)/) || [])[1] || ""); if (h) SEL = h; render(); showView();
+    if (!window.DASHBOARD_DATA) setTimeout(() => allLoad().catch(() => {}), 300);
     // Hosted / served copies pick up new data on their own every 5 minutes (snapshots stay fixed).
     if (!window.DASHBOARD_DATA) setInterval(() => { if (document.hidden) return;
-      load(SRC).then((n) => { if (n.generated !== DATA.generated) { DATA = inflate(n); DETAIL.clear(); SHARDS.clear(); render(); } }).catch(() => {}); }, 5 * 60 * 1000); })
+      load(SRC).then((n) => { if (n.generated !== DATA.generated) { DATA = inflate(n); DETAIL.clear(); SHARDS.clear(); ALL_STUB.clear(); render(); allLoad().catch(() => {}); } }).catch(() => {}); }, 5 * 60 * 1000); })
   .catch((e) => { $("#finding").textContent = "Couldn't load the results"; $("#finding-sub").textContent = `state/dashboard.json didn't load (${e.message}). Run python -m autotrader pipeline first.`; });
 
 // ---- strategy network ---------------------------------------------------------
@@ -605,8 +636,8 @@ function netSetup(el) {
   });
   const end = (e) => {
     if (drag && !moved && NET.view === "every") { const [x, y] = pt(e), i = netAllPick(x, y);
-      if (i >= 0 && DATA.strategies.some((s) => s.name === ALL.cols.name[i])) { hideTip(); openStrategy(ALL.cols.name[i]); } }
-    if (drag && !moved && drag.node) { const n = drag.node; if (DATA.strategies.some((s) => s.name === n.id)) { hideTip(); openStrategy(n.id); } }
+      if (i >= 0) { hideTip(); openStrategy(ALL.cols.name[i]); } }
+    if (drag && !moved && drag.node) { const n = drag.node; if (findStrategy(n.id)) { hideTip(); openStrategy(n.id); } }
     drag = null; NET.held = null; cv.classList.remove("dragging"); netDraw(); };
   cv.addEventListener("pointerup", end);
   cv.addEventListener("pointercancel", end);
@@ -786,41 +817,93 @@ function netAllShow(net, el) {
   const gen = DATA.generated;
   if (ALL.cols && ALL.gen === gen) return netAllReady(net);
   $("#net-legend").innerHTML = ""; $("#net-note").textContent = "Loading every tested strategy…";
-  if (!ALL.loading || ALL.gen !== gen) {
-    ALL.gen = gen;
-    ALL.loading = load(SRC.replace(/dashboard\.json$/, "network_all.json")).then((d) => { netAllPrep(d); if (NET.view === "every") netAllReady(DATA.network || {}); })
-      .catch((e) => { ALL.loading = null; ALL.gen = null; if (NET.view === "every") $("#net-note").textContent = `Couldn't load the full list (${e.message}). It's built when the dashboard is published.`; });
-  }
+  allLoad().then(() => { if (NET.view === "every") netAllReady(DATA.network || {}); })
+    .catch((e) => { if (NET.view === "every") $("#net-note").textContent = `Couldn't load the full list (${e.message}). It's built when the dashboard is published.`; });
 }
+
+// network_all.json: every idea ever tested. Loaded once per data refresh, shared by the map, the scatter,
+// the "Tested" count and opening any dot.
+function allLoad() {
+  if (window.DASHBOARD_DATA) return Promise.reject(new Error("snapshot"));
+  const gen = DATA.generated;
+  if (ALL.loading && ALL.gen === gen) return ALL.loading;
+  ALL.gen = gen;
+  ALL.loading = load(SRC.replace(/dashboard\.json$/, "network_all.json")).then((d) => {
+    netAllPrep(d); ALL.at = new Map(d.cols.name.map((n, i) => [n, i]));
+    const fresh = DATA.network && DATA.network.all_total !== ALL.n;
+    if (DATA.network) DATA.network.all_total = ALL.n;
+    renderScatter(DATA.strategies.filter(tested));
+    if (fresh) render();
+    if (SEL && !DATA.strategies.some((x) => x.name === SEL)) renderDetail();
+    return d; })
+    .catch((e) => { ALL.loading = null; ALL.gen = null; throw e; });
+  return ALL.loading;
+}
+
+// a summary object for a dot that only network_all.json knows; its full entry comes from details/<shard>.json
+const ALL_STUB = new Map();
+function allStub(name) {
+  if (ALL_STUB.has(name)) return ALL_STUB.get(name);
+  const i = ALL.at ? ALL.at.get(name) : undefined; if (i === undefined) return null;
+  const c = ALL.cols, L = ALL.lookup, st = c.st[i], fam = L.family[c.family[i]], sh = c.d && c.d[i] >= 0 ? L.shard[c.d[i]] : null;
+  const s = { name, stage: st === 2 ? "forward_test" : "rejected", status: st ? "passed" : "rejected",
+    meta: { description: fam ? fam.replace(/_/g, " ") : "", family: fam, timeframe: L.tf[c.tf[i]] },
+    tests: st ? { backtest: true, monte_carlo: true, black_day: true } : {}, reasons: [],
+    backtest: { sharpe: c.sharpe[i] == null ? null : c.sharpe[i] / 100, max_drawdown: c.dd[i] == null ? null : c.dd[i] / 1000 },
+    monte_carlo: {}, black_day: {}, market: null, details: !!sh, shard: sh, extra: true,
+    equity: {}, trades_recent: [], live_history: [], regime_perf: {}, history: [], yearly: {}, forward: null, live: null, rundown: null };
+  ALL_STUB.set(name, s); return s;
+}
+const findStrategy = (name) => DATA.strategies.find((x) => x.name === name) || allStub(name);
 
 function netAllPrep(d) {
   const c = d.cols, n = c.name.length, L = d.lookup;
   const kind = new Array(n), x = new Float32Array(n), y = new Float32Array(n);
   const kinds = L.kind.map((k) => (KINDS.some((q) => q[0] === k) ? k : "other"));
   const count = {}; for (let i = 0; i < n; i++) { kind[i] = kinds[c.kind[i]]; count[kind[i]] = (count[kind[i]] || 0) + 1; }
-  // islands on a ring, spaced by their size (same order and colours as the other views)
+  // 1) inside each island: groups (same rule on the same markets) packed on a sunflower spiral, best group
+  //    in the middle; inside a group, members spiral out from its best idea
+  const G = c.g || c.name.map((_, i) => i), groups = {}, gmem = new Map(), rank = new Int32Array(n);
+  for (let i = 0; i < n; i++) { let m = gmem.get(G[i]); if (!m) { m = []; gmem.set(G[i], m); (groups[kind[i]] = groups[kind[i]] || []).push(m); } rank[i] = m.length; m.push(i); }
+  const lx = new Float32Array(n), ly = new Float32Array(n), ext = {};
+  for (const k of Object.keys(groups)) { let A = 0, e = 0;
+    groups[k].forEach((m, gi) => {
+      const gr = ALL_SP * Math.sqrt(m.length) + ALL_SP, a = Math.PI * (gr + ALL_SP * 1.6) ** 2;
+      const rr = gi ? Math.sqrt((A + a / 2) / Math.PI) * 1.04 : 0, t = gi * 2.399963; A += a;
+      const hx = rr * Math.cos(t), hy = rr * Math.sin(t); e = Math.max(e, rr + gr);
+      m.forEach((i, j) => { const r = ALL_SP * Math.sqrt(j), u = j * 2.399963 + gi; lx[i] = hx + r * Math.cos(u); ly[i] = hy + r * Math.sin(u); }); });
+    ext[k] = e; }
+  // 2) islands on a ring, spaced by their size (same order and colours as the other views)
   const present = KINDS.map((k) => k[0]).filter((k) => count[k]);
-  const rad = present.map((k) => ALL_SP * Math.sqrt(count[k]) + 70), circ = rad.reduce((a, r) => a + 2 * r, 0), R = present.length > 1 ? circ / (2 * Math.PI) : 0;
-  const ctr = {}; let acc = 0;
-  present.forEach((k, i) => { acc += rad[i]; const a = (acc / circ) * Math.PI * 2 - Math.PI / 2; acc += rad[i]; ctr[k] = [Math.cos(a) * R * 1.08, Math.sin(a) * R * 1.08]; });
-  const seen = {}, grid = new Map(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  for (let i = 0; i < n; i++) {   // rows arrive best Sharpe first, so each island fills from the centre outwards
-    const k = kind[i], j = (seen[k] = (seen[k] || 0) + 1) - 1, r = ALL_SP * Math.sqrt(j + 0.5), t = j * 2.399963;
-    x[i] = ctr[k][0] + r * Math.cos(t); y[i] = ctr[k][1] + r * Math.sin(t);
+  const rad = present.map((k) => ext[k] + 70), circ = rad.reduce((a, r) => a + 2 * r, 0), R = present.length > 1 ? circ / (2 * Math.PI) : 0;
+  const ctr = {}, irad = {}; let acc = 0;
+  present.forEach((k, i) => { acc += rad[i]; const a = (acc / circ) * Math.PI * 2 - Math.PI / 2; acc += rad[i]; ctr[k] = [Math.cos(a) * R * 1.08, Math.sin(a) * R * 1.08]; irad[k] = ext[k]; });
+  const grid = new Map(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (let i = 0; i < n; i++) {
+    x[i] = ctr[kind[i]][0] + lx[i]; y[i] = ctr[kind[i]][1] + ly[i];
     x0 = Math.min(x0, x[i]); y0 = Math.min(y0, y[i]); x1 = Math.max(x1, x[i]); y1 = Math.max(y1, y[i]);
     const g = Math.floor(x[i] / ALL_CELL) + "," + Math.floor(y[i] / ALL_CELL); (grid.get(g) || grid.set(g, []).get(g)).push(i);
   }
-  Object.assign(ALL, { cols: c, lookup: L, n, x, y, kind, count, ctr, grid, b: [x0, y0, x1, y1], by: d.by_source || {}, hover: -1 });
+  // 3) links: each variation hangs off a better one in its group (a tree, 3 per branch), plus bred-from and blended-with
+  const es = [], et = [], ety = [];
+  for (const m of gmem.values()) for (let j = 1; j < m.length; j++) { es.push(m[(j - 1) / 3 | 0]); et.push(m[j]); ety.push(0); }
+  if (c.p) for (let i = 0; i < n; i++) { if (c.p[i] >= 0 && G[c.p[i]] !== G[i]) { es.push(c.p[i]); et.push(i); ety.push(1); }
+    if (c.b && c.b[i] >= 0) { es.push(c.b[i]); et.push(i); ety.push(2); } }
+  const E = { s: Int32Array.from(es), t: Int32Array.from(et), ty: Uint8Array.from(ety) };
+  Object.assign(ALL, { E, irad, rank, cols: c, lookup: L, n, x, y, kind, count, ctr, grid, b: [x0, y0, x1, y1], by: d.by_source || {}, hover: -1 });
 }
 
 function netAllReady(net) {
   const by = ALL.by, total = ALL.n;
+  const cnt = [0, 0, 0]; if (ALL.E) for (const t of ALL.E.ty) cnt[t]++;
+  $("#net-edges").innerHTML = ALL_EDGES.map(([, l, v], i) => `<label><input type="checkbox" data-ae="${i}" ${ALL_SHOW[i] ? "checked" : ""}><i style="border-top-color:${css(v)};border-top-style:solid"></i>${l} (${cnt[i].toLocaleString()})</label>`).join("");
+  $("#net-edges").querySelectorAll("input").forEach((x) => (x.onchange = () => { ALL_SHOW[+x.dataset.ae] = x.checked; netDraw(); }));
   $("#net-view").querySelector('[data-v="every"]').textContent = `Everything tested (${total.toLocaleString()})`;
   $("#net-legend").innerHTML = KINDS.filter(([k]) => ALL.count[k]).map(([k, l, v]) => `<span><i class="dot" style="background:${css(v)}"></i>${l} (${ALL.count[k].toLocaleString()})</span>`).join("") +
     `<span><i class="dot" style="background:transparent;border:2px solid ${css("--ink")}"></i>Passed every test</span>`;
   $("#net-note").textContent = `Every strategy tested so far: ${total.toLocaleString()} (${(by.live || 0).toLocaleString()} with full results, ` +
     `${(by.archive || 0).toLocaleString()} archived with their summary numbers, ${(by.laptop || 0).toLocaleString()} tested on the MacBook). ` +
-    `Each island is one kind of rule, best Sharpe in the middle; brighter dots have a higher Sharpe. No lines here: links are only known for strategies with full results (the other two views). ` +
+    `Each island is one kind of rule. Inside it, every small web is one rule on one set of markets: its best version sits in the middle and each variation hangs off a better one. Dark lines show which strategy another was bred from, pink lines blends. Brighter dots have a higher Sharpe. ` +
     `Hover a dot for its numbers, click one with full results to open it, drag to move around, + and − to zoom.`;
   NET.key = "every:" + ALL.gen; NET.fit = true; netFit(); netDraw();
 }
@@ -836,13 +919,57 @@ function netAllPick(sx, sy) {
   return best;
 }
 
+const ALL_EDGES = [["variant", "Variation of", "--k0"], ["lineage", "Bred from", "--ink"], ["blend", "Blended with", "--k5"]];
+const ALL_SHOW = [true, true, true];
+function netAllEdges(g, k, vx0, vy0, vx1, vy1, faint) {
+  const E = ALL.E, X = ALL.x, Y = ALL.y, hv = ALL.hover, L = NET.lw; if (!E) return;
+  const out = (a, b) => (X[a] < vx0 && X[b] < vx0) || (X[a] > vx1 && X[b] > vx1) || (Y[a] < vy0 && Y[b] < vy0) || (Y[a] > vy1 && Y[b] > vy1);
+  // lines shorter than ~3 screen pixels are invisible anyway; past a budget, draw an even sample so a zoomed-out
+  // view stays smooth (zoom in and every line is drawn)
+  const min2 = (3 / k) ** 2, ok = new Uint8Array(E.s.length); let vis = 0;
+  for (let e = 0; e < E.s.length; e++) { if (!ALL_SHOW[E.ty[e]]) continue; const a = E.s[e], b = E.t[e];
+    if (out(a, b) || (X[a] - X[b]) ** 2 + (Y[a] - Y[b]) ** 2 < min2) continue; ok[e] = 1; vis++; }
+  const step = Math.max(1, Math.ceil(vis / 8000)); let seen = 0;
+  for (let e = 0; e < E.s.length; e++) if (ok[e] && E.ty[e] !== 2 && (seen++ % step)) ok[e] = 0;   // blends are few: keep all
+  ALL.sampled = step > 1;
+  const inView = (a, b, e) => ok[e] === 1;
+  const col = Object.fromEntries(KINDS.map(([kk, , v]) => [kk, css(v)]));
+  // variations: coloured like their island; thin, so the dots stay readable
+  if (ALL_SHOW[0]) for (const [kk] of KINDS) { if (!ALL.count[kk]) continue;
+    g.strokeStyle = col[kk]; g.globalAlpha = faint ? 0.04 : Math.min(0.9, 0.22 * L); g.lineWidth = Math.max(0.5 / k, ALL_SP * 0.12) * L; g.beginPath();
+    for (let e = 0; e < E.s.length; e++) { if (E.ty[e] || ALL.kind[E.t[e]] !== kk) continue; const a = E.s[e], b = E.t[e]; if (!inView(a, b, e)) continue;
+      g.moveTo(X[a], Y[a]); g.lineTo(X[b], Y[b]); }
+    g.stroke(); }
+  for (const ty of [1, 2]) { if (!ALL_SHOW[ty]) continue;
+    g.strokeStyle = css(ALL_EDGES[ty][2]); g.globalAlpha = faint ? 0.04 : Math.min(0.9, (ty === 1 ? 0.09 : 0.5) * L); g.lineWidth = (ty === 1 ? 0.8 : 1.4) * L / k; g.beginPath();
+    for (let e = 0; e < E.s.length; e++) { if (E.ty[e] !== ty) continue; const a = E.s[e], b = E.t[e]; if (!inView(a, b, e)) continue;
+      g.moveTo(X[a], Y[a]); g.lineTo(X[b], Y[b]); }
+    g.stroke(); }
+  if (hv >= 0) {   // the hovered dot's own links, bold
+    g.globalAlpha = 1; g.strokeStyle = css("--ink"); g.lineWidth = 2 * L / k; g.beginPath(); ALL.hlinks = 0;
+    for (let e = 0; e < E.s.length; e++) { if ((E.s[e] !== hv && E.t[e] !== hv) || !ALL_SHOW[E.ty[e]]) continue; ALL.hlinks++;
+      g.moveTo(X[E.s[e]], Y[E.s[e]]); g.lineTo(X[E.t[e]], Y[E.t[e]]); }
+    g.stroke(); }
+  g.globalAlpha = 1;
+}
+
+function netAllLinkText(i) {
+  const E = ALL.E, c = ALL.cols; if (!E) return ""; let v = 0, p = -1, b = -1;
+  for (let e = 0; e < E.s.length; e++) { if (E.s[e] !== i && E.t[e] !== i) continue; if (E.ty[e] === 0) v++; else if (E.ty[e] === 1 && E.t[e] === i) p = E.s[e]; else if (E.ty[e] === 2 && E.t[e] === i) b = E.s[e]; }
+  const m = c.g ? ALL.rank[i] : 0, parts = [];
+  if (v) parts.push(`${v} variation link${v === 1 ? "" : "s"}${m === 0 ? " (best of its group)" : ""}`);
+  if (p >= 0) parts.push(`bred from ${esc(c.name[p])}`);
+  if (b >= 0) parts.push(`blended with ${esc(c.name[b])}`);
+  return parts.length ? `<div class="muted">${parts.join(" · ")}</div>` : "";
+}
+
 function netAllTip(i) {
   const c = ALL.cols, L = ALL.lookup, s = c.sharpe[i], dd = c.dd[i], fam = L.family[c.family[i]], src = L.src[c.src[i]], tf = L.tf[c.tf[i]];
   const st = c.st[i] === 2 ? "On paper / approved" : c.st[i] === 1 ? "Passed every test" : "Rejected";
-  const open = DATA.strategies.some((x) => x.name === c.name[i]);
+  const open = true;
   return `<b>${esc(c.name[i])}</b><div class="muted">${esc(KINDS.find((k) => k[0] === ALL.kind[i])[1])}${fam ? " · " + esc(fam.replace(/_/g, " ")) : ""}${tf && tf !== "1d" ? " · " + esc(tf) + " bars" : ""}</div>
     Sharpe <b>${s == null ? "–" : num(s / 100)}</b> · drawdown <b>${dd == null ? "–" : pct(dd / 1000)}</b>
-    <div class="muted">${st} · ${esc(SRC_LABEL[src] || src)}</div>${open ? '<div class="muted">Click to open</div>' : ""}`;
+    <div class="muted">${st} · ${esc(SRC_LABEL[src] || src)}</div>${netAllLinkText(i)}${open ? '<div class="muted">Click to open</div>' : ""}`;
 }
 
 function netAllDraw() {
@@ -856,6 +983,7 @@ function netAllDraw() {
   const vx0 = -NET.tx / k - 4, vy0 = -NET.ty / k - 4, vx1 = (W - NET.tx) / k + 4, vy1 = (H - NET.ty) / k + 4;
   const sz = Math.max(ALL_SP * 0.62, 1.3 / k), h = sz / 2;   // square dots, never smaller than ~1 screen pixel
   // three brightness bands by Sharpe; with a search, everything else is faded
+  netAllEdges(g, k, vx0, vy0, vx1, vy1, !!q);
   const band = (s) => (s == null || s < 50 ? 0 : s < 100 ? 1 : 2), alpha = q ? [0.06, 0.08, 0.1] : [0.28, 0.6, 1];
   const match = q ? (i) => c.name[i].toLowerCase().includes(q) : null, hits = [];
   for (const [kk, , v] of KINDS) {
@@ -883,7 +1011,7 @@ function netAllDraw() {
   }
   // island labels with counts, then hovered / searched names
   g.font = `600 ${12 / k}px Inter, system-ui, sans-serif`; g.textAlign = "center"; g.fillStyle = css("--muted");
-  for (const [kk, l] of KINDS) { if (!ALL.count[kk]) continue; const [cx, cy] = ALL.ctr[kk], r = ALL_SP * Math.sqrt(ALL.count[kk]);
+  for (const [kk, l] of KINDS) { if (!ALL.count[kk]) continue; const [cx, cy] = ALL.ctr[kk], r = ALL.irad[kk];
     g.fillText(`${l} (${ALL.count[kk].toLocaleString()})`, cx, cy - r - 8 / k); }
   g.fillStyle = css("--ink"); g.font = `600 ${11.5 / k}px Inter, system-ui, sans-serif`;
   const named = (ALL.hover >= 0 ? [ALL.hover] : []).concat(hits.slice(0, 12));

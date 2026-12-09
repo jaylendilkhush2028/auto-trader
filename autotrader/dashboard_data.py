@@ -305,7 +305,8 @@ def site() -> str:
     write_details(out, data["strategy_index"])   # also fills each row's shard id
     try:   # every tested idea (live + archive + MacBook) for the map's "Everything tested" view, loaded on demand
         from . import network_all
-        allt = network_all.build(_network_nodes(data), data.get("generated", ""))
+        allt = network_all.build(_network_nodes(data), data.get("generated", ""), details_dir=out / DETAILS_DIR,
+                                 skip={x["name"] for x in data["strategies"]} | {r[0] for r in data["strategy_index"]["rows"]})
         (out / "network_all.json").write_text(json.dumps(allt, separators=(",", ":")))
         if isinstance(data.get("network"), dict):
             data["network"]["all_total"] = allt["total"]
