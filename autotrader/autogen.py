@@ -121,7 +121,9 @@ def _mutate(t: dict, rng: random.Random, equity: list[str]) -> tuple[dict, list[
 
 
 def _intraday_ok(e: dict) -> bool:
-    """An intraday variation must run, stay within 1x and be flat at the close (if it says so) on random bars."""
+    """An intraday variation must run, stay within 1x, be flat at the close (if it says so) and not look ahead
+    (same weights with the last bars cut off) on random bars. 2026-12-09: a stretched momentum_last hold window
+    looked ahead; this check now catches that kind of variation before it is queued."""
     try:
         from . import intraday
         from .strategy import MarketData
@@ -129,6 +131,13 @@ def _intraday_ok(e: dict) -> bool:
         data = MarketData.from_bars(_smoke_intraday(tuple(s.symbols), s.timeframe))
         w = intraday.intraday_target(s, data)
         if (w.abs().sum(axis=1) > 1 + 1e-9).any():
+            return False
+        import numpy as np
+        cut = w.index[-max(10, len(w) // 7)]
+        trunc = MarketData(*(getattr(data, f).loc[:cut] for f in ("open", "high", "low", "close", "volume")))
+        part = intraday.intraday_target(s, trunc)
+        if not np.allclose(w.loc[:cut].iloc[:-1].values, part.iloc[:-1].values, equal_nan=True):
+            print(f"[autogen] dropped intraday variation of {e.get('rule')}: looks ahead")
             return False
         return not (s.flat_overnight and (w[intraday.last_bar_mask(w.index)].abs().sum(axis=1) > 0).any())
     except Exception as exc:  # a broken idea must never reach candidates/
