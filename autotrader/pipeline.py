@@ -80,7 +80,7 @@ def test_strategy(strategy, data: MarketData, regimes: pd.Series) -> dict:
                    "drawdown": dd.iloc[::step].round(4).tolist()},
         "yearly": {int(k): v for k, v in yearly.items()},
         "trades_recent": res.trades.tail(10 if not passed else 50).assign(entry=lambda d: d.entry.astype(str), exit=lambda d: d.exit.astype(str)).to_dict("records"),
-        "monte_carlo": mc if passed else {k: v for k, v in mc.items() if k != "fan"},
+        "monte_carlo": mc,  # always keep the fan: the dashboard draws it for every strategy
         "black_day": bd, "regime_perf": regime_perf,
     })
     reasons = ([f"Backtest: {r}" for r in bt_reasons] + [f"Monte Carlo: {r}" for r in mc.get("reasons", [])]
@@ -128,14 +128,14 @@ def run(retest_all: bool = False) -> dict:
     fwd = discover("forward_test")
     fwd_count = len(fwd)
     fwd_keys = {backlog.idea_key(s) for _, s in fwd}
-    for stage, strat in discover():
+    found = discover()
+    todo = [s for st, s in found if st == "candidates" or (retest_all and st != "candidates")]
+    results = _test_many(todo, data, regimes)  # all CPU cores (Jaylen, 2026-12-09: "get chugging")
+    for stage, strat in found:
         rec = _record(pipe, strat.name)
         rec["meta"] = strat.meta()
         if stage == "candidates" or (retest_all and stage != "candidates"):
-            try:
-                out = test_strategy(strat, data, regimes)
-            except Exception as exc:
-                out = {"passed": False, "reasons": [f"error during testing: {exc}"], "tests": {}}
+            out = results[strat.name]
             rec.update({k: v for k, v in out.items() if k != "passed"})
             rec["tested_at"] = state.now()
             summary["tested"].append(strat.name)
@@ -174,6 +174,10 @@ def run(retest_all: bool = False) -> dict:
                 summary["rejected"].append(strat.name)
         else:
             rec["stage"] = stage
+
+    # 1a) results saved between 2026-12-09 01:45 and 02:30 UTC dropped the Monte Carlo chart of rejects;
+    #     re-run a few hundred of them per run so every strategy page shows its chart again (verdicts unchanged)
+    summary["fan_backfill"] = _backfill_fans(pipe, data, regimes, found)
 
     # 1b) standing rule (Jaylen, 2026-12-08): everything already on paper or approved must also beat the
     #     market over its backtest; any that don't are pulled out
@@ -281,17 +285,60 @@ def run(retest_all: bool = False) -> dict:
         print(f"[network] skipped: {exc}")
         summary["network_proposals"] = []
     try:  # never run dry: generate new variations of tested ideas when the queue gets low
+        summary["random_blends"] = autogen.random_blends()
         summary["autogen"] = autogen.refill()
     except Exception as exc:
         print(f"[autogen] skipped: {exc}")
-        summary["autogen"] = []
+        summary["autogen"] = summary.get("autogen", [])
     pipe["backlog"] = backlog.sync(pipe)
     pipe["passes"] = backlog.passes(pipe)
     # minutes this run used (the continuous cycle keeps each UTC day inside research_queue.daily_minutes)
     pipe["runs"][-1]["minutes"] = round((time.time() - t0) / 60, 1)
     pipe["runs"][-1]["autogen"] = len(summary["autogen"])
+    pipe["runs"][-1]["random_blends"] = len(summary.get("random_blends", []))
     state.write(FILE, pipe)
     return summary
+
+
+def _backfill_fans(pipe: dict, data: MarketData, regimes: pd.Series, found: list, limit: int = 400) -> int:
+    todo = []
+    for stage, strat in found:
+        if stage != "rejected" or len(todo) >= limit:
+            continue
+        mc = state.read_result(strat.name).get("monte_carlo") or {}
+        if mc and "fan" not in mc:
+            todo.append(strat)
+    if todo:
+        _test_many(todo, data, regimes)  # rewrites state/results/<name>.json with the chart
+    return len(todo)
+
+
+_POOL_ARGS: tuple = ()
+
+
+def _test_one(i: int) -> dict:
+    strategies, data, regimes = _POOL_ARGS
+    try:
+        return test_strategy(strategies[i], data, regimes)
+    except Exception as exc:
+        return {"passed": False, "reasons": [f"error during testing: {exc}"], "tests": {}}
+
+
+def _test_many(strategies: list, data: MarketData, regimes: pd.Series) -> dict:
+    """Test strategies on every CPU core. Forked workers share the market data; each writes its own result
+    file and returns the summary. Falls back to one process where fork isn't available."""
+    import multiprocessing as mp
+    import os
+    global _POOL_ARGS
+    _POOL_ARGS = (strategies, data, regimes)
+    workers = int(os.environ.get("AUTOTRADER_WORKERS", 0)) or os.cpu_count() or 1
+    if workers > 1 and len(strategies) > 20 and "fork" in mp.get_all_start_methods():
+        with mp.get_context("fork").Pool(workers) as pool:
+            outs = pool.map(_test_one, range(len(strategies)), chunksize=8)
+    else:
+        outs = [_test_one(i) for i in range(len(strategies))]
+    _POOL_ARGS = ()
+    return {s.name: o for s, o in zip(strategies, outs)}
 
 
 def _slim(rec: dict) -> None:

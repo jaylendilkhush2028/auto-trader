@@ -221,7 +221,9 @@ function renderDetail() {
   lineChart($("#d-dd"), { dates: eq.dates, series: [{ name: "Drawdown", values: eq.drawdown || [], color: c1 }], fmt: (v) => pct(v, 0), zero: 1 });
   if (mc.fan) { const cap = DATA.config.capital, f = mc.fan, sc = (a) => a.map((v) => v * cap);
     lineChart($("#d-mc"), { dates: f.p50.map((_, j) => "step " + j), series: [{ name: "Median", values: sc(f.p50), color: c1 }], band: { lo: sc(f.p5), hi: sc(f.p95) } });
-  } else $("#d-mc").innerHTML = '<div class="empty">Runs after the first backtest.</div>';
+  } else $("#d-mc").innerHTML = mc.profitable_pct != null
+    ? '<div class="empty">The 1,000 runs were done (numbers on the right), but this test (Dec 9, 01:45-02:30 UTC) saved no chart. Charts are saved again from the next test.</div>'
+    : '<div class="empty">Runs after the first backtest.</div>';
   if (s.live_history?.length) lineChart($("#d-live"), { dates: s.live_history.map((h) => h.date), series: [{ name: "Sleeve equity", values: s.live_history.map((h) => h.equity), color: c1 }] });
 }
 

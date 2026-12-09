@@ -63,6 +63,7 @@ jobs:
         if: success()
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO_PRIVATE: ${{ github.event.repository.private }}
         run: |
           if python -m autotrader continue; then
             gh workflow run pipeline.yml --ref main -R "${{ github.repository }}"

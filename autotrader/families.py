@@ -738,6 +738,24 @@ def vol_regime(d, n=20, long_n=252, risk_on=("SPY",), risk_off=("IEF",), on="SPY
 
 
 @family
+def vix_term_structure(d, n=5, threshold=1.0, risk_on=("SPY",), risk_off=("IEF",), near="^VIX", far="^VIX3M"):
+    """Risk-on while the VIX curve is in contango: the n-day average of VIX / VIX3M is below `threshold`.
+    Backwardation (near-term fear above 3-month fear) marks the stress phases where stocks fall hardest."""
+    if near not in d.close.columns or far not in d.close.columns:
+        return _switch(d, pd.Series(False, index=d.close.index), risk_on, risk_off)
+    ratio = (d.close[near] / d.close[far]).rolling(n, min_periods=1).mean()
+    return _switch(d, (ratio < threshold) & ratio.notna(), risk_on, risk_off)
+
+
+@family
+def sma_switch(d, on="SPY", n=200, risk_on=("SSO",), risk_off=("SHY",)):
+    """Gayed & Bilello's leverage rotation: hold the (leveraged) risk-on ETF while `on` closes above its
+    n-day average, otherwise the safe ETF."""
+    c = d.close[on]
+    return _switch(d, (c > _sma(c, n)) & _sma(c, n).notna(), risk_on, risk_off)
+
+
+@family
 def trend_and_vol(d, trend=200, n=20, long_n=252, risk_on=("SPY",), risk_off=("IEF",), on="SPY"):
     c = d.close[on]
     rv = _vol(d.close[on], n)

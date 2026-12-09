@@ -131,7 +131,10 @@ def should_continue(pipe: dict) -> tuple[bool, str]:
     """Whether the pipeline should immediately start another batch (see research_queue in settings)."""
     cfg = settings().get("research_queue", {})
     target = cfg.get("target_passes", 10)
-    max_runs = cfg.get("max_chained_runs_per_day", 12)
+    import os
+    # public repos get unlimited free Actions minutes, so the minutes guard only applies to private ones
+    public = os.environ.get("REPO_PRIVATE", "").lower() == "false"
+    max_runs = cfg.get("max_chained_runs_per_day_public", 200) if public else cfg.get("max_chained_runs_per_day", 12)
     p = passes(pipe)
     counted = p["clean"] + (p["luck_flagged"] if cfg.get("count_luck_flagged", False) else [])
     if target and len(counted) >= target:
@@ -144,7 +147,7 @@ def should_continue(pipe: dict) -> tuple[bool, str]:
     runs_today = sum(1 for r in pipe.get("runs", []) if str(r.get("at", "")).startswith(today))
     if runs_today >= max_runs:
         return False, f"daily cap of {max_runs} runs reached (protects free Actions minutes); resumes tomorrow"
-    budget = cfg.get("daily_minutes", 0)
+    budget = 0 if public else cfg.get("daily_minutes", 0)
     overhead = cfg.get("run_overhead_minutes", 4)
     used = sum((r.get("minutes") or 0) + overhead for r in pipe.get("runs", []) if str(r.get("at", "")).startswith(today))
     if budget and used >= budget:

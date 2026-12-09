@@ -91,6 +91,8 @@ SRC = {
     "xs_ma_distance": ("Avramov, Kaplanski & Subrahmanyam, 'Moving Average Distance as a Predictor of Equity Returns' (Rev. Financial Economics 2021)", "https://ideas.repec.org/a/wly/revfec/v39y2021i2p127-145.html"),
     "xs_low_max": ("Bali, Cakici & Whitelaw, 'Maxing Out: Stocks as Lotteries and the Cross-Section of Expected Returns' (JFE 2011)", "https://econpapers.repec.org/RePEc:eee:jfinec:v:99:y:2011:i:2:p:427-446"),
     "cross_asset_tsmom": ("Pitkajarvi, Suominen & Vaittinen, 'Cross-asset signals and time series momentum' (JFE 2020)", "https://research.vu.nl/en/publications/cross-asset-signals-and-time-series-momentum/"),
+    "vix_term_structure": ("Fassas & Hourvouliades, 'VIX Futures as a Market Timing Indicator' (J. Risk Financial Mgmt 2019)", "https://ideas.repec.org/a/gam/jjrfmx/v12y2019i3p113-d244838.html"),
+    "sma_switch": ("Gayed & Bilello, 'Leverage for the Long Run' (Dow Award 2016)", "https://www.cxoadvisory.com/volatility-effects/leveraging-the-u-s-stock-market-based-on-sma-rules/"),
 }
 WHY = {  # one-line economic reason per family
     "trend": "investors under-react to news, then herd, so trends persist for months",
@@ -423,7 +425,7 @@ def gadd(family, name, summary, params, symbols, trade=None, prio=GRID_PRIO, ove
     e = {"name": "g_" + name.lower().replace(".", "p"), "family": family, "core_idea": family, "symbols": syms,
          **({"trade_symbols": traded} if trade else {}), "params": params, "overlays": list(overlays),
          "summary": summary, "why": WHY[KIND[family]], "source": src, "url": url,
-         "priority": LEV_PRIO if lev > 1 else prio, "grid": True}
+         "priority": LEV_PRIO if lev > 1 and prio == GRID_PRIO else prio, "grid": True}
     if lev > 1:
         e["leverage"] = lev
     entries.append(e)
@@ -652,6 +654,20 @@ for sym in ["SPY", "QQQ", "XLK", "SMH", "IWM"]:
             for dr in (0.03, 0.05, 0.08):
                 gadd("pullback_in_trend", f"pb_{sym}_{n}_{dr}_{tr}", f"Buy a {dr:.0%} pullback of {sym} from its {n}-day high, sell at a new high",
                      {"n": n, "drop": dr, "trend": tr}, [sym])
+
+# (e) added 2026-12-09 overnight research: VIX term-structure timing and Gayed-Bilello leverage rotation
+for ro in [["SPY"], ["QQQ"], ["XLK"], ["SSO"], ["QLD"], ["UPRO"], ["TQQQ"]]:
+    for rf in (["IEF"], ["SHY"], ["TLT"], ["GLD"]):
+        for n in (1, 3, 5, 10, 20):
+            for thr in (0.9, 0.95, 1.0):
+                gadd("vix_term_structure", f"vixts_{ro[0]}_{rf[0]}_{n}_{thr}",
+                     f"Hold {ro[0]} while the {n}-day average of VIX/VIX3M is below {thr} (VIX curve in contango), else {rf[0]}",
+                     {"n": n, "threshold": thr, "risk_on": ro, "risk_off": rf}, ["^VIX", "^VIX3M"] + ro + rf, ro + rf, prio=0)
+        for on in ("SPY", "QQQ"):
+            for n in (50, 100, 150, 200, 250):
+                gadd("sma_switch", f"lrs_{on}_{n}_{ro[0]}_{rf[0]}",
+                     f"Hold {ro[0]} while {on} closes above its {n}-day average, else {rf[0]} (leverage rotation)",
+                     {"on": on, "n": n, "risk_on": ro, "risk_off": rf}, [on] + ro + rf, ro + rf, prio=0)
 
 
 def main(limit: int = 1000):
