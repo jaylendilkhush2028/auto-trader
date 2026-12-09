@@ -6,7 +6,10 @@ const num = (x, d = 2) => (x == null || isNaN(x) ? "–" : Number(x).toFixed(d))
 const usd = (x) => (x == null || isNaN(x) ? "–" : Number(x).toLocaleString(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 0 }));
 const cls = (x) => (x > 0 ? "pos" : x < 0 ? "neg" : "");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const css = (v) => getComputedStyle(document.body).getPropertyValue(v).trim();
+// colour lookups are cached: getComputedStyle per dot per frame was the main reason the map used so much CPU
+const CSS = new Map();
+const css = (v) => { let c = CSS.get(v); if (c === undefined) { c = getComputedStyle(document.body).getPropertyValue(v).trim(); CSS.set(v, c); } return c; };
+try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { CSS.clear(); if (DATA) render(); }); } catch (e) {}
 let DATA = null, SEL = null;
 const UI = { q: "", filter: "all", sort: "sharpe", dir: -1, page: 0 };
 const PAGE = 25;
@@ -165,7 +168,10 @@ function withDetail(s) {
 function renderDetail() {
   const el = $("#detail"), s0 = SEL ? findStrategy(SEL) : null;
   if (!s0 && CMP_OPEN) return;
-  if (!s0) { el.classList.add("hidden"); document.body.classList.remove("modal-open"); return; }
+  if (!s0) { el.classList.add("hidden"); document.body.classList.remove("modal-open");
+    // a strategy only the full list knows (archived / MacBook): fetch the list once, then open it
+    if (SEL && !ALL.cols && !ALL.loading && !window.DASHBOARD_DATA) allLoad().catch(() => {});
+    return; }
   const s = withDetail(s0), dstate = s.details ? DETAIL.get(s.name) : null;
   el.classList.remove("hidden"); document.body.classList.add("modal-open");
   const b = s.backtest || {}, mc = s.monte_carlo || {}, bd = s.black_day || {}, th = DATA.config.thresholds, fw = s.forward || {}, lv = s.live || fw.live || {};
@@ -297,6 +303,7 @@ function markSel() { document.querySelectorAll("[data-name]").forEach((e) => e.c
 
 // ---- render ---------------------------------------------------------------
 function render() {
+  CSS.clear();
   const d = DATA, acct = d.account?.account || {}, kill = d.kill || {}, mt = d.multiple_testing || {};
   const S = d.strategies || [];
   const reg = d.account?.regime?.regime || "unknown";
@@ -382,15 +389,19 @@ function renderScatter(T) {
   const pts = T.filter((s) => s.backtest && s.backtest.sharpe != null && s.backtest.max_drawdown != null);
   const cPass = css("--dot-pass"), cLuck = css("--dot-luck"), cDot = css("--dot");
   // every other tested idea (archive + MacBook + pipeline records without a strategy file), from network_all.json
-  const have = new Set(pts.map((s) => s.name)), ex = [];
+  // Until the full list is asked for, the other ~150k ideas come as a small density grid built with the site
+  // (dashboard.json -> scatter_bins), so opening the page doesn't download and draw every dot.
+  const have = new Set(pts.map((s) => s.name)), ex = [], SB = !ALL.cols && DATA.scatter_bins && DATA.scatter_bins.n ? DATA.scatter_bins : null;
   if (ALL.cols) { const c = ALL.cols; for (let i = 0; i < ALL.n; i++) if (c.sharpe[i] != null && c.dd[i] != null && !have.has(c.name[i])) ex.push(i); }
-  const exPass = ex.filter((i) => ALL.cols.st[i]).length;
-  $("#sc-legend").innerHTML = `<span><i class="dot" style="background:${cDot}"></i>Failed (${(pts.filter((s) => !passedAll(s)).length + ex.length - exPass).toLocaleString()})</span>` +
+  const exPass = SB ? SB.passed.length : ex.filter((i) => ALL.cols.st[i]).length, exN = SB ? SB.n : ex.length;
+  $("#sc-legend").innerHTML = `<span><i class="dot" style="background:${cDot}"></i>Failed (${(pts.filter((s) => !passedAll(s)).length + exN - exPass).toLocaleString()})</span>` +
     (exPass ? `<span><i class="dot" style="background:transparent;border:2px solid ${cPass}"></i>Passed elsewhere, waiting for the cloud re-test (${exPass.toLocaleString()})</span>` : "") +
     `<span><i class="dot" style="background:${cPass}"></i>Passed (${pts.filter((s) => passedAll(s) && !s.luck_flag).length})</span>` +
     `<span><i class="dot" style="background:${cLuck}"></i>Passed with luck warning (${pts.filter((s) => passedAll(s) && s.luck_flag).length})</span>` +
-    `<span><i class="dot" style="background:${css("--zone")};border:1px solid ${css("--accent")}"></i>Pass zone</span>`;
-  if (!pts.length) { el.innerHTML = '<div class="empty">Shows up after the first batch is tested.</div>'; return; }
+    `<span><i class="dot" style="background:${css("--zone")};border:1px solid ${css("--accent")}"></i>Pass zone</span>` +
+    (SB ? `<span class="muted">Darker squares = more strategies in that spot. <button type="button" class="btn sm" id="sc-every">Show every dot</button></span>` : "");
+  if (SB) $("#sc-every").onclick = (e) => { e.target.disabled = true; e.target.textContent = "Loading…"; allLoad().catch(() => { e.target.disabled = false; e.target.textContent = "Couldn't load, try again"; }); };
+  if (!pts.length && !ex.length && !SB) { el.innerHTML = '<div class="empty">Shows up after the first batch is tested.</div>'; return; }
   const W = el.clientWidth || 800, H = el.clientHeight || 420, narrow = W < 520, m = { l: 46, r: 14, t: 10, b: 40 };
   const xMax = 0.6, yMin = -1, yMax = 2;
   const X = (dd) => m.l + Math.min(Math.abs(dd), xMax) / xMax * (W - m.l - m.r);
@@ -406,12 +417,29 @@ function renderScatter(T) {
     return `<circle cx="${X(s.backtest.max_drawdown).toFixed(1)}" cy="${Y(s.backtest.sharpe).toFixed(1)}" r="${p ? 5.5 : 3.5}" fill="${c}" ${p ? `stroke="${css("--bg")}" stroke-width="2"` : 'fill-opacity=".85"'}/>`; }).join("");
   g += `<circle id="sc-hl" r="9" fill="none" stroke="${css("--ink")}" stroke-width="2" visibility="hidden"/>`;
   g += `<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent" style="cursor:pointer"/>`;
-  el.innerHTML = (ex.length ? `<canvas class="sc-all" width="${Math.round(W * (devicePixelRatio || 1))}" height="${Math.round(H * (devicePixelRatio || 1))}"></canvas>` : "") +
+  el.innerHTML = (ex.length || SB ? `<canvas class="sc-all" width="${Math.round(W * (devicePixelRatio || 1))}" height="${Math.round(H * (devicePixelRatio || 1))}"></canvas>` : "") +
     `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sharpe ratio against drawdown for ${(pts.length + ex.length).toLocaleString()} strategies">${g}</svg>`;
   const svg = el.querySelector("svg"), hl = svg.querySelector("#sc-hl");
   const xy = pts.map((s) => [X(s.backtest.max_drawdown), Y(s.backtest.sharpe), s]);
   // the extra dots go on a canvas under the chart (100k+ SVG circles would freeze the page); a grid finds the nearest
-  const grid = new Map();
+  const grid = new Map(), gk = (gx, gy) => (gx + 4096) * 8192 + gy + 4096;
+  let cellAt = null;
+  if (SB) {   // density squares + rings for the few that passed elsewhere
+    const cv = el.querySelector("canvas"), g2 = cv.getContext("2d"), dpr = devicePixelRatio || 1;
+    g2.setTransform(dpr, 0, 0, dpr, 0, 0); g2.beginPath(); g2.rect(m.l, m.t, W - m.l - m.r, H - m.t - m.b); g2.clip();
+    const dx = SB.dd_max / SB.x, dy = (SB.sh_max - SB.sh_min) / SB.y, top = Math.log1p(Math.max(1, ...SB.cells.map((c) => c[2])));
+    const box = (xi, yi) => { const x0 = X(xi * dx), x1 = X((xi + 1) * dx), y1 = Y(SB.sh_min + yi * dy), y0 = Y(SB.sh_min + (yi + 1) * dy); return [x0, y0, x1 - x0, y1 - y0]; };
+    g2.fillStyle = cDot;
+    for (const [xi, yi, n] of SB.cells) { const [x, y, w, h] = box(xi, yi); g2.globalAlpha = 0.1 + 0.75 * Math.log1p(n) / top; g2.fillRect(x, y, w + 0.4, h + 0.4); }
+    g2.globalAlpha = 1; g2.strokeStyle = cPass; g2.lineWidth = 1.6;
+    for (const [nm, sh, dd] of SB.passed) { const x = X(dd), y = Y(sh); g2.beginPath(); g2.arc(x, y, 3.5, 0, 7); g2.stroke();
+      const k = gk((x / 8) | 0, (y / 8) | 0); (grid.get(k) || grid.set(k, []).get(k)).push([x, y, nm, sh, dd]); }
+    const cells = new Map(SB.cells.map((c) => [c[0] * 10000 + c[1], c[2]]));
+    cellAt = (px, py) => { const dd = (px - m.l) / (W - m.l - m.r) * xMax, sh = yMax - (py - m.t) / (H - m.t - m.b) * (yMax - yMin);
+      if (dd < 0 || dd > xMax || sh < yMin || sh > yMax) return null;
+      const xi = Math.min(SB.x - 1, Math.floor(dd / dx)), yi = Math.min(SB.y - 1, Math.floor((sh - SB.sh_min) / dy)), n = cells.get(xi * 10000 + yi);
+      return n ? { n, dd0: xi * dx, dd1: (xi + 1) * dx, sh0: SB.sh_min + yi * dy, sh1: SB.sh_min + (yi + 1) * dy } : null; };
+  }
   if (ex.length) {
     const cv = el.querySelector("canvas"), g2 = cv.getContext("2d"), dpr = devicePixelRatio || 1, c = ALL.cols;
     g2.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -421,23 +449,29 @@ function renderScatter(T) {
     const ok = [];
     for (const i of ex) { const x = X(c.dd[i] / 1000), y = Y(c.sharpe[i] / 100); if (c.st[i]) { ok.push([x, y]); }
       else g2.rect(x - 1.3, y - 1.3, 2.6, 2.6);
-      const k = ((x / 8) | 0) + "," + ((y / 8) | 0); (grid.get(k) || grid.set(k, []).get(k)).push([x, y, i]); }
+      const k = gk((x / 8) | 0, (y / 8) | 0); (grid.get(k) || grid.set(k, []).get(k)).push([x, y, i]); }
     g2.fill(); g2.globalAlpha = 1; g2.strokeStyle = cPass; g2.lineWidth = 1.6;
     for (const [x, y] of ok) { g2.beginPath(); g2.arc(x, y, 3.5, 0, 7); g2.stroke(); }
   }
   const near = (e) => { const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * (W / r.width), py = (e.clientY - r.top) * (H / r.height);
     let best = null, bd = 400; for (const p of xy) { const dd = (p[0] - px) ** 2 + (p[1] - py) ** 2; if (dd < bd) { bd = dd; best = p; } }
     if (!best || bd > 16) { const gx = (px / 8) | 0, gy = (py / 8) | 0; let b2 = null, d2 = 64;
-      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const q of grid.get((gx + a) + "," + (gy + b)) || []) {
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const q of grid.get(gk(gx + a, gy + b)) || []) {
         const dd = (q[0] - px) ** 2 + (q[1] - py) ** 2; if (dd < d2) { d2 = dd; b2 = q; } }
-      if (b2 && (!best || d2 < bd)) { const s = allStub(ALL.cols.name[b2[2]]); best = [b2[0], b2[1], s]; } }
+      if (b2 && (!best || d2 < bd)) { const s = SB ? { name: b2[2], extra: true, status: "passed", tests: { backtest: true, monte_carlo: true, black_day: true },
+        meta: { family: "" }, backtest: { sharpe: b2[3], max_drawdown: b2[4] } } : allStub(ALL.cols.name[b2[2]]); best = [b2[0], b2[1], s]; } }
     return best; };
-  svg.onmousemove = (e) => { const p = near(e); if (!p) { hl.setAttribute("visibility", "hidden"); hideTip(); return; }
+  const svgPt = (e) => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) * (W / r.width), (e.clientY - r.top) * (H / r.height)]; };
+  svg.onmousemove = (e) => { const p = near(e); if (!p) { hl.setAttribute("visibility", "hidden");
+      const c = cellAt && cellAt(...svgPt(e));
+      if (c) showTip(`<b>${c.n.toLocaleString()} tested ${c.n === 1 ? "strategy" : "strategies"} here</b><div class="muted">Sharpe ${num(c.sh0)} to ${num(c.sh1)} · drawdown ${pct(c.dd0)} to ${pct(c.dd1)}</div><div class="muted">Click to load every dot</div>`, e.clientX, e.clientY);
+      else hideTip(); return; }
     hl.setAttribute("cx", p[0]); hl.setAttribute("cy", p[1]); hl.setAttribute("visibility", "visible");
     const s = p[2]; showTip(`<b>${esc(s.name)}</b><div class="muted">${s.extra ? (passedAll(s) ? "Passed (re-test pending)" : "Rejected") + " · " + esc((s.meta.family || "").replace(/_/g, " ")) : passedAll(s) ? "Passed all three tests" : esc((s.reasons || [])[0] || "Rejected")}</div>
       Sharpe <b>${num(s.backtest.sharpe)}</b> · drawdown <b>${pct(s.backtest.max_drawdown)}</b>${s.extra ? "" : ` · CAGR <b>${pct(s.backtest.cagr)}</b>`}<div class="muted">Click to open</div>`, e.clientX, e.clientY); };
   svg.onmouseleave = () => { hl.setAttribute("visibility", "hidden"); hideTip(); };
-  svg.onclick = (e) => { const p = near(e); if (p) { hideTip(); openStrategy(p[2].name); } };
+  svg.onclick = (e) => { const p = near(e); if (p) { hideTip(); openStrategy(p[2].name); return; }
+    if (cellAt && cellAt(...svgPt(e))) { hideTip(); const b = $("#sc-every"); if (b) b.click(); } };
 }
 
 // ---- explorer -------------------------------------------------------------
@@ -524,10 +558,9 @@ const load = (u) => fetch(u, { cache: "no-store" }).then((r) => { if (!r.ok) thr
 let SRC = "../state/dashboard.json";
 (window.DASHBOARD_DATA ? Promise.resolve(window.DASHBOARD_DATA) : load(SRC).catch(() => load((SRC = "dashboard.json"))))
   .then((d) => { DATA = inflate(d); const h = decodeURIComponent((location.hash.match(/strategy=([^&]+)/) || [])[1] || ""); if (h) SEL = h; render(); showView();
-    if (!window.DASHBOARD_DATA) setTimeout(() => allLoad().catch(() => {}), 300);
     // Hosted / served copies pick up new data on their own every 5 minutes (snapshots stay fixed).
     if (!window.DASHBOARD_DATA) setInterval(() => { if (document.hidden) return;
-      load(SRC).then((n) => { if (n.generated !== DATA.generated) { DATA = inflate(n); DETAIL.clear(); SHARDS.clear(); ALL_STUB.clear(); render(); allLoad().catch(() => {}); } }).catch(() => {}); }, 5 * 60 * 1000); })
+      load(SRC).then((n) => { if (n.generated !== DATA.generated) { DATA = inflate(n); DETAIL.clear(); SHARDS.clear(); ALL_STUB.clear(); render(); if (ALL.cols) allLoad().catch(() => {}); } }).catch(() => {}); }, 5 * 60 * 1000); })
   .catch((e) => { $("#finding").textContent = "Couldn't load the results"; $("#finding-sub").textContent = `state/dashboard.json didn't load (${e.message}). Run python -m autotrader pipeline first.`; });
 
 // ---- strategy network ---------------------------------------------------------
@@ -607,23 +640,23 @@ function netSetup(el) {
   const world = (x, y) => [(x - NET.tx) / NET.k, (y - NET.ty) / NET.k];
   cv.addEventListener("pointerdown", (e) => {
     const [x, y] = pt(e), n = NET.view === "every" ? null : netPick(x, y);
-    NET.fit = false; NET.anim = null; moved = false; cv.setPointerCapture(e.pointerId); hideTip();
+    NET.fit = false; NET.anim = null; moved = false; NET.sparkUntil = performance.now() + 8000; if (NET.view !== "every") netLoop(); cv.setPointerCapture(e.pointerId); hideTip();
     if (n) { const p = NET.pos.get(n.id), [wx, wy] = world(x, y); drag = { node: n, x, y, ox: p.x - wx, oy: p.y - wy }; NET.hover = n; NET.held = n; }
     else drag = { pan: true, x, y, tx: NET.tx, ty: NET.ty };
   });
   cv.addEventListener("pointermove", (e) => {
     const [x, y] = pt(e);
     if (drag) { const dx = x - drag.x, dy = y - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) { moved = true; cv.classList.add("dragging"); }
-      if (drag.pan) { NET.tx = drag.tx + dx; NET.ty = drag.ty + dy; netDraw(); return; }
+      if (drag.pan) { NET.tx = drag.tx + dx; NET.ty = drag.ty + dy; netDrawSoon(); return; }
       if (!moved) return;
       // hold-and-move: the dot follows the pointer and stays pinned; its links pull the connected dots along
       const p = NET.pos.get(drag.node.id), [wx, wy] = world(x, y);
       p.x = p.fx = wx + drag.ox; p.y = p.fy = wy + drag.oy; p.vx = p.vy = 0;
       NET.pinned.add(drag.node.id); NET.alpha = Math.max(NET.alpha, 0.3); netResetBtn(); netLoop(); return; }
-    if (NET.view === "every") { const i = netAllPick(x, y); if (i !== ALL.hover) { ALL.hover = i; netDraw(); }
+    if (NET.view === "every") { const i = netAllPick(x, y); if (i !== ALL.hover) { ALL.hover = i; netDrawSoon(); }
       cv.classList.toggle("over-dot", i >= 0); if (i >= 0) showTip(netAllTip(i), e.clientX, e.clientY); else hideTip(); return; }
     const n = netPick(x, y);
-    if (n !== NET.hover) { NET.hover = n; netDraw(); }
+    if (n !== NET.hover) { NET.hover = n; netDrawSoon(); }
     cv.classList.toggle("over-dot", !!n);
     if (n) {
       const s = netSharpe(n), links = NET.adj.get(n.id)?.size || 0;
@@ -681,7 +714,7 @@ function netLayout() {
   NET.nodes.forEach((n) => { if (!NET.pos.has(n.id)) { const c = NET.centers[kindOf(n)], h = netHash(n.id);
     // seeded by the name, so the starting map (and "Reset layout") looks the same on every visit
     NET.pos.set(n.id, { x: c[0] + ((h % 1000) / 1000 - 0.5) * 60, y: c[1] + ((((h / 1000) | 0) % 1000) / 1000 - 0.5) * 60, vx: 0, vy: 0 }); } });
-  NET.alpha = 1; NET.fit = true;
+  NET.alpha = 1; NET.fit = true; NET.sparkUntil = performance.now() + 8000;
   netLoop();
 }
 
@@ -735,7 +768,7 @@ function netLoop() {
       NET.home = new Map(NET.nodes.map((n) => { const p = NET.pos.get(n.id); return [n.id, [p.x, p.y]]; })); NET.homeKey = NET.key; }
     if (NET.fit) netFit();
     netDraw();
-    const sparks = !REDUCED && NET.show.proposed && NET.edges.some((e) => e.type === "proposed");
+    const sparks = !REDUCED && NET.show.proposed && performance.now() < (NET.sparkUntil || 0) && !document.hidden && NET.edges.some((e) => e.type === "proposed");
     if (NET.alpha > 0.02 || sparks || NET.anim) NET.raf = requestAnimationFrame(step);
   };
   NET.raf = requestAnimationFrame(step);
@@ -749,6 +782,9 @@ function netPick(x, y) {   // nearest dot in screen pixels
   return best;
 }
 
+// at most one repaint per frame, however fast the mouse moves
+let NET_DRAW_RAF = 0;
+function netDrawSoon() { if (!NET_DRAW_RAF) NET_DRAW_RAF = requestAnimationFrame(() => { NET_DRAW_RAF = 0; netDraw(); }); }
 function netDraw() {
   if (NET.view === "every") return netAllDraw();
   const cv = $("#net-canvas"); if (!cv || !NET.nodes.length) return;
@@ -856,6 +892,17 @@ function allStub(name) {
 }
 const findStrategy = (name) => DATA.strategies.find((x) => x.name === name) || allStub(name);
 
+const allKey = (gx, gy) => (gx + 1048576) * 2097152 + gy + 1048576;
+const allBand = (s) => (s == null || s < 50 ? 0 : s < 100 ? 1 : 2);
+// counting sort: ids 0..n-1 grouped by key(i) in 0..m-1 -> { ids, off } (group j = ids[off[j]] .. ids[off[j+1]-1])
+function bucket(n, m, key) {
+  const k = new Int32Array(n), off = new Int32Array(m + 1);
+  for (let i = 0; i < n; i++) { k[i] = key(i); off[k[i] + 1]++; }
+  for (let j = 0; j < m; j++) off[j + 1] += off[j];
+  const ids = new Int32Array(n), at = off.slice(0, m);
+  for (let i = 0; i < n; i++) ids[at[k[i]]++] = i;
+  return { ids, off };
+}
 function netAllPrep(d) {
   const c = d.cols, n = c.name.length, L = d.lookup;
   const kind = new Array(n), x = new Float32Array(n), y = new Float32Array(n);
@@ -882,7 +929,7 @@ function netAllPrep(d) {
   for (let i = 0; i < n; i++) {
     x[i] = ctr[kind[i]][0] + lx[i]; y[i] = ctr[kind[i]][1] + ly[i];
     x0 = Math.min(x0, x[i]); y0 = Math.min(y0, y[i]); x1 = Math.max(x1, x[i]); y1 = Math.max(y1, y[i]);
-    const g = Math.floor(x[i] / ALL_CELL) + "," + Math.floor(y[i] / ALL_CELL); (grid.get(g) || grid.set(g, []).get(g)).push(i);
+    const g = allKey(Math.floor(x[i] / ALL_CELL), Math.floor(y[i] / ALL_CELL)); (grid.get(g) || grid.set(g, []).get(g)).push(i);
   }
   // 3) links: each variation hangs off a better one in its group (a tree, 3 per branch), plus bred-from and blended-with
   const es = [], et = [], ety = [];
@@ -890,7 +937,12 @@ function netAllPrep(d) {
   if (c.p) for (let i = 0; i < n; i++) { if (c.p[i] >= 0 && G[c.p[i]] !== G[i]) { es.push(c.p[i]); et.push(i); ety.push(1); }
     if (c.b && c.b[i] >= 0) { es.push(c.b[i]); et.push(i); ety.push(2); } }
   const E = { s: Int32Array.from(es), t: Int32Array.from(et), ty: Uint8Array.from(ety) };
-  Object.assign(ALL, { E, irad, rank, cols: c, lookup: L, n, x, y, kind, count, ctr, grid, b: [x0, y0, x1, y1], by: d.by_source || {}, hover: -1 });
+  // drawing order, prepared once: dots grouped by (kind, Sharpe band), links by (variation per kind | bred | blend),
+  // so a redraw walks each group once instead of scanning all ~150k rows 30+ times
+  const kix = new Map(KINDS.map((q, j) => [q[0], j])), nk = KINDS.length;
+  E.bk = bucket(E.s.length, nk + 2, (e) => (E.ty[e] ? nk - 1 + E.ty[e] : kix.get(kind[E.t[e]])));
+  const D = bucket(n, nk * 3, (i) => kix.get(kind[i]) * 3 + allBand(c.sharpe[i]));
+  Object.assign(ALL, { E, D, base: null, baseKey: "", passIdx: null, irad, rank, cols: c, lookup: L, n, x, y, kind, count, ctr, grid, b: [x0, y0, x1, y1], by: d.by_source || {}, hover: -1 });
 }
 
 function netAllReady(net) {
@@ -914,7 +966,7 @@ function netAllPick(sx, sy) {
   const lim = Math.max(ALL_SP * 0.7, 6 / NET.k); let best = -1, bd = lim * lim;
   const reach = Math.ceil(lim / ALL_CELL);
   for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
-    const L = ALL.grid.get((gx + i) + "," + (gy + j)); if (!L) continue;
+    const L = ALL.grid.get(allKey(gx + i, gy + j)); if (!L) continue;
     for (const k of L) { const d = (ALL.x[k] - wx) ** 2 + (ALL.y[k] - wy) ** 2; if (d < bd) { bd = d; best = k; } } }
   return best;
 }
@@ -922,7 +974,7 @@ function netAllPick(sx, sy) {
 const ALL_EDGES = [["variant", "Variation of", "--k0"], ["lineage", "Bred from", "--ink"], ["blend", "Blended with", "--k5"]];
 const ALL_SHOW = [true, true, true];
 function netAllEdges(g, k, vx0, vy0, vx1, vy1, faint) {
-  const E = ALL.E, X = ALL.x, Y = ALL.y, hv = ALL.hover, L = NET.lw; if (!E) return;
+  const E = ALL.E, X = ALL.x, Y = ALL.y, L = NET.lw; if (!E) return;
   const out = (a, b) => (X[a] < vx0 && X[b] < vx0) || (X[a] > vx1 && X[b] > vx1) || (Y[a] < vy0 && Y[b] < vy0) || (Y[a] > vy1 && Y[b] > vy1);
   // lines shorter than ~3 screen pixels are invisible anyway; past a budget, draw an even sample so a zoomed-out
   // view stays smooth (zoom in and every line is drawn)
@@ -932,25 +984,23 @@ function netAllEdges(g, k, vx0, vy0, vx1, vy1, faint) {
   const step = Math.max(1, Math.ceil(vis / 8000)); let seen = 0;
   for (let e = 0; e < E.s.length; e++) if (ok[e] && E.ty[e] !== 2 && (seen++ % step)) ok[e] = 0;   // blends are few: keep all
   ALL.sampled = step > 1;
-  const inView = (a, b, e) => ok[e] === 1;
-  const col = Object.fromEntries(KINDS.map(([kk, , v]) => [kk, css(v)]));
+  const nk = KINDS.length, { ids, off } = E.bk;
+  const path = (j) => { g.beginPath(); for (let q = off[j]; q < off[j + 1]; q++) { const e = ids[q]; if (!ok[e]) continue;
+    const a = E.s[e], b = E.t[e]; g.moveTo(X[a], Y[a]); g.lineTo(X[b], Y[b]); } g.stroke(); };
   // variations: coloured like their island; thin, so the dots stay readable
-  if (ALL_SHOW[0]) for (const [kk] of KINDS) { if (!ALL.count[kk]) continue;
-    g.strokeStyle = col[kk]; g.globalAlpha = faint ? 0.04 : Math.min(0.9, 0.22 * L); g.lineWidth = Math.max(0.5 / k, ALL_SP * 0.12) * L; g.beginPath();
-    for (let e = 0; e < E.s.length; e++) { if (E.ty[e] || ALL.kind[E.t[e]] !== kk) continue; const a = E.s[e], b = E.t[e]; if (!inView(a, b, e)) continue;
-      g.moveTo(X[a], Y[a]); g.lineTo(X[b], Y[b]); }
-    g.stroke(); }
+  if (ALL_SHOW[0]) KINDS.forEach(([kk, , v], j) => { if (!ALL.count[kk] || off[j] === off[j + 1]) return;
+    g.strokeStyle = css(v); g.globalAlpha = faint ? 0.04 : Math.min(0.9, 0.22 * L); g.lineWidth = Math.max(0.5 / k, ALL_SP * 0.12) * L; path(j); });
   for (const ty of [1, 2]) { if (!ALL_SHOW[ty]) continue;
-    g.strokeStyle = css(ALL_EDGES[ty][2]); g.globalAlpha = faint ? 0.04 : Math.min(0.9, (ty === 1 ? 0.09 : 0.5) * L); g.lineWidth = (ty === 1 ? 0.8 : 1.4) * L / k; g.beginPath();
-    for (let e = 0; e < E.s.length; e++) { if (E.ty[e] !== ty) continue; const a = E.s[e], b = E.t[e]; if (!inView(a, b, e)) continue;
-      g.moveTo(X[a], Y[a]); g.lineTo(X[b], Y[b]); }
-    g.stroke(); }
-  if (hv >= 0) {   // the hovered dot's own links, bold
-    g.globalAlpha = 1; g.strokeStyle = css("--ink"); g.lineWidth = 2 * L / k; g.beginPath(); ALL.hlinks = 0;
-    for (let e = 0; e < E.s.length; e++) { if ((E.s[e] !== hv && E.t[e] !== hv) || !ALL_SHOW[E.ty[e]]) continue; ALL.hlinks++;
-      g.moveTo(X[E.s[e]], Y[E.s[e]]); g.lineTo(X[E.t[e]], Y[E.t[e]]); }
-    g.stroke(); }
+    g.strokeStyle = css(ALL_EDGES[ty][2]); g.globalAlpha = faint ? 0.04 : Math.min(0.9, (ty === 1 ? 0.09 : 0.5) * L); g.lineWidth = (ty === 1 ? 0.8 : 1.4) * L / k;
+    path(nk - 1 + ty); }
   g.globalAlpha = 1;
+}
+function netAllHoverLinks(g, k) {   // the hovered dot's own links, bold
+  const E = ALL.E, X = ALL.x, Y = ALL.y, hv = ALL.hover; if (!E || hv < 0) return;
+  g.globalAlpha = 1; g.strokeStyle = css("--ink"); g.lineWidth = 2 * NET.lw / k; g.beginPath(); ALL.hlinks = 0;
+  for (let e = 0; e < E.s.length; e++) { if ((E.s[e] !== hv && E.t[e] !== hv) || !ALL_SHOW[E.ty[e]]) continue; ALL.hlinks++;
+    g.moveTo(X[E.s[e]], Y[E.s[e]]); g.lineTo(X[E.t[e]], Y[E.t[e]]); }
+  g.stroke();
 }
 
 function netAllLinkText(i) {
@@ -977,6 +1027,23 @@ function netAllDraw() {
   const W = cv.clientWidth, H = cv.clientHeight, dpr = window.devicePixelRatio || 1;
   if (W < 50 || H < 50 || !(NET.k > 0)) return;
   if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const g = cv.getContext("2d"), k = NET.k, c = ALL.cols, X = ALL.x, Y = ALL.y;
+  // everything but the hovered dot is drawn once per view (pan / zoom / search / settings) into a cached layer,
+  // so moving the mouse over 150k dots only repaints the highlight
+  const key = [W, H, dpr, k, NET.tx, NET.ty, NET.q, NET.lw, ALL_SHOW.join(), ALL.gen].join("|");
+  if (ALL.baseKey !== key || !ALL.base) { netAllBase(W, H, dpr); ALL.baseKey = key; }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(ALL.base, 0, 0);
+  if (ALL.hover < 0) return;
+  g.setTransform(dpr * k, 0, 0, dpr * k, dpr * NET.tx, dpr * NET.ty);
+  netAllHoverLinks(g, k);
+  const sz = Math.max(ALL_SP * 0.62, 1.3 / k), i = ALL.hover;
+  g.fillStyle = css("--ink"); g.font = `600 ${11.5 / k}px Inter, system-ui, sans-serif`; g.textAlign = "center";
+  g.beginPath(); g.arc(X[i], Y[i], sz * 1.4, 0, 7); g.lineWidth = 2 / k; g.strokeStyle = css("--ink"); g.stroke();
+  g.fillText(c.name[i], X[i], Y[i] - sz * 1.4 - 6 / k);
+}
+function netAllBase(W, H, dpr) {
+  const cv = ALL.base || (ALL.base = document.createElement("canvas"));
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const g = cv.getContext("2d"), k = NET.k, c = ALL.cols, q = NET.q, X = ALL.x, Y = ALL.y;
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   g.setTransform(dpr * k, 0, 0, dpr * k, dpr * NET.tx, dpr * NET.ty);
@@ -984,38 +1051,38 @@ function netAllDraw() {
   const sz = Math.max(ALL_SP * 0.62, 1.3 / k), h = sz / 2;   // square dots, never smaller than ~1 screen pixel
   // three brightness bands by Sharpe; with a search, everything else is faded
   netAllEdges(g, k, vx0, vy0, vx1, vy1, !!q);
-  const band = (s) => (s == null || s < 50 ? 0 : s < 100 ? 1 : 2), alpha = q ? [0.06, 0.08, 0.1] : [0.28, 0.6, 1];
-  const match = q ? (i) => c.name[i].toLowerCase().includes(q) : null, hits = [];
-  for (const [kk, , v] of KINDS) {
-    if (!ALL.count[kk]) continue;
+  const alpha = q ? [0.06, 0.08, 0.1] : [0.28, 0.6, 1];
+  const match = q ? (i) => c.name[i].toLowerCase().includes(q) : null, hits = [], { ids, off } = ALL.D;
+  KINDS.forEach(([kk, , v], j) => {
+    if (!ALL.count[kk]) return;
     g.fillStyle = css(v);
     for (let b = 0; b < 3; b++) {
+      const B = j * 3 + b; if (off[B] === off[B + 1]) continue;
       g.globalAlpha = alpha[b]; g.beginPath();
-      for (let i = 0; i < ALL.n; i++) {
-        if (ALL.kind[i] !== kk || band(c.sharpe[i]) !== b) continue;
-        const x = X[i], y = Y[i]; if (x < vx0 || x > vx1 || y < vy0 || y > vy1) continue;
+      for (let p = off[B]; p < off[B + 1]; p++) {
+        const i = ids[p], x = X[i], y = Y[i]; if (x < vx0 || x > vx1 || y < vy0 || y > vy1) continue;
         if (match && match(i)) { if (hits.length < 30000) hits.push(i); continue; }
         g.rect(x - h, y - h, sz, sz);
       }
       g.fill();
     }
-  }
+  });
   g.globalAlpha = 1;
   const col = Object.fromEntries(KINDS.map(([kk, , v]) => [kk, css(v)]));
   for (const i of hits) { g.fillStyle = col[ALL.kind[i]]; g.fillRect(X[i] - h * 1.6, Y[i] - h * 1.6, sz * 1.6, sz * 1.6); }
   if (k * ALL_SP > 2.2) {   // rings for passes once dots are big enough to see them
     g.strokeStyle = css("--ink"); g.lineWidth = 1.2 / k; g.beginPath();
-    for (let i = 0; i < ALL.n; i++) { if (!c.st[i]) continue; const x = X[i], y = Y[i]; if (x < vx0 || x > vx1 || y < vy0 || y > vy1) continue;
+    for (const i of ALL.passIdx || (ALL.passIdx = Array.from({ length: ALL.n }, (_, j) => j).filter((j) => c.st[j]))) {
+      const x = X[i], y = Y[i]; if (x < vx0 || x > vx1 || y < vy0 || y > vy1) continue;
       g.moveTo(x + sz, y); g.arc(x, y, sz, 0, 7); }
     g.stroke();
   }
-  // island labels with counts, then hovered / searched names
+  // island labels with counts, then searched names
   g.font = `600 ${12 / k}px Inter, system-ui, sans-serif`; g.textAlign = "center"; g.fillStyle = css("--muted");
   for (const [kk, l] of KINDS) { if (!ALL.count[kk]) continue; const [cx, cy] = ALL.ctr[kk], r = ALL.irad[kk];
     g.fillText(`${l} (${ALL.count[kk].toLocaleString()})`, cx, cy - r - 8 / k); }
   g.fillStyle = css("--ink"); g.font = `600 ${11.5 / k}px Inter, system-ui, sans-serif`;
-  const named = (ALL.hover >= 0 ? [ALL.hover] : []).concat(hits.slice(0, 12));
-  for (const i of named) {
+  for (const i of hits.slice(0, 12)) {
     g.beginPath(); g.arc(X[i], Y[i], sz * 1.4, 0, 7); g.lineWidth = 2 / k; g.strokeStyle = css("--ink"); g.stroke();
     g.fillText(c.name[i], X[i], Y[i] - sz * 1.4 - 6 / k); }
   if (q) $("#net-note").dataset.hits = hits.length;

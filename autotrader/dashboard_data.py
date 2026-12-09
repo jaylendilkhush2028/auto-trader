@@ -308,6 +308,9 @@ def site() -> str:
         allt = network_all.build(_network_nodes(data), data.get("generated", ""), details_dir=out / DETAILS_DIR,
                                  skip={x["name"] for x in data["strategies"]} | {r[0] for r in data["strategy_index"]["rows"]})
         (out / "network_all.json").write_text(json.dumps(allt, separators=(",", ":")))
+        # the scatter draws these counts until someone asks for every dot (keeps the first page load light)
+        have = {s["name"] for s in data["strategies"]} | {r[0] for r in data["strategy_index"]["rows"]}
+        data["scatter_bins"] = network_all.scatter_bins(allt, have)
         if isinstance(data.get("network"), dict):
             data["network"]["all_total"] = allt["total"]
             data["network"]["all_by_source"] = allt["by_source"]
