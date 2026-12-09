@@ -1,0 +1,17 @@
+"""Backlog idea #12831 (liquidity_sweep). Generated from research/backlog.jsonl.
+
+[9 Liquidity sweep / 25 Liquidity grab] Trade below the n-bar low then close back above it; exit on a close above the prior bar's high. On XLK (daily), settings {'confirm': True}.
+Why it might work: large players need liquidity: sweeps of obvious highs/lows and fast one-sided moves can show where they are positioned.
+"""
+from autotrader.families import BacklogStrategy
+
+
+class Idea(BacklogStrategy):
+    backlog_id = 12831
+    family = "liquidity_sweep"
+    description = "[9 Liquidity sweep / 25 Liquidity grab] Trade below the n-bar low then close back above it; exit on a close above the prior bar's high. On XLK (daily), settings {'confirm': True}."
+    source = "Osler, 'Currency Orders and Exchange Rate Dynamics: An Explanation for the Predictive Success of Technical Analysis' (J. Finance 2003): stop-loss cascades through round levels https://doi.org/10.1111/1540-6261.00594"
+    symbols = ["XLK"]
+    trade_symbols = []
+    params = {'confirm': True}
+    overlays = []
