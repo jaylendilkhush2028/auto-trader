@@ -217,7 +217,7 @@ def test_archive_moves_rejects_out_and_keeps_trial_count(tmp_path, monkeypatch):
     monkeypatch.setattr(archive, "ARCHIVE_DIR", tmp_path / "archive")
     monkeypatch.setattr(archive, "ROOT", tmp_path)
     monkeypatch.setattr(state, "STATE_DIR", tmp_path)
-    monkeypatch.setattr(archive, "_cfg", lambda: {"keep_notable": 5, "keep_per_bucket": 10})
+    monkeypatch.setattr(archive, "_cfg", lambda pipe=None: {"keep_notable": 5, "keep_per_bucket": 10})
     pipe = {"strategies": recs}
     before = multiple_testing.annotate(pipe)
     out = archive.run(pipe)

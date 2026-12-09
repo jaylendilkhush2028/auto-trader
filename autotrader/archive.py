@@ -29,8 +29,10 @@ ARCHIVE_DIR = STATE_DIR / "archive"
 INDEX = ROOT / "research" / "backlog_archive.tsv"
 
 
-def _cfg() -> dict:
-    return {"keep_notable": 3000, "keep_per_bucket": 300, **settings().get("archive", {})}
+def _cfg(pipe: dict | None = None) -> dict:
+    from .storage import archive_overrides  # tight mode (storage >= 90% full) keeps fewer live rejects
+    return {"keep_notable": 3000, "keep_per_bucket": 300, **settings().get("archive", {}),
+            **(archive_overrides(pipe) if pipe else {})}
 
 
 def _score(e: dict) -> float:
@@ -75,7 +77,7 @@ def max_archived_id() -> int:
 def run(pipe: dict) -> dict:
     """Archive rejected backlog ideas that are not worth keeping live. Returns what was archived."""
     from .evolve import signature
-    cfg = _cfg()
+    cfg = _cfg(pipe)
     entries = backlog.load()
     recs = pipe.get("strategies", {})
 

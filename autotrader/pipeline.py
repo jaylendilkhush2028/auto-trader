@@ -10,7 +10,7 @@ from datetime import date, timedelta
 import numpy as np
 import pandas as pd
 
-from . import archive, autogen, backlog, backtest, evolve, blackday, intraday, ledger, montecarlo, multiple_testing, network, state
+from . import archive, autogen, storage, backlog, backtest, evolve, blackday, intraday, ledger, montecarlo, multiple_testing, network, state
 from .config import settings
 from .data import load_bars
 from .metrics import equity_curve
@@ -298,6 +298,11 @@ def run(retest_all: bool = False) -> dict:
     pipe["backlog"] = backlog.sync(pipe)
     pipe["passes"] = backlog.passes(pipe)
     # keep live files small: rejected ideas not worth looking at again go to one compressed file per run
+    try:  # storage watch: measure limits, prune old reject details, tight mode at 90% (testing never stops)
+        summary["storage"] = storage.run(pipe)
+    except Exception as exc:
+        print(f"[storage] skipped: {exc}")
+        summary["storage"] = {}
     summary["archived"] = archive.run(pipe)
     pipe["backlog"] = backlog.sync(pipe)
     # minutes this run used (the continuous cycle keeps each UTC day inside research_queue.daily_minutes)
@@ -305,6 +310,7 @@ def run(retest_all: bool = False) -> dict:
     pipe["runs"][-1]["autogen"] = len(summary["autogen"])
     pipe["runs"][-1]["random_blends"] = len(summary.get("random_blends", []))
     pipe["runs"][-1]["archived"] = summary["archived"]["archived"]
+    pipe["runs"][-1]["storage_pct"] = summary["storage"].get("pct")
     state.write(FILE, pipe)
     return summary
 
