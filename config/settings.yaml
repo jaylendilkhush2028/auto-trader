@@ -102,6 +102,15 @@ research_queue:
   # above this stay queued and are skipped. Jaylen, 2026-12-09: allow 2x and 3x.
   max_etf_leverage: 3
 
+laptop:
+  # Nonstop testing on Jaylen's MacBook (autotrader/laptop.py, docs/laptop-tester.md). Daily-bar ideas only.
+  workers: 4                      # processes; never more than half the CPU cores
+  batch_size: 400
+  backup_minutes: 60              # push to GitHub this often, then delete the local copies (Jaylen, 2026-12-09)
+  max_per_hour: 5000              # steady pace; every result is stored in the repo (~15 MB/day at 5000/hour)
+  min_battery_pct: 40             # pauses on battery below this; continues when plugged in
+  min_free_gb: 5
+
 evolution:
   # After each run, the best rejected ideas (near-misses) get mutated children queued for testing.
   parents_per_run: 30             # 2026-12-09: 8 -> 30 for the 10k push
