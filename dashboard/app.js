@@ -93,7 +93,7 @@ const okCell = (v) => v === undefined || v === null || Number.isNaN(v) ? "" : v 
 const rule = { h: "", f: (r) => okCell(r[3]) };
 const kv = [{ h: "Metric", f: (r) => r[0] }, { h: "Result", num: 1, f: (r) => r[1] }, { h: "Pass rule", num: 1, f: (r) => r[2] || "" }, rule];
 
-function openStrategy(name) { SEL = name; try { history.replaceState(null, "", name ? "#strategy=" + encodeURIComponent(name) : location.pathname + location.search); } catch (e) {} renderDetail(); if (!name) markSel(); }
+function openStrategy(name) { SEL = name; try { history.replaceState(null, "", name ? "#strategy=" + encodeURIComponent(name) : location.pathname + location.search + ($("#view-build").hidden ? "" : "#build")); } catch (e) {} renderDetail(); if (!name) markSel(); }
 addEventListener("keydown", (e) => {
   if (!SEL) return;
   if (e.key === "Escape") openStrategy(null);
@@ -300,6 +300,7 @@ function render() {
   renderAccount(d, acct, sim);
   renderResearch(d);
   renderDetail();
+  chatInit(); renderMine();
 }
 
 function renderForward(list, waiting) {
@@ -447,7 +448,7 @@ let rT = null; addEventListener("resize", () => { clearTimeout(rT); rT = setTime
 const load = (u) => fetch(u, { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
 let SRC = "../state/dashboard.json";
 (window.DASHBOARD_DATA ? Promise.resolve(window.DASHBOARD_DATA) : load(SRC).catch(() => load((SRC = "dashboard.json"))))
-  .then((d) => { DATA = d; const h = decodeURIComponent((location.hash.match(/strategy=([^&]+)/) || [])[1] || ""); if (h) SEL = h; render();
+  .then((d) => { DATA = d; const h = decodeURIComponent((location.hash.match(/strategy=([^&]+)/) || [])[1] || ""); if (h) SEL = h; render(); showView();
     // Hosted / served copies pick up new data on their own every 5 minutes (snapshots stay fixed).
     if (!window.DASHBOARD_DATA) setInterval(() => { if (document.hidden) return;
       load(SRC).then((n) => { if (n.generated !== DATA.generated) { DATA = n; DETAIL.clear(); render(); } }).catch(() => {}); }, 5 * 60 * 1000); })
@@ -463,7 +464,7 @@ const KINDS = [["regime", "Regime switch", "--k1"], ["mr", "Mean reversion", "--
 const EDGE_TYPES = [["lineage", "Bred from"], ["blend", "Blended with"], ["similar", "Moves together"], ["proposed", "Just queued"]];
 const REG_LABEL = { bull_calm: "Bull, calm", bull_volatile: "Bull, volatile", bear_calm: "Bear, calm", bear_volatile: "Bear, volatile" };
 const NET = { view: "strong", size: "overall", show: { lineage: true, blend: true, similar: true, proposed: true }, q: "",
-  pos: new Map(), k: 1, tx: 0, ty: 0, hover: null, raf: 0, alpha: 0, key: "", nodes: [], edges: [], adj: new Map(), t0: performance.now() };
+  pos: new Map(), home: new Map(), homeKey: "", pinned: new Set(), held: null, anim: null, k: 1, tx: 0, ty: 0, hover: null, raf: 0, alpha: 0, key: "", nodes: [], edges: [], adj: new Map(), t0: performance.now() };
 const kindOf = (n) => (KINDS.some((k) => k[0] === n.kind) ? n.kind : "other");
 
 function netSharpe(n) {
@@ -505,7 +506,7 @@ function renderNetwork(d) {
   edges.forEach((e) => { (NET.adj.get(e.s) || NET.adj.set(e.s, new Set()).get(e.s)).add(e.t); (NET.adj.get(e.t) || NET.adj.set(e.t, new Set()).get(e.t)).add(e.s); });
   const ns = nodes.length, linked = edges.length;
   $("#net-note").textContent = `${ns.toLocaleString()} strategies and ${linked.toLocaleString()} links shown. ` +
-    `"Moves together" means monthly returns correlate at ${num(net.settings?.similar_corr ?? 0.8, 1)} or more. ${net.note || ""} Drag to move around, use + and − to zoom, click a dot to open it.`;
+    `"Moves together" means monthly returns correlate at ${num(net.settings?.similar_corr ?? 0.8, 1)} or more. ${net.note || ""} Hold a dot and drag it to pull its connections along, drag empty space to move around, use + and − to zoom, click a dot to open it. "Reset layout" puts every dot back.`;
   netSetup(el);
   if (key !== NET.key) { NET.key = key; netLayout(); } else netDraw();
   renderNetProposals(net);
@@ -520,27 +521,43 @@ function netSetup(el) {
   const cv = $("#net-canvas");
   if (!cv || cv.dataset.ready) return;
   cv.dataset.ready = "1";
-  let drag = null, moved = false;
+  let drag = null, moved = false;   // drag = {node, ...} while holding a dot, {pan, ...} while moving the map
   const pt = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  cv.addEventListener("pointerdown", (e) => { NET.fit = false; drag = [...pt(e), NET.tx, NET.ty]; moved = false; cv.setPointerCapture(e.pointerId); });
+  const world = (x, y) => [(x - NET.tx) / NET.k, (y - NET.ty) / NET.k];
+  cv.addEventListener("pointerdown", (e) => {
+    const [x, y] = pt(e), n = netPick(x, y);
+    NET.fit = false; NET.anim = null; moved = false; cv.setPointerCapture(e.pointerId); hideTip();
+    if (n) { const p = NET.pos.get(n.id), [wx, wy] = world(x, y); drag = { node: n, x, y, ox: p.x - wx, oy: p.y - wy }; NET.hover = n; NET.held = n; }
+    else drag = { pan: true, x, y, tx: NET.tx, ty: NET.ty };
+  });
   cv.addEventListener("pointermove", (e) => {
     const [x, y] = pt(e);
-    if (drag) { const dx = x - drag[0], dy = y - drag[1]; if (Math.abs(dx) + Math.abs(dy) > 3) { moved = true; cv.classList.add("dragging"); }
-      NET.tx = drag[2] + dx; NET.ty = drag[3] + dy; netDraw(); return; }
+    if (drag) { const dx = x - drag.x, dy = y - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) { moved = true; cv.classList.add("dragging"); }
+      if (drag.pan) { NET.tx = drag.tx + dx; NET.ty = drag.ty + dy; netDraw(); return; }
+      if (!moved) return;
+      // hold-and-move: the dot follows the pointer and stays pinned; its links pull the connected dots along
+      const p = NET.pos.get(drag.node.id), [wx, wy] = world(x, y);
+      p.x = p.fx = wx + drag.ox; p.y = p.fy = wy + drag.oy; p.vx = p.vy = 0;
+      NET.pinned.add(drag.node.id); NET.alpha = Math.max(NET.alpha, 0.3); netResetBtn(); netLoop(); return; }
     const n = netPick(x, y);
     if (n !== NET.hover) { NET.hover = n; netDraw(); }
+    cv.classList.toggle("over-dot", !!n);
     if (n) {
       const s = netSharpe(n), links = NET.adj.get(n.id)?.size || 0;
       const reg = Object.entries(n.regime || {}).map(([k, v]) => `${REG_LABEL[k] || k} ${num(v)}`).join(" · ");
       showTip(`<b>${esc(n.id)}</b><div class="muted">${esc(KINDS.find((k) => k[0] === kindOf(n))[1])}${n.family ? " · " + esc(n.family.replace(/_/g, " ")) : ""}${n.gen ? ` · generation ${n.gen}` : ""}</div>
         Sharpe <b>${num(n.sharpe)}</b>${NET.size !== "overall" ? ` · shown <b>${num(s)}</b>` : ""} · drawdown <b>${pct(n.dd)}</b> · ${links} link${links === 1 ? "" : "s"}
-        <div class="muted">${n.passed ? "Passed every test" : n.stage === "queued" ? "Queued for testing" : esc(n.stage || "")}${reg ? "<br>" + reg : ""}</div>`, e.clientX, e.clientY);
+        <div class="muted">${n.passed ? "Passed every test" : n.stage === "queued" ? "Queued for testing" : esc(n.stage || "")}${reg ? "<br>" + reg : ""}</div>
+        <div class="muted">Hold and drag to move it · click to open</div>`, e.clientX, e.clientY);
     } else hideTip();
   });
-  const end = (e) => { if (drag && !moved) { const n = netPick(...pt(e)); if (n && DATA.strategies.some((s) => s.name === n.id)) { hideTip(); openStrategy(n.id); } }
-    drag = null; cv.classList.remove("dragging"); };
+  const end = (e) => {
+    if (drag && !moved && drag.node) { const n = drag.node; if (DATA.strategies.some((s) => s.name === n.id)) { hideTip(); openStrategy(n.id); } }
+    drag = null; NET.held = null; cv.classList.remove("dragging"); netDraw(); };
   cv.addEventListener("pointerup", end);
+  cv.addEventListener("pointercancel", end);
   cv.addEventListener("pointerleave", () => { if (!drag) { NET.hover = null; hideTip(); netDraw(); } });
+  $("#net-reset").onclick = netResetLayout;
   el.querySelectorAll(".net-zoom button").forEach((b) => (b.onclick = () => {
     const z = +b.dataset.z, W = cv.clientWidth, H = cv.clientHeight;
     if (!z) { NET.fit = true; netFit(); } else { NET.fit = false; const cx = W / 2, cy = H / 2; NET.tx = cx - (cx - NET.tx) * z; NET.ty = cy - (cy - NET.ty) * z; NET.k *= z; }
@@ -549,6 +566,19 @@ function netSetup(el) {
   NET.visible = true;
   if ("IntersectionObserver" in window) new IntersectionObserver((es) => { NET.visible = es[0].isIntersecting; if (NET.visible) netLoop(); }).observe(el);
 }
+
+function netHash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+// "Reset layout": glide every dot back to where the map first settled, unpin them and fit the view
+function netResetLayout() {
+  NET.pinned.clear(); NET.pos.forEach((p) => { delete p.fx; delete p.fy; });
+  if (NET.homeKey === NET.key && NET.home.size) {
+    const from = new Map(); NET.nodes.forEach((n) => { const p = NET.pos.get(n.id); if (p) from.set(n.id, [p.x, p.y]); });
+    NET.anim = { from, t0: performance.now(), ms: REDUCED ? 0 : 650 }; NET.alpha = 0;
+  } else { NET.pos.clear(); netLayout(); }
+  NET.fit = true; netResetBtn(); netLoop();
+}
+function netResetBtn() { const b = $("#net-reset"); if (b) b.classList.toggle("lit", NET.pinned.size > 0); }
 
 function netRadius(n) { const s = netSharpe(n); return s == null ? 2.5 : 2.5 + Math.max(0, Math.min(1.6, s)) * 5; }
 
@@ -560,15 +590,16 @@ function netLayout() {
   NET.centers = {}; let acc = 0;
   present.forEach(([k], i) => { acc += rad[i]; const a = (acc / circ) * Math.PI * 2 - Math.PI / 2; acc += rad[i];
     NET.centers[k] = [Math.cos(a) * R * 1.15, Math.sin(a) * R * 0.95]; });
-  NET.nodes.forEach((n) => { if (!NET.pos.has(n.id)) { const c = NET.centers[kindOf(n)];
-    NET.pos.set(n.id, { x: c[0] + (Math.random() - 0.5) * 60, y: c[1] + (Math.random() - 0.5) * 60, vx: 0, vy: 0 }); } });
+  NET.nodes.forEach((n) => { if (!NET.pos.has(n.id)) { const c = NET.centers[kindOf(n)], h = netHash(n.id);
+    // seeded by the name, so the starting map (and "Reset layout") looks the same on every visit
+    NET.pos.set(n.id, { x: c[0] + ((h % 1000) / 1000 - 0.5) * 60, y: c[1] + ((((h / 1000) | 0) % 1000) / 1000 - 0.5) * 60, vx: 0, vy: 0 }); } });
   NET.alpha = 1; NET.fit = true;
   netLoop();
 }
 
 // fit the whole map in the box (until the person pans or zooms)
 function netFit() {
-  const cv = $("#net-canvas"), W = cv.clientWidth, H = cv.clientHeight; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  const cv = $("#net-canvas"), W = cv.clientWidth, H = cv.clientHeight; if (W < 50 || H < 50) return; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (const n of NET.nodes) { const p = NET.pos.get(n.id); if (!p) continue; x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
   if (x1 <= x0) return;
   const pad = 36, k = Math.min((W - 2 * pad) / (x1 - x0 || 1), (H - 2 * pad - 14) / (y1 - y0 || 1), 3);
@@ -592,22 +623,31 @@ function netTick() {
     const dx = q.x - p.x, dy = q.y - p.y, d = Math.sqrt(dx * dx + dy * dy) || 1, f = ((d - L) / d) * s * a;
     p.vx += dx * f; p.vy += dy * f; q.vx -= dx * f; q.vy -= dy * f;
   }
-  for (const n of nodes) { const p = P.get(n.id); p.vx *= 0.6; p.vy *= 0.6; p.x += Math.max(-8, Math.min(8, p.vx)); p.y += Math.max(-8, Math.min(8, p.vy)); }
-  NET.alpha *= 0.985;
+  for (const n of nodes) { const p = P.get(n.id); p.vx *= 0.6; p.vy *= 0.6;
+    if (p.fx !== undefined) { p.x = p.fx; p.y = p.fy; p.vx = p.vy = 0; continue; }   // held or dropped dots stay put
+    p.x += Math.max(-8, Math.min(8, p.vx)); p.y += Math.max(-8, Math.min(8, p.vy)); }
+  NET.alpha *= NET.held ? 0.995 : 0.985;
 }
 
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 function netLoop() {
   if (NET.raf) return;
-  if (REDUCED && NET.alpha > 0.02) { while (NET.alpha > 0.02) netTick(); if (NET.fit) netFit(); }
+  if (REDUCED && NET.alpha > 0.02 && !NET.held) { while (NET.alpha > 0.02) netTick(); if (NET.fit) netFit(); }
   const step = () => {
     NET.raf = 0;
     if (!NET.visible || !$("#net-canvas")) return;
-    if (NET.alpha > 0.02) { netTick(); netTick(); }
+    if (NET.anim) {   // gliding back to the original layout
+      const a = NET.anim, f = a.ms ? Math.min(1, (performance.now() - a.t0) / a.ms) : 1, e = 1 - Math.pow(1 - f, 3);
+      a.from.forEach(([x0, y0], id) => { const p = NET.pos.get(id), h = NET.home.get(id); if (!p || !h) return;
+        p.x = x0 + (h[0] - x0) * e; p.y = y0 + (h[1] - y0) * e; p.vx = p.vy = 0; });
+      if (f >= 1) NET.anim = null;
+    } else if (NET.alpha > 0.02) { netTick(); netTick(); }
+    if (NET.alpha <= 0.02 && !NET.anim && NET.homeKey !== NET.key && !NET.pinned.size) {   // first settle = the original layout
+      NET.home = new Map(NET.nodes.map((n) => { const p = NET.pos.get(n.id); return [n.id, [p.x, p.y]]; })); NET.homeKey = NET.key; }
     if (NET.fit) netFit();
     netDraw();
     const sparks = !REDUCED && NET.show.proposed && NET.edges.some((e) => e.type === "proposed");
-    if (NET.alpha > 0.02 || sparks) NET.raf = requestAnimationFrame(step);
+    if (NET.alpha > 0.02 || sparks || NET.anim) NET.raf = requestAnimationFrame(step);
   };
   NET.raf = requestAnimationFrame(step);
 }
@@ -623,6 +663,7 @@ function netPick(x, y) {   // nearest dot in screen pixels
 function netDraw() {
   const cv = $("#net-canvas"); if (!cv || !NET.nodes.length) return;
   const W = cv.clientWidth, H = cv.clientHeight, dpr = window.devicePixelRatio || 1;
+  if (W < 50 || H < 50 || !(NET.k > 0)) return;   // hidden (other tab) or not laid out yet
   if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const g = cv.getContext("2d"), P = NET.pos, st = netEdgeStyle(), hv = NET.hover, nb = hv ? NET.adj.get(hv.id) || new Set() : null;
   const q = NET.q, match = (n) => q && n.id.toLowerCase().includes(q);
@@ -657,6 +698,7 @@ function netDraw() {
     g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.fillStyle = css(KINDS.find((k) => k[0] === kindOf(n))[2]); g.fill();
     g.lineWidth = 1.5 / NET.k; g.strokeStyle = bg; g.stroke();
     if (n.passed || n.stage === "forward_test" || n.stage === "approved") { g.beginPath(); g.arc(p.x, p.y, r + 2.5 / NET.k, 0, 7); g.lineWidth = 2 / NET.k; g.strokeStyle = ring; g.stroke(); }
+    if (NET.pinned.has(n.id)) { g.beginPath(); g.arc(p.x, p.y, 1.6 / NET.k, 0, 7); g.fillStyle = bg; g.fill(); }
     if (n.stage === "queued") { g.beginPath(); g.arc(p.x, p.y, r + 2.5 / NET.k, 0, 7); g.setLineDash([2 / NET.k, 2 / NET.k]); g.lineWidth = 1.5 / NET.k; g.strokeStyle = css("--good"); g.stroke(); g.setLineDash([]); }
   }
   g.globalAlpha = 1;
@@ -682,4 +724,536 @@ function renderNetProposals(net) {
     { h: "Status", f: (r) => esc(r.status || "") }], P.slice(0, 20), "No pairings yet. The first ones are queued after the next pipeline run.");
   $("#net-props").querySelectorAll("a.sopen").forEach((a) => (a.onclick = (e) => { e.preventDefault(); openStrategy(a.dataset.n); }));
 }
+
+// ---- views: dashboard / build a strategy / ask the AI ------------------------------------------
+function showView() {
+  const h = location.hash, build = h === "#build";
+  $("#view-dash").hidden = build; $("#view-build").hidden = !build;
+  document.querySelectorAll(".tabs a").forEach((a) => a.setAttribute("aria-current",
+    (a.dataset.view === "build") === build && (a.dataset.view !== "ask" || h === "#ask") && !(a.dataset.view === "dash" && h === "#ask") ? "page" : "false"));
+  if (build) { builderInit(); window.scrollTo(0, 0); }
+  if (h === "#ask") { $("#ask").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth" }); setTimeout(() => $("#chat-in").focus({ preventScroll: true }), 400); }
+  if (!build && NET.nodes.length) setTimeout(netDraw, 0);
+}
+addEventListener("hashchange", () => { if (!location.hash.startsWith("#strategy=")) showView(); });
+document.querySelectorAll(".tabs a").forEach((a) => a.addEventListener("click", (e) => {
+  if (a.dataset.view === "dash") { e.preventDefault(); history.pushState(null, "", location.pathname + location.search); showView(); window.scrollTo({ top: 0 }); }
+  else if (a.dataset.view === "ask" && location.hash === "#ask") { e.preventDefault(); showView(); }
+}));
+$("#chat-fab").onclick = () => { if (location.hash !== "#ask") location.hash = "#ask"; else showView(); };
+if ("IntersectionObserver" in window) new IntersectionObserver((es) => $("#chat-fab").classList.toggle("away", es[0].isIntersecting)).observe($("#ask"));
+
+// ---- rule language (same grammar as autotrader/custom.py; the Action re-checks with the Python one) --
+const RULE = {
+  series: ["open", "high", "low", "close", "volume", "hl2", "hlc3", "ohlc4", "hour", "minute", "time_of_day", "dayofweek",
+    "dayofmonth", "month", "session_open", "prev_close", "vwap", "bar_index"],
+  intradayOnly: ["hour", "minute", "time_of_day", "session_open", "prev_close", "vwap"],
+  funcs: { sma: [2, 2, "simple moving average: sma(close, 50)"], ema: [2, 2, "exponential average: ema(close, 20)"],
+    rma: [2, 2, "Wilder average"], wma: [2, 2, "weighted average"], rsi: [2, 2, "RSI 0-100: rsi(close, 14)"],
+    atr: [1, 1, "average true range: atr(14)"], highest: [1, 2, "highest of the last n bars: highest(high, 20)"],
+    lowest: [1, 2, "lowest of the last n bars: lowest(low, 20)"], stdev: [2, 2, "standard deviation"],
+    zscore: [2, 2, "standard deviations from the n-bar mean"], roc: [2, 2, "% change over n bars"],
+    change: [1, 2, "x minus x n bars ago"], mom: [2, 2, "momentum: x minus x n bars ago"],
+    crossover: [2, 2, "a crosses above b"], crossunder: [2, 2, "a crosses below b"], cross: [2, 2, "a crosses b either way"],
+    rising: [2, 2, "went up n bars in a row"], falling: [2, 2, "went down n bars in a row"],
+    bb_upper: [3, 3, "upper Bollinger band: bb_upper(close, 20, 2)"], bb_lower: [3, 3, "lower Bollinger band"], bb_basis: [2, 2, "Bollinger middle line"],
+    macd: [3, 3, "MACD line: macd(close, 12, 26)"], macd_signal: [4, 4, "MACD signal: macd_signal(close, 12, 26, 9)"],
+    macd_hist: [4, 4, "MACD histogram"], stoch: [1, 1, "stochastic %K: stoch(14)"], abs: [1, 1, "absolute value"],
+    max: [2, 2, "larger of two"], min: [2, 2, "smaller of two"], nz: [1, 2, "replace missing values"], log: [1, 1, "natural log"], sqrt: [1, 1, "square root"] },
+};
+function ruleTokens(src) {
+  const re = /\s*(?:(\d+\.?\d*(?:[eE][-+]?\d+)?|\.\d+)|([A-Za-z_][A-Za-z0-9_.]*)|(==|!=|<=|>=|&&|\|\||[-+*/%<>()\[\],?:!]))/y;
+  const words = { and: "and", or: "or", not: "not", "&&": "and", "||": "or", "!": "not" };
+  src = src.trim(); if (!src) throw new Error("empty rule"); if (src.length > 600) throw new Error("rule is longer than 600 characters");
+  const out = []; re.lastIndex = 0;
+  while (re.lastIndex < src.length) {
+    const at = re.lastIndex, m = re.exec(src);
+    if (!m || re.lastIndex === at) { const rest = src.slice(at).trim(); if (!rest) break; throw new Error(`can't read '${rest.slice(0, 20)}'`); }
+    if (m[1] !== undefined) out.push(["num", parseFloat(m[1])]);
+    else if (m[2] !== undefined) { const low = m[2].toLowerCase(); out.push(words[low] ? ["op", words[low]] : ["name", low]); }
+    else if (m[3] !== undefined) out.push(["op", words[m[3]] || m[3]]);
+  }
+  out.push(["end", null]); return out;
+}
+function ruleParse(src) {   // returns the set of names used; throws Error with a plain message
+  const t = ruleTokens(src); let i = 0; const names = new Set();
+  const peek = (k, v) => t[i][0] === k && (v === undefined || t[i][1] === v);
+  const take = (k, v) => { if (k !== undefined && !peek(k, v)) throw new Error(`expected ${v || k} but found ${t[i][1] ?? "the end"}`); return t[i++]; };
+  const canon = (n) => n.replace(/^(ta|math|strategy)\./, "");
+  const ternary = () => { orx(); if (peek("op", "?")) { take(); ternary(); take("op", ":"); ternary(); } };
+  const orx = () => { andx(); while (peek("op", "or")) { take(); andx(); } };
+  const andx = () => { notx(); while (peek("op", "and")) { take(); notx(); } };
+  const notx = () => { if (peek("op", "not")) { take(); notx(); } else cmp(); };
+  const cmp = () => { add(); while (["<", ">", "<=", ">=", "==", "!="].some((o) => peek("op", o))) { take(); add(); } };
+  const add = () => { mul(); while (peek("op", "+") || peek("op", "-")) { take(); mul(); } };
+  const mul = () => { unary(); while (["*", "/", "%"].some((o) => peek("op", o))) { take(); unary(); } };
+  const unary = () => { if (peek("op", "-") || peek("op", "+")) { take(); unary(); } else postfix(); };
+  const postfix = () => { primary(); while (peek("op", "[")) { take(); const k = take("num")[1];
+    if (k !== Math.floor(k) || k < 0 || k > 1000) throw new Error("history like close[1] needs a whole number from 0 up"); take("op", "]"); } };
+  const primary = () => {
+    if (peek("num")) { take(); return; }
+    if (peek("op", "(")) { take(); ternary(); take("op", ")"); return; }
+    if (peek("name")) {
+      const name = canon(take()[1]);
+      if (peek("op", "(")) { take(); let n = 0; if (!peek("op", ")")) { ternary(); n++; while (peek("op", ",")) { take(); ternary(); n++; } } take("op", ")");
+        const f = RULE.funcs[name]; if (!f) throw new Error(`unknown function '${name}'`);
+        if (n < f[0] || n > f[1]) throw new Error(`${name}() takes ${f[0] === f[1] ? f[0] : f[0] + " to " + f[1]} values, got ${n}`); return; }
+      if (name === "true" || name === "false") return;
+      if (!RULE.series.includes(name)) throw new Error(`unknown name '${name}'`);
+      names.add(name); return;
+    }
+    throw new Error(`unexpected '${t[i][1] ?? "end of rule"}'`);
+  };
+  ternary(); if (!peek("end")) throw new Error(`unexpected '${t[i][1]}'`);
+  return names;
+}
+
+// ---- Pine Script -> rules -----------------------------------------------------------------------
+function pineToSpec(src) {
+  const notes = [];
+  const lines = src.replace(/\r/g, "").split("\n").map((l) => l.replace(/\/\/.*$/, "").replace(/\s+$/, ""));
+  // join continuation lines (Pine wraps long expressions by indenting the next line)
+  const L = [];
+  for (const l of lines) { if (!l.trim()) { L.push(""); continue; }
+    const prev = L.length ? L[L.length - 1] : "";
+    if (prev && /(\b(and|or)|[,(+\-*/?:<>=])\s*$/.test(prev)) L[L.length - 1] = prev + " " + l.trim(); else L.push(l); }
+  const vars = {}, title = (src.match(/strategy\(\s*(?:title\s*=\s*)?["']([^"']+)["']/) || [])[1] || "";
+  const arg = (call, name, pos) => { const m = call.match(new RegExp("\\b" + name + "\\s*=\\s*([^,()]+(?:\\([^()]*\\))?)")); if (m) return m[1].trim();
+    const parts = splitArgs(call); return pos != null && parts[pos] && !/=/.test(parts[pos].replace(/[=!<>]=/g, "")) ? parts[pos].trim() : null; };
+  const longs = { entry: [], ids: new Set() }, shorts = { entry: [], ids: new Set() }, closes = [], exitsAll = [];
+  let stop = null, tp = null;
+  const handle = (stmt, cond) => {
+    stmt = stmt.trim();
+    let m = stmt.match(/^strategy\.entry\s*\((.*)\)\s*$/);
+    if (m) { const inner = m[1], id = (inner.match(/^\s*["']([^"']*)["']/) || [])[1] || "";
+      const dir = /strategy\.short|direction\s*=\s*strategy\.short/.test(inner) ? shorts : longs;
+      const when = arg(inner, "when"); const c = [cond, when].filter(Boolean).join(") and (");
+      dir.entry.push(c ? (c.includes(") and (") ? "(" + c + ")" : c) : "true"); dir.ids.add(id); return; }
+    m = stmt.match(/^strategy\.close_all\s*\((.*)\)\s*$/);
+    if (m) { const when = arg(m[1], "when"); exitsAll.push([cond, when].filter(Boolean).map((x) => "(" + x + ")").join(" and ") || "true"); return; }
+    m = stmt.match(/^strategy\.close\s*\((.*)\)\s*$/);
+    if (m) { const id = (m[1].match(/^\s*["']([^"']*)["']/) || [])[1] || ""; const when = arg(m[1], "when");
+      closes.push([id, [cond, when].filter(Boolean).map((x) => "(" + x + ")").join(" and ") || "true"]); return; }
+    m = stmt.match(/^strategy\.exit\s*\((.*)\)\s*$/);
+    if (m) { const s = m[1];
+      const sl = s.match(/stop\s*=\s*strategy\.position_avg_price\s*\*\s*\(\s*1\s*-\s*([\w.]+)\s*(?:\/\s*100)?\s*\)/), tpm = s.match(/limit\s*=\s*strategy\.position_avg_price\s*\*\s*\(\s*1\s*\+\s*([\w.]+)\s*(?:\/\s*100)?\s*\)/);
+      const resolve = (x) => { const v = vars[x]; return v != null && !isNaN(+v) ? +v : +x; };
+      if ((sl && isNaN(resolve(sl[1]))) || (tpm && isNaN(resolve(tpm[1])))) { notes.push("A stop or target in strategy.exit isn't a plain number; set the stop loss % below."); return; }
+      if (sl) { let v = resolve(sl[1]); if (/\/\s*100/.test(sl[0]) || v > 1) v /= 100; stop = v; }
+      if (tpm) { let v = resolve(tpm[1]); if (/\/\s*100/.test(tpm[0]) || v > 1) v /= 100; tp = v; }
+      if (!sl && !tpm) notes.push("strategy.exit with ticks or prices isn't supported; add a stop loss % below instead");
+      return; }
+    if (/^strategy\.(order|cancel)/.test(stmt)) notes.push("strategy.order / cancel isn't supported and was skipped");
+  };
+  for (let i = 0; i < L.length; i++) {
+    const raw = L[i]; if (!raw.trim()) continue;
+    const line = raw.trim(), ind = raw.length - raw.trimStart().length;
+    if (/^(strategy|indicator|study)\s*\(/.test(line) || /^(plot|plotshape|plotchar|bgcolor|alertcondition|alert|fill|hline|barcolor|label|line|table)\b/.test(line) || line.startsWith("@") || line.startsWith("//@")) continue;
+    let m = line.match(/^\[\s*([\w\s,]+)\]\s*:?=\s*ta\.(bb|macd)\s*\((.*)\)\s*$/);
+    if (m) { const names = m[1].split(",").map((x) => x.trim()), a = splitArgs(m[3]);
+      if (m[2] === "bb") { [`bb_basis(${a[0]}, ${a[1]})`, `bb_upper(${a[0]}, ${a[1]}, ${a[2]})`, `bb_lower(${a[0]}, ${a[1]}, ${a[2]})`].forEach((v, k) => names[k] && names[k] !== "_" && (vars[names[k]] = v)); }
+      else { [`macd(${a[0]}, ${a[1]}, ${a[2]})`, `macd_signal(${a[0]}, ${a[1]}, ${a[2]}, ${a[3]})`, `macd_hist(${a[0]}, ${a[1]}, ${a[2]}, ${a[3]})`].forEach((v, k) => names[k] && names[k] !== "_" && (vars[names[k]] = v)); }
+      continue; }
+    m = line.match(/^(?:var\s+|varip\s+)?(?:(?:int|float|bool|series\s+\w+|simple\s+\w+)\s+)?([A-Za-z_]\w*)\s*:?=\s*(.+)$/);
+    if (m && !/^(if|for|while)\b/.test(line) && !/^strategy\./.test(line)) {
+      let v = m[2].trim();
+      const inp = v.match(/^input(?:\.\w+)?\s*\((.*)\)$/);
+      if (inp) { const a = splitArgs(inp[1]); const dv = (inp[1].match(/defval\s*=\s*([^,]+)/) || [])[1] || a[0]; v = (dv || "").trim();
+        if (/^["']/.test(v)) { vars[m[1]] = null; continue; } }
+      vars[m[1]] = v; continue; }
+    m = line.match(/^if\s+(.+)$/);
+    if (m) { const cond = m[1].trim();
+      // statements in the indented block below; a one-line "if cond strategy.x()" isn't Pine, so only blocks
+      let j = i + 1;
+      while (j < L.length && (!L[j].trim() || L[j].length - L[j].trimStart().length > ind)) { if (L[j].trim()) {
+        const inner = L[j].trim();
+        if (/^if\s/.test(inner)) { const c2 = inner.slice(3).trim(); let k = j + 1, ind2 = L[j].length - L[j].trimStart().length;
+          while (k < L.length && (!L[k].trim() || L[k].length - L[k].trimStart().length > ind2)) { if (L[k].trim()) handle(L[k], `(${cond}) and (${c2})`); k++; } j = k; continue; }
+        if (/^else/.test(inner)) break;
+        handle(inner, cond); } j++; }
+      // an else branch: run its statements with the condition negated
+      if (j < L.length && /^else\s*$/.test(L[j].trim())) { let k = j + 1; while (k < L.length && (!L[k].trim() || L[k].length - L[k].trimStart().length > ind)) { if (L[k].trim()) handle(L[k], `not (${cond})`); k++; } j = k; }
+      i = j - 1; continue; }
+    if (/^strategy\./.test(line)) { handle(line, null); continue; }
+  }
+  // put variables into the rules (repeat for variables made of variables)
+  const expand = (e) => { if (!e) return e; for (let n = 0; n < 12; n++) { const before = e;
+    e = e.replace(/\b[A-Za-z_]\w*\b(?!\s*\()/g, (w, off, str) => { if (str[off - 1] === "." || !(w in vars) || vars[w] == null) return w;
+      const v = vars[w]; return /^[\w.]+$/.test(v) ? v : "(" + v + ")"; }); if (e === before) break; } return e; };
+  const orAll = (xs) => xs.length ? (xs.length === 1 ? xs[0] : xs.map((x) => "(" + x + ")").join(" or ")) : "";
+  const spec = { name: title ? title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40) : "",
+    description: title ? `${title} (converted from Pine Script)` : "Converted from Pine Script", built_from: "pine" };
+  spec.entry = expand(orAll(longs.entry)); spec.short_entry = expand(orAll(shorts.entry));
+  const exitFor = (ids) => orAll(closes.filter(([id]) => !id || ids.has(id)).map((c) => c[1]).concat(exitsAll));
+  spec.exit = expand(exitFor(longs.ids)); spec.short_exit = shorts.entry.length ? expand(exitFor(shorts.ids)) : "";
+  // Pine reverses on an opposite entry; with longs only and no close, hold until... nothing: say so
+  if (spec.entry && !spec.exit && !spec.short_entry) notes.push("No strategy.close found, so the long is held only while the entry condition is true. Add a sell rule if you meant to hold longer.");
+  if (spec.entry === "true" || spec.short_entry === "true") notes.push("An entry without a condition buys on every bar; check the rule.");
+  if (stop) spec.stop_loss = stop; if (tp) spec.take_profit = tp;
+  if (!spec.entry && !spec.short_entry) throw new Error("No strategy.entry(...) found. The converter needs a strategy() script, not an indicator().");
+  if (/request\.security|strategy\.position_size|barstate|timeframe\./.test(spec.entry + spec.exit + spec.short_entry + spec.short_exit))
+    notes.push("The script uses things that can't be tested here (request.security, position_size, barstate or timeframe). Edit those rules below.");
+  return { spec, notes };
+}
+function splitArgs(s) {   // split "a, f(b, c), d" at top-level commas
+  const out = []; let depth = 0, cur = "", q = null;
+  for (const ch of s) {
+    if (q) { cur += ch; if (ch === q) q = null; continue; }
+    if (ch === '"' || ch === "'") { q = ch; cur += ch; continue; }
+    if (ch === "(" || ch === "[") depth++; if (ch === ")" || ch === "]") depth--;
+    if (ch === "," && depth === 0) { out.push(cur.trim()); cur = ""; } else cur += ch;
+  }
+  if (cur.trim()) out.push(cur.trim()); return out;
+}
+
+// ---- plain words -> rules without the AI (used when the AI isn't reachable) ----------------------
+function wordsToSpec(text) {
+  const t = " " + text.toLowerCase().replace(/[“”]/g, '"') + " ", notes = [], spec = { built_from: "words", description: text.trim().slice(0, 300) };
+  const stop = new Set(["RSI", "SMA", "EMA", "MA", "ATR", "VWAP", "MACD", "BB", "AND", "OR", "THE", "WHEN", "BUY", "SELL", "IF", "ETF", "US", "I", "A", "ON", "AT", "OF", "TO", "DAY", "ORB", "SL", "TP", "NOT", "HIGH", "LOW", "OPEN", "CLOSE"]);
+  const syms = [...new Set((text.match(/\b[A-Z]{2,5}\b/g) || []).filter((w) => !stop.has(w)))];
+  spec.symbols = syms.length ? syms : ["SPY"]; if (!syms.length) notes.push("No ticker found, so it uses SPY.");
+  spec.timeframe = /\b1\s*-?\s*min|\bone[- ]minute|\bminute bars|\b1m\b/.test(t) ? "1m" : /\b5\s*-?\s*min|\b5m\b/.test(t) ? "5m" : /\b15\s*-?\s*min|\b15m\b/.test(t) ? "15m"
+    : /\b30\s*-?\s*min|\b30m\b/.test(t) ? "30m" : /hour|\b1h\b|60\s*-?\s*min|intraday/.test(t) ? "1h" : "1d";
+  const ma = (w) => (/ema|exponential/.test(w) ? "ema" : "sma");
+  const [sell, buy] = (() => { const k = t.search(/\b(sell|exit|close (the )?position|get out|take profit when)\b/); return k > 0 ? [t.slice(k), t.slice(0, k)] : ["", t]; })();
+  const ent = [], ex = [];
+  let m;
+  if ((m = buy.match(/rsi\s*\(?\s*(\d+)?\s*\)?[^.]*?(below|under|less than|<|drops? (?:below|under)|is under)\s*(\d+)/))) ent.push(`rsi(close, ${m[1] || 14}) < ${m[3]}`);
+  else if ((m = buy.match(/rsi\s*\(?\s*(\d+)?\s*\)?[^.]*?(above|over|greater than|>)\s*(\d+)/))) ent.push(`rsi(close, ${m[1] || 14}) > ${m[3]}`);
+  if ((m = sell.match(/rsi\s*\(?\s*(\d+)?\s*\)?[^.]*?(above|over|greater than|>|goes over|crosses above)\s*(\d+)/))) ex.push(`rsi(close, ${m[1] || (ent[0]?.match(/rsi\(close, (\d+)/) || [])[1] || 14}) > ${m[3]}`);
+  else if ((m = sell.match(/rsi\s*\(?\s*(\d+)?\s*\)?[^.]*?(below|under|<)\s*(\d+)/))) ex.push(`rsi(close, ${m[1] || 14}) < ${m[3]}`);
+  if (/golden cross/.test(t)) { ent.push("crossover(sma(close, 50), sma(close, 200))"); ex.push("crossunder(sma(close, 50), sma(close, 200))"); }
+  else if ((m = buy.match(/(\d+)\s*(?:\/|and|&|over|-)\s*(\d+)\s*(?:day |bar |period )?((?:simple |exponential )?(?:sma|ema|moving average|ma)s?)?[^.]*cross/)) || (m = buy.match(/cross[^.]*?(\d+)\s*(?:\/|and|&|-)\s*(\d+)\s*(?:day |bar )?((?:simple |exponential )?(?:sma|ema|moving average|ma))?/))) {
+    const f = Math.min(+m[1], +m[2]), s = Math.max(+m[1], +m[2]), k = ma(m[3] || "");
+    ent.push(`crossover(${k}(close, ${f}), ${k}(close, ${s}))`); if (!sell) ex.push(`crossunder(${k}(close, ${f}), ${k}(close, ${s}))`); }
+  if ((m = buy.match(/(above|over)\s+(?:the\s+)?(\d+)[- ]?(?:day|bar|period|hour)?\s*((?:simple |exponential )?(?:sma|ema|moving average|ma))/))) ent.push(`close > ${ma(m[3])}(close, ${m[2]})`);
+  if ((m = buy.match(/(below|under)\s+(?:the\s+)?(\d+)[- ]?(?:day|bar|period|hour)?\s*((?:simple |exponential )?(?:sma|ema|moving average|ma))/))) ent.push(`close < ${ma(m[3])}(close, ${m[2]})`);
+  if ((m = sell.match(/(below|under)\s+(?:the\s+)?(\d+)[- ]?(?:day|bar|period|hour)?\s*((?:simple |exponential )?(?:sma|ema|moving average|ma))/))) ex.push(`close < ${ma(m[3])}(close, ${m[2]})`);
+  if ((m = sell.match(/(above|over)\s+(?:the\s+)?(\d+)[- ]?(?:day|bar|period|hour)?\s*((?:simple |exponential )?(?:sma|ema|moving average|ma))/))) ex.push(`close > ${ma(m[3])}(close, ${m[2]})`);
+  if ((m = buy.match(/(?:breaks? (?:out )?above|new|above)\s+(?:the\s+)?(?:(\d+)[- ]?(?:day|bar|hour|period)\s+)?high/))) ent.push(`close > highest(high, ${m[1] || 20})[1]`);
+  if ((m = buy.match(/(?:drops? below|new|below|under)\s+(?:the\s+)?(?:(\d+)[- ]?(?:day|bar|hour|period)\s+)?low/))) ent.push(`close < lowest(low, ${m[1] || 10})[1]`);
+  if ((m = sell.match(/(?:below|under)\s+(?:the\s+)?(?:(\d+)[- ]?(?:day|bar|hour|period)\s+)?low/))) ex.push(`close < lowest(low, ${m[1] || 10})[1]`);
+  if ((m = sell.match(/(?:above|over)\s+(?:the\s+)?(?:(\d+)[- ]?(?:day|bar|hour|period)\s+)?high/))) ex.push(`close > highest(high, ${m[1] || 5})[1]`);
+  if (spec.timeframe !== "1d") {
+    if (/above (the )?vwap/.test(buy)) ent.push("close > vwap"); if (/below (the )?vwap/.test(buy)) ent.push("close < vwap");
+    if (/below (the )?vwap/.test(sell)) ex.push("close < vwap"); if (/above (the )?vwap/.test(sell)) ex.push("close > vwap");
+    if (/opening range|first (30|hour)/.test(buy)) { ent.push("time_of_day >= 600 and close > highest(high, 2)[1]"); notes.push("Opening range read as: after 10:00, close above the recent high."); }
+  } else if (/vwap/.test(t)) notes.push("VWAP needs hourly or minute bars; pick one to use it.");
+  if ((m = buy.match(/(?:after|on)\s+(\d+)\s+(?:down|red|losing) (?:days|bars)/))) ent.push(`falling(close, ${m[1]})`);
+  if ((m = t.match(/stop[- ]?loss (?:of )?(\d+(?:\.\d+)?)\s*%|(\d+(?:\.\d+)?)\s*% stop/))) spec.stop_loss = +(m[1] || m[2]) / 100;
+  if ((m = t.match(/take[- ]?profit (?:of |at )?(\d+(?:\.\d+)?)\s*%|(\d+(?:\.\d+)?)\s*% (?:profit|target)/))) spec.take_profit = +(m[1] || m[2]) / 100;
+  if ((m = t.match(/(?:hold|for|max(?:imum)?|after)\s+(\d+)\s+(days|bars|hours)/))) { spec.max_bars = +m[1]; }
+  if (/\bshort\b/.test(t) && ent.length && !/\bno short/.test(t)) notes.push("Shorts weren't set up automatically; add a short rule under 'Shorts, stops and holding time'.");
+  spec.entry = ent.join(" and "); spec.exit = ex.join(" or ");
+  if (!spec.entry) throw new Error("Couldn't pick out a buy rule. Try naming an indicator (RSI, moving average cross, breakout above the 20-day high, VWAP) or use the Parameters tab.");
+  return { spec, notes };
+}
+
+// ---- builder UI ---------------------------------------------------------------------------------
+const B = { ready: false, mode: "words", from: "", notes: [] };
+const TEMPLATES = [
+  ["RSI(2) dip", { name: "rsi2_dip", symbols: "SPY", timeframe: "1d", entry: "rsi(close, 2) < 10 and close > sma(close, 200)", exit: "rsi(close, 2) > 70" }],
+  ["Golden cross", { name: "golden_cross", symbols: "SPY", timeframe: "1d", entry: "crossover(sma(close, 50), sma(close, 200))", exit: "crossunder(sma(close, 50), sma(close, 200))" }],
+  ["20-day breakout", { name: "breakout_20", symbols: "QQQ", timeframe: "1d", entry: "close > highest(high, 20)[1]", exit: "close < lowest(low, 10)[1]" }],
+  ["Hourly VWAP trend", { name: "vwap_trend_1h", symbols: "SPY, QQQ", timeframe: "1h", entry: "close > vwap and close > ema(close, 20)", exit: "close < vwap" }],
+  ["5-min opening drive", { name: "opening_drive_5m", symbols: "SPY", timeframe: "5m", entry: "time_of_day >= 600 and time_of_day < 900 and close > session_open and close > vwap", exit: "close < vwap", stop: 0.5 }],
+  ["Bollinger snap-back", { name: "bb_snapback", symbols: "IWM", timeframe: "1d", entry: "close < bb_lower(close, 20, 2) and close > sma(close, 200)", exit: "close > bb_basis(close, 20)" }],
+];
+const FIELDS = ["entry", "exit", "short_entry", "short_exit"];
+function builderInit() {
+  if (B.ready) { renderMine(); return; } B.ready = true;
+  $("#b-mode").querySelectorAll("button").forEach((b) => (b.onclick = () => {
+    B.mode = b.dataset.m; $("#b-mode").querySelectorAll("button").forEach((x) => x.setAttribute("aria-selected", x === b));
+    document.querySelectorAll("[data-pane]").forEach((p) => (p.hidden = p.dataset.pane !== B.mode));
+    if (B.mode === "params") $("#f-entry").focus(); }));
+  $("#b-templates").innerHTML = "<span class='muted'>Start from:</span> " + TEMPLATES.map(([l], i) => `<button type="button" class="chipbtn" data-t="${i}">${esc(l)}</button>`).join("");
+  $("#b-templates").querySelectorAll("button").forEach((b) => (b.onclick = () => { const t = TEMPLATES[+b.dataset.t][1];
+    fillForm({ ...t, stop_loss: t.stop ? t.stop / 100 : null, description: "" }, "template: " + TEMPLATES[+b.dataset.t][0], []); }));
+  $("#b-help").innerHTML = `<p class="muted">Prices: ${RULE.series.slice(0, 8).join(", ")}. Calendar: dayofweek (1 = Sunday), dayofmonth, month. Hourly and minute bars only: ${RULE.intradayOnly.join(", ")} (time_of_day is minutes after midnight New York, so 10:00 = 600).
+    Previous bars: close[1]. Combine with and, or, not, + − × ÷, &lt; &gt; &lt;= &gt;= == !=. The <code>ta.</code> prefix from Pine is optional.</p>` +
+    table([{ h: "Function", f: (r) => `<code>${r[0]}</code>` }, { h: "What it does", f: (r) => esc(r[1][2]) }], Object.entries(RULE.funcs));
+  document.querySelectorAll("#view-build input, #view-build select").forEach((el) => el.addEventListener("input", builderCheck));
+  $("#b-words-go").onclick = builderWords; $("#b-pine-go").onclick = builderPine;
+  $("#b-send").onclick = builderSend;
+  $("#b-copy").onclick = () => { const s = builderSpec(); copyText(JSON.stringify(s.spec, null, 2), $("#b-copy")); };
+  builderCheck(); renderMine();
+}
+function fillForm(s, from, notes) {
+  const v = (id, x) => ($(id).value = x == null ? "" : x);
+  v("#f-name", s.name || ""); v("#f-symbols", Array.isArray(s.symbols) ? s.symbols.join(", ") : s.symbols || "SPY");
+  const tf = { daily: "1d", hourly: "1h", "60m": "1h" }[s.timeframe] || s.timeframe || "1d"; if ([...$("#f-tf").options].some((o) => o.value === tf)) v("#f-tf", tf);
+  FIELDS.forEach((k) => v("#f-" + k, s[k] || ""));
+  v("#f-stop", s.stop_loss ? +(s.stop_loss * 100).toFixed(3) : ""); v("#f-tp", s.take_profit ? +(s.take_profit * 100).toFixed(3) : "");
+  v("#f-maxbars", s.max_bars || ""); v("#f-size", s.size ? Math.round(s.size * 100) : 100); v("#f-desc", s.description || "");
+  if (s.short_entry || s.short_exit || s.stop_loss || s.take_profit || s.max_bars) $("#f-more").open = true;
+  B.from = s.built_from || ""; B.notes = notes || []; B.input = s.input || B.input || "";
+  $("#b-from").textContent = from ? "· from " + from : "";
+  builderCheck();
+}
+function builderSpec() {
+  const num = (id) => { const x = $(id).value.trim(); return x === "" ? null : +x; };
+  const spec = { name: $("#f-name").value.trim() || "", symbols: $("#f-symbols").value.split(/[\s,]+/).map((x) => x.trim().toUpperCase()).filter(Boolean),
+    timeframe: $("#f-tf").value, size: Math.min(1, Math.max(0.05, (num("#f-size") ?? 100) / 100)), built_from: B.from || "parameters" };
+  FIELDS.forEach((k) => { const x = $("#f-" + k).value.trim(); if (x) spec[k] = x; });
+  const sl = num("#f-stop"), tp = num("#f-tp"), mb = num("#f-maxbars");
+  if (sl) spec.stop_loss = +(sl / 100).toFixed(5); if (tp) spec.take_profit = +(tp / 100).toFixed(5); if (mb) spec.max_bars = Math.round(mb);
+  const d = $("#f-desc").value.trim(); if (d) spec.description = d;
+  if (B.input && B.from !== "parameters") spec.input = B.input.slice(0, 2500);
+  const errs = [];
+  if (!spec.symbols.length) errs.push("Add at least one ticker.");
+  const bad = spec.symbols.filter((x) => !/^[A-Z][A-Z0-9.\-]{0,9}$/.test(x)); if (bad.length) errs.push(`Not a ticker: ${bad.join(", ")}`);
+  if (spec.symbols.length > 30) errs.push("At most 30 tickers.");
+  if (!spec.entry && !spec.short_entry) errs.push("Add a buy rule (or a short rule).");
+  const fieldErr = {};
+  FIELDS.forEach((k) => { if (!spec[k]) return; try { const names = ruleParse(spec[k]);
+    const intra = [...names].filter((n) => RULE.intradayOnly.includes(n)); if (spec.timeframe === "1d" && intra.length) throw new Error(`'${intra[0]}' only works on hourly or minute bars`);
+  } catch (e) { fieldErr[k] = e.message; } });
+  if (sl != null && (sl <= 0 || sl >= 90)) errs.push("Stop loss must be between 0 and 90%.");
+  if (tp != null && tp <= 0) errs.push("Take profit must be above 0%.");
+  if (!spec.name) spec.name = (spec.symbols[0] || "my").toLowerCase() + "_" + (spec.timeframe) + "_" + (spec.entry || spec.short_entry || "").replace(/[^a-z0-9]+/gi, "_").slice(0, 24).toLowerCase();
+  spec.name = spec.name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").replace(/^(user_)+/, "").slice(0, 40) || "strategy";
+  return { spec, errs, fieldErr };
+}
+function plainRule(r) {
+  return esc(r).replace(/\band\b/g, "<b>and</b>").replace(/\bor\b/g, "<b>or</b>");
+}
+function builderCheck() {
+  const { spec, errs, fieldErr } = builderSpec();
+  FIELDS.forEach((k) => { const m = $("#m-" + k); if (!m) return; const has = $("#f-" + k).value.trim();
+    m.textContent = fieldErr[k] ? "✕ " + fieldErr[k] : has ? "✓ reads fine" : ""; m.className = fieldErr[k] ? "neg" : "pos";
+    $("#f-" + k).classList.toggle("bad", !!fieldErr[k]); });
+  const all = errs.concat(Object.entries(fieldErr).map(([k, e]) => `${{ entry: "Buy", exit: "Sell", short_entry: "Short", short_exit: "Cover" }[k]} rule: ${e}`));
+  const tfName = { "1d": "daily", "1h": "hourly", "30m": "30-minute", "15m": "15-minute", "5m": "5-minute", "1m": "1-minute" }[spec.timeframe];
+  $("#b-summary").innerHTML = `<div class="sumname">user_${esc(spec.name)}</div>
+    <ul>${spec.entry ? `<li><b>Buy</b> ${esc(spec.symbols.join(", ") || "?")} on ${tfName} bars when ${plainRule(spec.entry)}</li>` : ""}
+    ${spec.entry ? `<li><b>Sell</b> ${spec.exit ? "when " + plainRule(spec.exit) : "as soon as the buy rule stops being true"}</li>` : ""}
+    ${spec.short_entry ? `<li><b>Short</b> when ${plainRule(spec.short_entry)}${spec.short_exit ? `, cover when ${plainRule(spec.short_exit)}` : ""}</li>` : ""}
+    ${spec.stop_loss ? `<li>Stop loss ${pct(spec.stop_loss, 1)}</li>` : ""}${spec.take_profit ? `<li>Take profit ${pct(spec.take_profit, 1)}</li>` : ""}
+    ${spec.max_bars ? `<li>Out after ${spec.max_bars} bars at most</li>` : ""}
+    <li>Uses ${pct(spec.size, 0)} of its own $100k paper account${spec.symbols.length > 1 ? ", split equally across the tickers" : ""}${spec.timeframe !== "1d" ? ", flat by every close" : ""}</li></ul>
+    <p class="muted">Signals are decided at each bar's close and filled at the next bar's open, with trading costs.${spec.timeframe !== "1d" ? " Intraday history: Alpaca data back to 2016 once keys are set, otherwise Yahoo (about 2 years hourly, 60 days for 5-30 minute, 7 days for 1-minute), so short histories wait in candidates until there's enough." : ""}</p>`;
+  $("#b-errors").innerHTML = (all.length ? `<ul class="reasons">${all.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>` : "") +
+    (B.notes.length ? `<ul class="notes">${B.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : "");
+  $("#b-send").disabled = all.length > 0;
+  $("#b-json").textContent = JSON.stringify(spec, null, 2);
+  return { spec, ok: !all.length };
+}
+async function builderWords() {
+  const text = $("#b-words").value.trim(), msg = $("#b-words-msg"), btn = $("#b-words-go");
+  if (!text) { msg.textContent = "Write a sentence or two first."; return; }
+  btn.disabled = true; msg.textContent = "Reading it…"; B.input = text;
+  try {
+    const r = await api("build", { text });
+    const s = r.spec || {}; s.built_from = "words"; if (!s.description) s.description = text.slice(0, 300);
+    fillForm(s, "your words (AI)", s.notes ? [s.notes] : []); msg.textContent = "Done. Check the rules below, then send.";
+  } catch (e) {
+    try { const { spec, notes } = wordsToSpec(text); fillForm(spec, "your words (built-in reader)", notes);
+      msg.textContent = (e.offline ? "The AI isn't connected here, so the built-in reader was used." : e.quota ? "Today's free AI allowance is used up, so the built-in reader was used."
+        : "The AI didn't answer, so the built-in reader was used.") + " Check the rules below.";
+    } catch (e2) { msg.textContent = e2.message; }
+  } finally { btn.disabled = false; }
+}
+function builderPine() {
+  const src = $("#b-pine").value, msg = $("#b-pine-msg");
+  if (!src.trim()) { msg.textContent = "Paste a script first."; return; }
+  try { B.input = src; const { spec, notes } = pineToSpec(src);
+    spec.symbols = $("#f-symbols").value || "SPY"; spec.timeframe = $("#f-tf").value;
+    fillForm(spec, "Pine Script", notes); msg.textContent = "Converted. Check the rules below, then send."; }
+  catch (e) { msg.textContent = e.message; }
+}
+function builderSend() {
+  const { spec, ok } = builderCheck(); if (!ok) return;
+  const repo = DATA?.config?.repo;
+  const body = `${spec.description || "Strategy built in the dashboard."}\n\nThe Auto Trader workflow reads the JSON below, checks it and queues it for testing.\n\n\`\`\`json\n${JSON.stringify(spec, null, 2)}\n\`\`\`\n`;
+  if (!repo) { copyText(JSON.stringify(spec, null, 2), $("#b-copy")); $("#b-how").textContent = "This copy of the dashboard doesn't know the GitHub repo, so the JSON was copied instead. Run the 'Queue a strategy built in the dashboard' workflow on GitHub and paste it in."; return; }
+  let url = `https://github.com/${repo}/issues/new?title=${encodeURIComponent("[strategy] user_" + spec.name)}&body=${encodeURIComponent(body)}`;
+  if (url.length > 7800) { const s2 = { ...spec }; delete s2.input; url = `https://github.com/${repo}/issues/new?title=${encodeURIComponent("[strategy] user_" + spec.name)}&body=${encodeURIComponent(body.replace(JSON.stringify(spec, null, 2), JSON.stringify(s2, null, 2)))}`; }
+  window.open(url, "_blank", "noopener");
+  $("#b-how").innerHTML = `GitHub opened in a new tab. Press <b>Submit new issue</b> there and it's queued. The reply on the issue says when the pipeline has started. <a href="https://github.com/${esc(repo)}/issues?q=${encodeURIComponent('"[strategy]" in:title')}" target="_blank" rel="noopener">See sent strategies</a>.`;
+}
+function renderMine() {
+  if (!DATA || !$("#b-mine")) return;
+  const mine = (DATA.strategies || []).filter((s) => s.name.startsWith("user_"));
+  $("#b-mine").innerHTML = mine.length ? table([
+    { h: "Strategy", f: (s) => `<a href="#strategy=${encodeURIComponent(s.name)}" class="sopen" data-n="${esc(s.name)}">${esc(s.name)}</a><div class="reason">${esc(s.meta?.timeframe || "1d")} · ${esc((s.meta?.symbols || []).join(", "))}</div>` },
+    { h: "Where", f: (s) => stagePill(s) }, { h: "Sharpe", num: 1, f: (s) => num(s.backtest?.sharpe) },
+    { h: "vs SPY", num: 1, f: (s) => s.market ? `<span class="${cls(s.market.excess_total_return)}">${pct(s.market.excess_total_return, 0)}</span>` : "–" }], mine)
+    : `<p class="empty">Nothing sent yet. Strategies you send show up here once the pipeline picks them up (names start with user_).</p>`;
+  $("#b-mine").querySelectorAll("a.sopen").forEach((a) => (a.onclick = (e) => { e.preventDefault(); openStrategy(a.dataset.n); }));
+}
+function copyText(text, btn) {
+  const done = () => { const t = btn.textContent; btn.textContent = "Copied"; setTimeout(() => (btn.textContent = t), 1400); };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => prompt("Copy this:", text)); else prompt("Copy this:", text);
+}
+
+// ---- AI chat ------------------------------------------------------------------------------------
+// The browser finds the strategies a question is about (names, rule families, tickers, "best", "approved"...),
+// loads their full results, and sends that as context to /api/chat (Workers AI). Without the AI it answers
+// from the same data with a short built-in summary, so the chat always says something true.
+const API_BASE = (location.pathname.includes("/dashboard/") ? "/" : new URL(".", location.href).pathname);
+async function api(path, body) {
+  if (window.DASHBOARD_DATA || location.protocol === "file:") { const e = new Error("offline"); e.offline = true; throw e; }
+  let r;
+  try { r = await fetch(API_BASE + "api/" + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); }
+  catch (x) { const e = new Error("offline"); e.offline = true; throw e; }
+  const ct = r.headers.get("content-type") || "";
+  if (!ct.includes("json")) { const e = new Error("offline"); e.offline = true; throw e; }
+  const j = await r.json();
+  if (!r.ok) { const e = new Error(j.error || "error " + r.status); e.offline = r.status === 503 || r.status === 404 || r.status === 405 || r.status === 501; e.quota = j.error === "quota"; throw e; }
+  return j;
+}
+const CHAT = { log: [], busy: false, mode: null };
+try { CHAT.log = JSON.parse(localStorage.getItem("at-chat") || "[]").slice(-30); } catch (e) {}
+const norm = (s) => String(s || "").toLowerCase().replace(/[_\-]+/g, " ").replace(/[^a-z0-9. ]+/g, " ").replace(/\s+/g, " ").trim();
+function chatFind(q) {
+  const S = DATA.strategies || [], nq = " " + norm(q) + " ", words = nq.trim().split(" ").filter((w) => w.length > 2);
+  const exact = S.filter((s) => nq.includes(" " + norm(s.name) + " ")).sort((a, b) => b.name.length - a.name.length);
+  const scored = [];
+  if (exact.length < 3) for (const s of S) {
+    if (exact.includes(s)) continue;
+    const nm = norm(s.name), toks = nm.split(" "), fam = norm(s.meta?.family || ""), syms = (s.meta?.symbols || []).map((x) => x.toLowerCase());
+    let sc = 0;
+    for (const w of words) { if (toks.includes(w)) sc += 2; else if (nm.includes(w)) sc += 1; if (fam.includes(w)) sc += 0.5; if (syms.includes(w)) sc += 1; }
+    if (sc >= 3 || (sc >= 2 && toks.length <= 3)) scored.push([sc + (s.backtest?.sharpe || 0) * 0.3, s]);
+  }
+  scored.sort((a, b) => b[0] - a[0]);
+  return exact.concat(scored.slice(0, 4).map((x) => x[1])).slice(0, 5);
+}
+async function fullOf(s) {
+  if (!s.details || window.DASHBOARD_DATA) return s;
+  const d = DETAIL.get(s.name); if (d && typeof d === "object") return { ...s, ...d };
+  try { const full = await load(detailUrl(s.name)); if (full && full.name) { DETAIL.set(s.name, full); return { ...s, ...full }; } } catch (e) {}
+  return s;
+}
+const r4 = (x) => (typeof x === "number" ? Math.round(x * 10000) / 10000 : x);
+function brief(s, full) {
+  const b = s.backtest || {}, mc = s.monte_carlo || {}, m = s.meta || {}, o = {
+    name: s.name, stage: s.stage, status: s.status, idea: (m.description || "").slice(0, 300), source: (m.source || "").slice(0, 160),
+    symbols: m.symbols, timeframe: m.timeframe || "1d", tests_passed: s.tests, why_failed: (s.reasons || []).slice(0, 6),
+    backtest: { sharpe: r4(b.sharpe), cagr: r4(b.cagr), max_drawdown: r4(b.max_drawdown), total_return: r4(b.total_return), trades: b.trades, years: r4(b.years), worst_day: r4(b.worst_day) },
+    vs_spy: s.market ? { total_return: s.market.total_return, spy_total_return: s.market.bench_total_return, excess: s.market.excess_total_return, beats: s.market.beats, from: s.market.start, to: s.market.end } : null,
+    monte_carlo: { profitable_pct: r4(mc.profitable_pct), within_drawdown_pct: r4(mc.within_dd_pct) }, black_day_passed: s.black_day?.passed,
+    deflated_sharpe: r4(s.dsr), luck_flag: s.luck_flag || false, tested_at: s.tested_at,
+  };
+  if (full) {
+    if (m.params && Object.keys(m.params).length) o.params = JSON.stringify(m.params).slice(0, 600);
+    if (s.regime_perf && Object.keys(s.regime_perf).length) o.sharpe_by_market = Object.fromEntries(Object.entries(s.regime_perf).map(([k, v]) => [k, r4(v?.sharpe ?? v)]));
+    if (s.yearly && Object.keys(s.yearly).length) o.yearly_returns = Object.fromEntries(Object.entries(s.yearly).map(([k, v]) => [k, r4(v)]));
+    if (s.black_day && Object.keys(s.black_day).length > 1) o.black_day = JSON.stringify(s.black_day).slice(0, 500);
+    if (s.forward) o.forward_test = JSON.stringify(s.forward).slice(0, 700);
+    if (s.live) o.paper_results = s.live;
+    if (s.history?.length) o.history = s.history.slice(-5);
+    if (s.rundown) o.rundown = s.rundown.slice(0, 1500);
+  }
+  return o;
+}
+function overview() {
+  const S = DATA.strategies || [], T = S.filter(tested), P = S.filter(passedAll), by = (st) => S.filter((s) => s.stage === st);
+  const top = T.slice().sort((a, b) => (b.backtest?.sharpe ?? -9) - (a.backtest?.sharpe ?? -9)).slice(0, 12);
+  const mt = DATA.multiple_testing || {}, th = DATA.config?.thresholds || {};
+  const fails = {}; T.forEach((s) => (s.reasons || []).forEach((r) => { const k = r.split(":")[0]; fails[k] = (fails[k] || 0) + 1; }));
+  const tf = {}; T.forEach((s) => { const k = s.meta?.timeframe || "1d"; tf[k] = (tf[k] || 0) + 1; });
+  return {
+    updated: DATA.generated, tested: T.length, passed_all_pre_paper_tests: P.length, waiting_in_candidates: by("candidates").length,
+    forward_testing: by("forward_test").map((s) => s.name), approved: by("approved").map((s) => s.name), rejected: by("rejected").length,
+    tested_by_bar_size: tf, most_common_failed_test: fails, pass_rules: th,
+    luck_check: { trials: mt.trials, sharpe_luck_alone_can_reach: mt.sharpe_needed_to_beat_luck ?? mt.expected_max_sharpe },
+    backlog: DATA.backlog, market_regime_now: DATA.account?.regime?.regime,
+    paper_account: { equity: DATA.account?.account?.equity, simulated: DATA.account?.account?.simulated !== false },
+    top_by_sharpe: top.map((s) => ({ name: s.name, stage: s.stage, sharpe: r4(s.backtest?.sharpe), cagr: r4(s.backtest?.cagr), max_dd: r4(s.backtest?.max_drawdown), passed: passedAll(s), luck_flag: s.luck_flag || false, timeframe: s.meta?.timeframe || "1d" })),
+    passed: P.slice(0, 15).map((s) => s.name),
+  };
+}
+async function chatContext(q, prev) {
+  let hits = chatFind(q);
+  // follow-ups ("why did it fail?") are about the strategy from the previous question
+  if (!hits.length && prev && /\b(it|its|it's|this|that|they|them|those|these|both|same)\b/i.test(q)) hits = chatFind(prev);
+  const full = await Promise.all(hits.map(fullOf));
+  const ctx = { overview: overview(), strategies_asked_about: full.map((s) => brief(s, true)) };
+  let txt = JSON.stringify(ctx);
+  if (txt.length > 23000) { ctx.strategies_asked_about = full.map((s) => brief(s, false)); txt = JSON.stringify(ctx); }
+  return { txt: txt.slice(0, 23500), hits: full };
+}
+function localAnswer(q, hits) {   // built-in answer straight from the data (no AI)
+  const lines = [], o = overview(), lq = q.toLowerCase();
+  if (hits.length) {
+    for (const s of hits.slice(0, 3)) {
+      const b = s.backtest || {}, mk = s.market;
+      const where = s.stage === "approved" ? "approved" : s.stage === "forward_test" ? "forward testing on paper" : s.stage === "rejected" ? "rejected" : "waiting in candidates";
+      lines.push(`**${s.name}** is ${where}. ${s.meta?.description || ""}`.trim());
+      lines.push(`- Backtest: Sharpe ${num(b.sharpe)}, yearly return ${pct(b.cagr)}, worst drawdown ${pct(b.max_drawdown)}, ${b.trades ?? "–"} trades${mk ? `, total ${pct(mk.total_return, 0)} vs SPY ${pct(mk.bench_total_return, 0)}` : ""}.`);
+      const t = s.tests || {}; lines.push(`- Tests: backtest ${t.backtest === true ? "passed" : t.backtest === false ? "failed" : "not run"}, Monte Carlo ${t.monte_carlo === true ? "passed" : t.monte_carlo === false ? "failed" : "not run"}, crash days ${t.black_day === true ? "passed" : t.black_day === false ? "failed" : "not run"}.`);
+      if (s.reasons?.length) lines.push(`- Why it failed: ${s.reasons.slice(0, 3).join("; ")}.`);
+      if (s.luck_flag) lines.push(`- Luck flag: the deflated Sharpe (${num(s.dsr)}) says this could be luck.`);
+    }
+  } else if (/best|top|highest|strongest|good/.test(lq)) {
+    lines.push(`The strongest backtests so far (out of ${o.tested.toLocaleString()} tested):`);
+    o.top_by_sharpe.slice(0, 6).forEach((s) => lines.push(`- **${s.name}**: Sharpe ${num(s.sharpe)}, drawdown ${pct(s.max_dd)}${s.passed ? ", passed every test" : ""}${s.luck_flag ? " (luck flag)" : ""}`));
+  } else {
+    lines.push(`${o.tested.toLocaleString()} strategies tested, ${o.passed_all_pre_paper_tests} passed every pre-paper test, ${o.forward_testing.length} forward testing, ${o.approved.length} approved.`);
+    const f = Object.entries(o.most_common_failed_test).sort((a, b) => b[1] - a[1])[0]; if (f) lines.push(`The test most often failed is ${f[0]} (${f[1].toLocaleString()} times).`);
+    lines.push("Ask about a strategy by name (for example one from the All strategies table) for its full results.");
+  }
+  return lines.join("\n");
+}
+function md(text) {   // tiny, safe markdown: escape first, then bold / code / bullets / paragraphs
+  const out = []; let list = false;
+  for (const raw of esc(text).split("\n")) {
+    let l = raw.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+    const names = new Set((DATA?.strategies || []).map((s) => s.name));
+    l = l.replace(/\b[a-z0-9]+(?:_[a-z0-9]+)+\b/g, (w) => (names.has(w) ? `<a href="#" class="sopen" data-n="${w}">${w}</a>` : w));
+    if (/^\s*[-*•] /.test(l)) { if (!list) { out.push("<ul>"); list = true; } out.push("<li>" + l.replace(/^\s*[-*•] /, "") + "</li>"); continue; }
+    if (/^\s*\d+[.)] /.test(l)) { if (!list) { out.push("<ul>"); list = true; } out.push("<li>" + l.replace(/^\s*\d+[.)] /, "") + "</li>"); continue; }
+    if (list) { out.push("</ul>"); list = false; }
+    if (l.trim()) out.push("<p>" + l + "</p>");
+  }
+  if (list) out.push("</ul>");
+  return out.join("");
+}
+function chatRender() {
+  const el = $("#chat-log");
+  el.innerHTML = CHAT.log.length ? CHAT.log.map((m) => `<div class="msg ${m.role}">${m.role === "user" ? `<p>${esc(m.content)}</p>` : md(m.content)}${m.note ? `<div class="mnote">${esc(m.note)}</div>` : ""}</div>`).join("")
+    + (CHAT.busy ? `<div class="msg assistant typing"><span></span><span></span><span></span></div>` : "")
+    : `<div class="chat-empty"><b>Hi Jaylen.</b> I can see every tested strategy, its backtest, Monte Carlo, crash-day and paper results. Ask me anything about them.</div>`;
+  el.querySelectorAll("a.sopen").forEach((a) => (a.onclick = (e) => { e.preventDefault(); openStrategy(a.dataset.n); }));
+  el.scrollTop = el.scrollHeight;
+  $("#chat-mode").textContent = CHAT.mode === "ai" ? "Answers by Workers AI (Llama 3.3), from this page's data." : CHAT.mode === "local" ? "AI not connected here: built-in answers from this page's data." : "";
+}
+function chatSuggest() {
+  const S = DATA.strategies || [], top = S.filter((s) => tested(s) && s.name.length <= 28).sort((a, b) => (b.backtest?.sharpe ?? -9) - (a.backtest?.sharpe ?? -9))[0];
+  const fwd = S.find((s) => s.stage === "forward_test");
+  const q = ["Which strategies look best right now?", top && `Why didn't ${top.name} pass?`, fwd && `How is ${fwd.name} doing on paper?`,
+    "What test do most strategies fail?", "Which strategies do well in bear markets?"].filter(Boolean).slice(0, 4);
+  $("#chat-suggest").innerHTML = q.map((x) => `<button type="button" class="chipbtn">${esc(x)}</button>`).join("");
+  $("#chat-suggest").querySelectorAll("button").forEach((b) => (b.onclick = () => { $("#chat-in").value = b.textContent; chatAsk(); }));
+}
+async function chatAsk() {
+  const inp = $("#chat-in"), q = inp.value.trim(); if (!q || CHAT.busy || !DATA) return;
+  inp.value = ""; inp.style.height = "";
+  const history = CHAT.log.slice(-6).map((m) => ({ role: m.role, content: m.content }));
+  CHAT.log.push({ role: "user", content: q }); CHAT.busy = true; chatRender();
+  let ans, note = "";
+  const { txt, hits } = await chatContext(q, history.filter((m) => m.role === "user").slice(-1).map((m) => m.content).join(" "));
+  try { const r = await api("chat", { question: q, context: txt, history }); ans = r.answer; CHAT.mode = "ai"; }
+  catch (e) { ans = localAnswer(q, hits); CHAT.mode = "local";
+    note = e.quota ? "Today's free AI allowance is used up (it resets at 00:00 UTC), so this is a built-in answer." : e.offline ? "" : "The AI didn't answer, so this is a built-in answer."; }
+  CHAT.busy = false; CHAT.log.push({ role: "assistant", content: ans, note }); CHAT.log = CHAT.log.slice(-30);
+  try { localStorage.setItem("at-chat", JSON.stringify(CHAT.log)); } catch (e) {}
+  chatRender();
+}
+let chatReady = false;
+function chatInit() {
+  if (chatReady) return; chatReady = true;
+  $("#chat-form").onsubmit = (e) => { e.preventDefault(); chatAsk(); };
+  const inp = $("#chat-in");
+  inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); chatAsk(); } });
+  inp.addEventListener("input", () => { inp.style.height = ""; inp.style.height = Math.min(160, inp.scrollHeight) + "px"; });
+  $("#chat-clear").onclick = () => { CHAT.log = []; try { localStorage.removeItem("at-chat"); } catch (e) {} chatRender(); };
+  chatSuggest(); chatRender();
+  if (!window.DASHBOARD_DATA && location.protocol !== "file:")
+    fetch(API_BASE + "api/health").then((r) => (r.headers.get("content-type") || "").includes("json") ? r.json() : null)
+      .then((j) => { CHAT.mode = j && j.ai ? "ai" : "local"; chatRender(); }).catch(() => { CHAT.mode = "local"; chatRender(); });
+  else { CHAT.mode = "local"; chatRender(); }
+}
+window.AutoTrader = { NET, data: () => DATA, selected: () => SEL };   // for checks from the browser console
 }

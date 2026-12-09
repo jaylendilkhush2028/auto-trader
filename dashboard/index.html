@@ -12,11 +12,17 @@
 <body class="viz-root">
 <header class="top">
   <div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" rx="6" fill="currentColor"/><path d="M4 15l4-4 3 3 7-8" stroke="var(--hero)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Auto Trader</div>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#" data-view="dash" aria-current="page">Dashboard</a>
+    <a href="#build" data-view="build">Build a strategy</a>
+    <a href="#ask" data-view="ask">Ask the AI</a>
+  </nav>
   <div id="chips" class="chips"></div>
   <div class="spacer"></div>
   <div id="updated" class="updated"></div>
 </header>
 
+<div id="view-dash">
 <section class="hero band">
   <div class="hero-in">
     <div class="hero-text">
@@ -53,6 +59,7 @@
       <label class="net-sel">Size dots by <select id="net-size" aria-label="Size dots by"></select></label>
       <div id="net-edges" class="net-edges" aria-label="Line types"></div>
       <input id="net-q" type="search" placeholder="Find a strategy" aria-label="Find a strategy on the map">
+      <button type="button" id="net-reset" class="btn" title="Put every dot back where the map started">Reset layout</button>
     </div>
     <div class="legend" id="net-legend"></div>
     <div id="net-fig" class="fig net-fig"><canvas id="net-canvas" role="img" aria-label="Network map of strategies"></canvas>
@@ -89,7 +96,96 @@
     <div id="research" class="scroll"></div>
     <div id="reports"></div>
   </section>
+
+  <section class="block chat-block" id="ask">
+    <div class="head"><h2>Ask about any strategy</h2><p id="chat-sub">Ask why something passed or failed, compare two strategies, or find the best idea for a kind of market. Answers come from the results on this page.</p></div>
+    <div class="chat panel">
+      <div id="chat-log" class="chat-log" aria-live="polite"></div>
+      <div id="chat-suggest" class="chat-suggest"></div>
+      <form id="chat-form" class="chat-form" autocomplete="off">
+        <textarea id="chat-in" rows="1" placeholder="e.g. Why was ibs_sectors_vt rejected?" aria-label="Your question"></textarea>
+        <button type="submit" class="btn primary" id="chat-send">Ask</button>
+      </form>
+      <div class="chat-foot"><span id="chat-mode" class="muted"></span><button type="button" class="linkbtn" id="chat-clear">Clear chat</button></div>
+    </div>
+  </section>
 </main>
+</div>
+
+<main id="view-build" class="build" hidden>
+  <section class="block">
+    <div class="head"><h2>Build your own strategy</h2><p>Describe it in plain words, paste a TradingView Pine Script, or fill in the rules yourself. You'll see the rules before anything is sent. It then goes through the same backtest, Monte Carlo, crash-day and paper tests as every other idea, with the same pass rules.</p></div>
+    <div id="b-mode" class="seg" role="tablist" aria-label="How to build it">
+      <button type="button" role="tab" data-m="words" aria-selected="true">Describe it</button>
+      <button type="button" role="tab" data-m="pine" aria-selected="false">Pine Script</button>
+      <button type="button" role="tab" data-m="params" aria-selected="false">Parameters</button>
+    </div>
+
+    <div class="bgrid">
+      <div class="bcol">
+        <div class="panel" data-pane="words">
+          <h3>Say what it should do</h3>
+          <textarea id="b-words" rows="6" placeholder="Example: Buy QQQ on hourly bars when price breaks above the 20-bar high and RSI(14) is above 50. Sell when it closes below VWAP. 2% stop loss."></textarea>
+          <div class="brow"><button type="button" class="btn primary" id="b-words-go">Turn into rules</button><span id="b-words-msg" class="muted"></span></div>
+        </div>
+        <div class="panel" data-pane="pine" hidden>
+          <h3>Paste a Pine Script strategy</h3>
+          <textarea id="b-pine" rows="12" class="mono" placeholder='//@version=5
+strategy("Golden cross")
+fast = ta.sma(close, 50)
+slow = ta.sma(close, 200)
+if ta.crossover(fast, slow)
+    strategy.entry("Long", strategy.long)
+if ta.crossunder(fast, slow)
+    strategy.close("Long")'></textarea>
+          <div class="brow"><button type="button" class="btn primary" id="b-pine-go">Convert</button><span id="b-pine-msg" class="muted"></span></div>
+          <p class="muted">Reads inputs, variables, ta.* indicators, crossovers, strategy.entry / close / close_all and percent stops in strategy.exit. Charts, plots and alerts are ignored. Pick the bar size and tickers below, since a script doesn't say which chart it ran on.</p>
+        </div>
+        <div class="panel">
+          <h3>The rules <span class="muted" id="b-from"></span></h3>
+          <div class="templates" id="b-templates"></div>
+          <div class="form">
+            <label>Name<input id="f-name" placeholder="my_breakout"></label>
+            <label>Tickers<input id="f-symbols" placeholder="SPY, QQQ" value="SPY"></label>
+            <label>Bar size<select id="f-tf">
+              <option value="1d">Daily</option><option value="1h">1 hour</option><option value="30m">30 minutes</option>
+              <option value="15m">15 minutes</option><option value="5m">5 minutes</option><option value="1m">1 minute</option></select></label>
+            <label>Size (% of its account)<input id="f-size" type="number" min="5" max="100" step="5" value="100"></label>
+            <label class="wide">Buy when<input id="f-entry" class="mono" placeholder="rsi(close, 2) < 10 and close > sma(close, 200)"><small id="m-entry"></small></label>
+            <label class="wide">Sell when <span class="muted">(blank = hold while the buy rule is true)</span><input id="f-exit" class="mono" placeholder="rsi(close, 2) > 70"><small id="m-exit"></small></label>
+            <details class="wide" id="f-more"><summary>Shorts, stops and holding time</summary>
+              <div class="form inner">
+                <label class="wide">Short when<input id="f-short_entry" class="mono" placeholder="(optional)"><small id="m-short_entry"></small></label>
+                <label class="wide">Cover short when<input id="f-short_exit" class="mono" placeholder="(optional)"><small id="m-short_exit"></small></label>
+                <label>Stop loss %<input id="f-stop" type="number" min="0" step="0.5" placeholder="none"></label>
+                <label>Take profit %<input id="f-tp" type="number" min="0" step="0.5" placeholder="none"></label>
+                <label>Max bars held<input id="f-maxbars" type="number" min="0" step="1" placeholder="none"></label>
+              </div>
+            </details>
+            <label class="wide">Description <span class="muted">(optional)</span><input id="f-desc" placeholder="One sentence on the idea"></label>
+          </div>
+          <details class="helpbox"><summary>What you can use in a rule</summary><div id="b-help"></div></details>
+        </div>
+      </div>
+      <div class="bcol">
+        <div class="panel sticky">
+          <h3>Check and send</h3>
+          <div id="b-summary" class="bsum"></div>
+          <div id="b-errors"></div>
+          <div class="brow"><button type="button" class="btn primary" id="b-send" disabled>Send to the pipeline</button>
+            <button type="button" class="btn" id="b-copy">Copy JSON</button></div>
+          <p class="muted" id="b-how">Sending opens GitHub with everything filled in. Press <b>Submit new issue</b> there. A GitHub Action checks the rules again, adds the strategy and starts the pipeline, then replies on the issue. Results show up here in about 10 minutes.</p>
+          <details><summary>JSON that will be sent</summary><pre id="b-json" class="code"></pre></details>
+        </div>
+        <div class="panel">
+          <h3>Your strategies</h3>
+          <div id="b-mine"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<button type="button" id="chat-fab" class="fab" aria-label="Ask the AI">Ask AI</button>
 <footer class="foot">Paper trading only. Past backtest results don't guarantee future returns.</footer>
 <div id="detail" class="overlay hidden"></div>
 <div id="tip" class="tip" role="tooltip"></div>

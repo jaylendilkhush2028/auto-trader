@@ -63,14 +63,22 @@ jobs:
           echo "account token verify:"; api "/accounts/$CLOUDFLARE_ACCOUNT_ID/tokens/verify" | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d.get("success"), [e.get("code") for e in d.get("errors",[])], (d.get("result") or {}).get("status"))'
           echo "accounts visible to token:"; api /accounts | python3 -c 'import sys,json; d=json.load(sys.stdin); r=d.get("result") or []; print(d.get("success"), len(r), "match" if any(a.get("id")==sys.argv[1] for a in r) else "no match", [e.get("code") for e in d.get("errors",[])])' "$CLOUDFLARE_ACCOUNT_ID"
           echo "workers subdomain:"; api "/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d.get("success"), [ (e.get("code"), e.get("message")) for e in d.get("errors",[])], (d.get("result") or {}).get("subdomain"))'
-      - name: Deploy to Cloudflare (Workers static assets)
+      - name: Deploy to Cloudflare (Worker + static assets + Workers AI for the chat)
         # Cloudflare's Pages API isn't available on this account (error 7003), so the site is
-        # published as an assets-only Worker at https://<PAGES_PROJECT>.<subdomain>.workers.dev
+        # published as a Worker at https://<PAGES_PROJECT>.<subdomain>.workers.dev. worker/index.js serves
+        # the files and answers the dashboard's AI chat + strategy builder through the Workers AI binding.
+        # If that deploy is refused (e.g. the token can't attach Workers AI), the plain assets-only site
+        # is deployed instead, so the dashboard always updates; the chat then answers from the data alone.
         if: steps.host.outputs.host == 'cloudflare'
         run: |
           set -o pipefail
-          npx --yes wrangler deploy --assets dist/site --name "$PAGES_PROJECT" \
-            --compatibility-date 2026-12-01 | tee deploy.log
+          if npx --yes wrangler deploy --config worker/wrangler.jsonc --name "$PAGES_PROJECT" | tee deploy.log; then
+            echo "::notice::Deployed with the AI chat backend"
+          else
+            echo "::warning::Worker deploy with Workers AI failed (see the log above). Deploying the static site only; the chat falls back to built-in answers."
+            npx --yes wrangler deploy --assets dist/site --name "$PAGES_PROJECT" \
+              --compatibility-date 2026-12-01 | tee deploy.log
+          fi
           grep -Eo 'https://[^ ]+workers\.dev' deploy.log | head -1 | sed 's/^/::notice::Dashboard published at /' || true
       - name: Deploy to Netlify
         if: steps.host.outputs.host == 'netlify'

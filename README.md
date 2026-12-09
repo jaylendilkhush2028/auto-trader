@@ -88,6 +88,22 @@ It does nothing until one host's secrets exist:
 - Netlify: `NETLIFY_AUTH_TOKEN` + `NETLIFY_SITE_ID`.
 Set the repo variable `DASHBOARD_URL` to the site's address so alerts link to it.
 
+### AI chat ("Ask the AI") and "Build a strategy"
+- **Chat** (bottom of the dashboard, or the Ask AI button): the page picks the strategies a question is about
+  (names, rule families, tickers, "best", "approved"...), loads their full results and sends them as context
+  to `/api/chat` in `worker/index.js`, which asks Cloudflare **Workers AI** (Llama 3.3 70B, free daily
+  allowance; on the Workers Free plan it stops at the limit and never bills). No API key exists anywhere: the
+  Worker uses the AI binding. Without the Worker (local `serve`, the snapshot file) or once the day's allowance
+  is used, the chat answers from the same data with a built-in summary.
+- **Build a strategy** tab: describe it in plain words (Workers AI turns it into rules; a built-in reader is
+  the fallback), paste a Pine Script strategy, or fill in the rules. Rules use a small Pine-like language
+  (`autotrader/custom.py`; parsed, never eval'd, backward-looking only). "Send to the pipeline" opens a GitHub
+  issue titled `[strategy] ...`; `.github/workflows/build_strategy.yml` (owner's issues only) checks it,
+  writes `strategies/candidates/user_<name>.py`, runs the tests, commits, starts the pipeline and replies on
+  the issue. Same tests and thresholds as every idea. CLI: `python -m autotrader custom-add --file spec.json`.
+- Deploy: `dashboard.yml` runs `wrangler deploy --config worker/wrangler.jsonc`; if that is refused it falls
+  back to the old assets-only deploy, so the site always updates.
+
 ## Alerts (Discord / Telegram / email)
 Pings when a strategy passes the tests, is approved, or fails its forward test; when the paper account
 falls 1%+ in a day or crosses a new 5% drawdown step; when a sleeve loses 2%+ in a day; when the kill
