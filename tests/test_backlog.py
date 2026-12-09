@@ -35,8 +35,12 @@ def _to_check():
     done = [e for e in ENTRIES if e.get("status") not in ("queued", "testing")]
     # the 2026-12-09 grid (g_*, thousands of ideas) was checked in full when it was added, so CI samples it;
     # every other queued idea (evolution / network children, hand-added ideas) is checked in full
-    grid = [e for e in queued if e["name"].startswith("g_")]
-    other = [e for e in queued if not e["name"].startswith("g_")]
+    # 2-hour sprints (sp<id>_*) queue thousands of variations of known rules; each was run-checked when queued and
+    # every sprint-invented rule is look-ahead tested in test_sprint.py, so CI samples them like the grid
+    def bulk(e):
+        return e["name"].startswith("g_") or e.get("origin") == "sprint"
+    grid = [e for e in queued if bulk(e)]
+    other = [e for e in queued if not bulk(e)]
     out = testing + other + grid[:: max(1, len(grid) // 300)] + done[:: max(1, len(done) // 100)]
     return [e for e in out if not e.get("timeframe")]   # intraday ideas are checked in test_intraday.py
 

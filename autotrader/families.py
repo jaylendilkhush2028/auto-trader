@@ -901,3 +901,5 @@ class BacklogStrategy(Strategy):
 
 # price-action / smart-money / indicator rules for Jaylen's 50 categories (registers more families)
 from . import price_action  # noqa: E402,F401
+# one brand-new category per 2-hour research sprint (autotrader/sprint.py)
+from . import sprint_families  # noqa: E402,F401
