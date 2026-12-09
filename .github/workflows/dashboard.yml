@@ -93,7 +93,7 @@ jobs:
           URL=$(grep -Eo 'https://[^ ]+workers\.dev' deploy.log | head -1)
           [ -n "$URL" ] || { echo "::warning::no URL in the deploy log"; exit 0; }
           sleep 10
-          for p in / /dashboard.json /app.js /api/health; do
+          for p in / /dashboard.json /app.js /network_all.json /api/health; do
             curl -sS --compressed -o /tmp/out -w "$p -> %{http_code}, %{size_download} bytes, %{time_total}s\n" "$URL$p" || true
           done
           echo "api/health: $(curl -sS "$URL/api/health" || true)"
