@@ -280,3 +280,65 @@ NEW_CATEGORIES["dispersion_gated_rotation"] = {
               "premiums' (J. Financial and Quantitative Analysis 2010)",
     "url": "https://doi.org/10.1017/S0022109010000384"}
 SAMPLERS["dispersion_rotation"] = _sample_dispersion_rotation
+
+
+# ---------------------------------------------------------------- sprint 5 (2026-12-09): market illiquidity
+
+def amihud_illiquidity(close: pd.Series, volume: pd.Series, n: int) -> pd.Series:
+    """Amihud (2002) illiquidity: average over the last n days of |daily return| / dollar volume (scaled by 1e9).
+    High = each dollar traded moves the price a lot (thin, stressed market). Uses data up to t only."""
+    dv = (close * volume).where(volume > 0)
+    ratio = close.pct_change().abs() / dv * 1e9
+    return ratio.rolling(int(n), min_periods=int(n)).mean()
+
+
+@family
+def amihud_regime(d, gauge="SPY", risk_on="SPY", risk_off="IEF", n=21, lookback=252, q=0.8, mode="avoid",
+                  fast=5, trend=0, freq="D"):
+    """Time the market on its own liquidity. illiq = n-day Amihud illiquidity of `gauge`; a liquidity shock is
+    illiq above its own q-quantile over the last `lookback` days. mode "avoid": hold risk_on unless there is a
+    shock, then risk_off ("cash" = flat). mode "rebound": also step back into risk_on during a shock once
+    liquidity starts to recover (the `fast`-day illiquidity drops below the n-day one), because Amihud finds
+    unexpected illiquidity lowers prices now and raises expected returns afterwards.
+    trend > 0: only go risk-off when the gauge is also below its trend-day average."""
+    c, v = d.close[gauge], d.volume[gauge]
+    il = amihud_illiquidity(c, v, n)
+    thr = il.rolling(int(lookback), min_periods=int(lookback) // 2).quantile(q)
+    shock = il > thr
+    if mode == "rebound":
+        shock &= ~(amihud_illiquidity(c, v, fast) < il)
+    if trend:
+        shock &= c < _sma(c, int(trend))
+    ok = il.notna() & thr.notna()
+    w = pd.DataFrame(0.0, index=d.close.index, columns=d.close.columns)
+    w[risk_on] = np.where(ok & ~shock, 1.0, 0.0)
+    if risk_off != "cash" and risk_off in w.columns:
+        w[risk_off] = np.where(ok & shock, 1.0, 0.0)
+    return _rebalance(w, freq) if freq != "D" else w
+
+
+GAUGES = ["SPY", "QQQ", "IWM", "DIA"]
+
+
+def _sample_amihud_regime(rng: random.Random) -> dict:
+    gauge, on, off = rng.choice(GAUGES), rng.choice(RISK_ON), rng.choice(RISK_OFF)
+    mode = rng.choice(["avoid", "rebound"])
+    params = {"gauge": gauge, "risk_on": on, "risk_off": off, "n": rng.choice([5, 10, 21, 42, 63]),
+              "lookback": rng.choice([126, 252, 504, 756]), "q": rng.choice([0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95]),
+              "mode": mode, "trend": rng.choice([0, 0, 50, 100, 200]), "freq": rng.choice(["D", "W"])}
+    if mode == "rebound":
+        params["fast"] = rng.choice([2, 3, 5])
+    overlays = ["vol_target"] if rng.random() < 0.25 else []
+    return _idea("amihud_regime", [gauge], on, off, params, overlays)
+
+
+NEW_CATEGORIES["market_illiquidity"] = {
+    "families": ["amihud_regime"], "sprint": 5, "added": "2026-12-09",
+    "summary": "Step out of stocks when the market turns illiquid (Amihud illiquidity of the index ETF, price move "
+               "per dollar traded, high versus its own history), optionally back in once liquidity starts to recover.",
+    "why": "liquidity dries up in stress: unexpected rises in market illiquidity go with falling prices now and "
+           "higher expected returns later, so avoiding the shock and buying its recovery should cut drawdowns",
+    "source": "Amihud, 'Illiquidity and stock returns: cross-section and time-series effects' "
+              "(J. Financial Markets 2002)",
+    "url": "https://doi.org/10.1016/S1386-4181(01)00024-6"}
+SAMPLERS["amihud_regime"] = _sample_amihud_regime
