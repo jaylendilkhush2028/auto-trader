@@ -407,3 +407,78 @@ NEW_CATEGORIES["volume_return_dynamics"] = {
               "Llorente, Michaely, Saar & Wang (RFS 2002)",
     "url": "https://doi.org/10.2307/2118454"}
 SAMPLERS["volume_reversal"] = _sample_volume_reversal
+
+
+# ---------------------------------------------------------------- sprint 7 (2026-12-09): good vs bad volatility
+
+def semivariances(r: pd.Series, n: int) -> tuple[pd.Series, pd.Series]:
+    """Realized downside and upside semivariance of daily returns over the last n days (Barndorff-Nielsen,
+    Kinnebrock & Shephard 2010): RS- = sum of squared negative returns, RS+ = sum of squared positive ones."""
+    n = int(n)
+    neg = (r.clip(upper=0) ** 2).rolling(n, min_periods=n).sum()
+    pos = (r.clip(lower=0) ** 2).rolling(n, min_periods=n).sum()
+    return neg, pos
+
+
+@family
+def semivariance_regime(d, gauge="SPY", risk_on="SPY", risk_off="IEF", n=21, lookback=252, q=0.8,
+                        mode="switch", target=0.15, trend=0, freq="D"):
+    """Split the gauge's recent volatility into 'bad' (down-day) and 'good' (up-day) parts. Patton & Sheppard
+    (2015) show bad volatility drives future volatility far more than good volatility, so the mix tells us
+    whether turbulence is building. bad = RS- / (RS- + RS+) over n days.
+    mode "switch": hold risk_on; step to risk_off while `bad` is above its own q-quantile over `lookback` days
+                   (trend > 0: only when the gauge is also below its trend-day average).
+    mode "good_out": the mirror test (Bollerslev, Li & Zhao 2020: high good volatility -> lower future returns):
+                   step out while `bad` is below its (1-q)-quantile.
+    mode "scale": weight in risk_on = min(1, target / bad-vol forecast), where the forecast is the annualised
+                   vol implied by the downside semivariance alone (sqrt(2 * RS- * 252 / n)); the rest goes to
+                   risk_off. trend > 0: flat risk_on below the trend."""
+    c = d.close[gauge]
+    r = c.pct_change()
+    neg, pos = semivariances(r, n)
+    tot = neg + pos
+    bad = (neg / tot).where(tot > 0)
+    ok = bad.notna()
+    minp = max(int(n), int(lookback) // 2)
+    down = (c < _sma(c, int(trend))) if trend else pd.Series(True, index=c.index)
+    if mode == "scale":
+        vol = np.sqrt(2.0 * neg * 252.0 / int(n))
+        on = (target / vol.where(vol > 0)).clip(upper=1.0).fillna(1.0).where(ok, 0.0)
+        if trend:
+            on = on.where(~down, 0.0)
+    else:
+        if mode == "switch":
+            out = bad > bad.rolling(int(lookback), min_periods=minp).quantile(q)
+        else:
+            out = bad < bad.rolling(int(lookback), min_periods=minp).quantile(1 - q)
+        if trend:
+            out &= down
+        on = (ok & ~out).astype(float)
+    w = pd.DataFrame(0.0, index=d.close.index, columns=d.close.columns)
+    w[risk_on] = on.values
+    if risk_off != "cash" and risk_off in w.columns:
+        w[risk_off] = np.where(ok, 1.0 - on.values, 0.0)
+    return _rebalance(w, freq) if freq != "D" else w
+
+
+def _sample_semivariance_regime(rng: random.Random) -> dict:
+    gauge, on, off = rng.choice(GAUGES), rng.choice(RISK_ON), rng.choice(RISK_OFF)
+    params = {"gauge": gauge, "risk_on": on, "risk_off": off, "n": rng.choice([5, 10, 15, 21, 42, 63]),
+              "lookback": rng.choice([126, 252, 504, 756]), "q": rng.choice([0.6, 0.7, 0.75, 0.8, 0.85, 0.9]),
+              "mode": rng.choice(["switch", "switch", "scale", "good_out"]),
+              "target": rng.choice([0.10, 0.12, 0.15, 0.20]), "trend": rng.choice([0, 0, 50, 100, 200]),
+              "freq": rng.choice(["D", "D", "W"])}
+    overlays = ["vol_target"] if rng.random() < 0.2 else []
+    return _idea("semivariance_regime", [gauge], on, off, params, overlays)
+
+
+NEW_CATEGORIES["volatility_asymmetry"] = {
+    "families": ["semivariance_regime"], "sprint": 7, "added": "2026-12-09",
+    "summary": "Split recent market volatility into down-day ('bad') and up-day ('good') parts and step out of, or "
+               "scale down, stocks when the bad part dominates, since that is the part that predicts more turbulence.",
+    "why": "bad (downside) volatility is far more persistent and predictive of future volatility than good "
+           "volatility, so reacting to its share should dodge drawdowns earlier than total-volatility rules",
+    "source": "Patton & Sheppard, 'Good volatility, bad volatility: signed jumps and the persistence of "
+              "volatility' (Review of Economics and Statistics 2015); Bollerslev, Li & Zhao (JFQA 2020)",
+    "url": "https://doi.org/10.1162/REST_a_00503"}
+SAMPLERS["semivariance_regime"] = _sample_semivariance_regime

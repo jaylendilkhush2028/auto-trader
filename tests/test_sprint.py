@@ -70,7 +70,8 @@ def test_laptop_batch_is_ten_percent_new_category(monkeypatch):
     now = sprint.now_utc()
     lo, hi = (now - pd.Timedelta(minutes=5)).strftime(sprint.FMT), (now + pd.Timedelta(minutes=55)).strftime(sprint.FMT)
     entries = [{**e, "status": "queued", "share": 0.1, "hold_until": lo, "share_until": hi} if i < 100
-               else {**e, "status": "queued"} for i, e in enumerate(daily)]
+               else {**{k: v for k, v in e.items() if k not in ("share", "hold_until", "share_until")},
+                     "status": "queued"} for i, e in enumerate(daily)]  # old sprints' expired share fields
     have = {s for e in entries for s in e["symbols"]}
     got = laptop.next_ideas(entries, set(), have, 200, seed=1)
     assert len(got) == 200
