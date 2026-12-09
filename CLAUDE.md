@@ -88,6 +88,14 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
 7. Report: ideas added, yesterday's verdicts, backlog progress (queued / tested), trial count and any luck flags, any new rundowns in `reports/`, any strategy approved,
    and anything the kill switch / risk notes in `state/account.json` show.
 
+## Jaylen's 50 categories (2026-12-09)
+- `research/categories_50.md` maps each category to its rule. Price action / ICT-SMC / indicator rules live in
+  `autotrader/price_action.py` (daily families, also intraday as `pa_<name>`; exact swing/FVG/zone definitions,
+  swing points only used k bars after they form). Session rules (Silver Bullet, Judas swing, Power of Three,
+  previous-day high/low, Williams volatility breakout, VWAP bands, Market/Volume Profile value area) live in
+  `autotrader/intraday_rules_extra.py`. Backlog entries come from `research/backlog_seed_categories.py`
+  (`category_list: "jaylen_50"`). HFT, market making and DCA are documented as not testable, not faked.
+
 ## Dashboard-built strategies, AI chat
 - Jaylen builds strategies in the dashboard's "Build a strategy" tab -> GitHub issue `[strategy] ...` ->
   `build_strategy.yml` -> `strategies/candidates/user_<name>.py` (a `CustomStrategy` holding a JSON spec,

@@ -274,3 +274,10 @@ def seed(write_log: bool = True) -> list[str]:
                                      "source": src, "url": url, "status": "queued for testing",
                                      "timeframe": e["timeframe"], "family": "intraday_" + e["rule"]}) + "\n")
     return made
+
+
+# session rules (Silver Bullet, Judas swing, Power of Three, previous-day high/low, volatility breakout,
+# VWAP bands, Market/Volume Profile) and every price-action rule as "pa_<name>" (2026-12-09)
+from .intraday_rules_extra import register as _register_extra  # noqa: E402
+
+_register_extra(RULES, INFO)
