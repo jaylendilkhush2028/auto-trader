@@ -24,7 +24,7 @@ concurrency:
 jobs:
   pipeline:
     runs-on: ubuntu-latest
-    timeout-minutes: 75     # 1,000-idea batches take ~8-10 min; headroom for slow data downloads
+    timeout-minutes: 150    # 2,000-idea batches with minute bars now take ~55 min; a timeout loses the whole run
     env:
       DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
