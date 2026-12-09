@@ -35,6 +35,11 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
   (id, name, signature, file) and `pipeline.json["archive"]` keep duplicate checks and the deflated-Sharpe trial count
   exact. Use `backlog.taken()` for dedupe/ids, `archive.read(name)` to look one up. `state/dashboard.json` is not
   committed (the dashboard workflow rebuilds it).
+- Storage watch (`autotrader/storage.py`, `storage:` in settings, every run before the archive): measures repo size
+  (GitHub API, history included), committed live files, biggest file, archive. Archived clear rejects lose their full
+  result after 30 days (entry/record/trial count stay). At 90% of any limit: alert Jaylen + tight mode (fewer live
+  rejects, harder pruning) until under 80%. Testing never stops. Repo history only shrinks via an R2 offload or a
+  history reset: ask Jaylen before either.
 
 ## Strategy backlog (500-idea queue)
 - `research/backlog.jsonl` is a queue of ideas: one published rule (`family` in `autotrader/families.py`)

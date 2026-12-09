@@ -110,6 +110,23 @@ archive:
   keep_notable: 2000
   keep_per_bucket: 300
 
+storage:
+  # Storage watch (autotrader/storage.py), every pipeline run. Limits in MB: GitHub repo with history (GitHub asks
+  # for < 1-5 GB), committed state/research/strategies files, biggest single file (GitHub hard limit 100 MB),
+  # state/archive. Archived clear rejects (Sharpe < prune_sharpe) lose their full result after prune_days (entry,
+  # record and trial count stay). At critical_pct of any limit: alert + tight mode (below) until under relax_pct.
+  # Testing never stops for storage.
+  repo_mb: 2000
+  live_mb: 600
+  file_mb: 100
+  archive_mb: 600
+  warn_pct: 75
+  critical_pct: 90
+  relax_pct: 80
+  prune_days: 30
+  prune_sharpe: 0.5
+  tight: {keep_notable: 500, keep_per_bucket: 100, prune_days: 7, prune_sharpe: 0.8}
+
 laptop:
   # Nonstop testing on Jaylen's MacBook (autotrader/laptop.py, docs/laptop-tester.md). Daily-bar ideas only.
   workers: 4                      # processes; never more than half the CPU cores
