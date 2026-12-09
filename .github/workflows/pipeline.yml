@@ -56,14 +56,8 @@ jobs:
         run: |
           git config user.name "autotrader-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add state strategies reports research
-          git diff --cached --quiet || git commit -m "pipeline: results $(date -u +%F) [skip ci]"
-          for i in 1 2 3 4 5; do   # the MacBook tester also pushes to main: if it got in first, pull again and retry
-            git pull --rebase -X ours origin main || git rebase --abort || true
-            git push && exit 0
-            sleep $((i * 5))
-          done
-          exit 1
+          # the pipeline's commit wins conflicts, then other writers' new ideas are added back (never dropped)
+          scripts/push_results.sh "$(git rev-parse HEAD)" "pipeline: results $(date -u +%F) [skip ci]"
       - name: Start the next batch right away (continuous cycle)
         if: success()
         env:
