@@ -53,3 +53,12 @@ KIND = {f: k for k, fs in {
 SIBLINGS = [["idx", "spy", "qqq", "iwm", "dia"], ["multi", "faber5", "global_eq"],
             ["sectors", "industries", "countries"], ["bonds", "tlt", "ief"], ["commod", "gld"],
             ["style", "factors"], ["eem", "efa"], ["growth", "sectors_plus", "sectors"]]
+
+# rules added 2026-12-09 for Jaylen's 50 strategy categories (autotrader/price_action.py)
+KIND.update({f: k for k, fs in {
+    "trend": ["breakout_volume", "breakout_retest", "trendline", "market_structure", "macd_cross", "ema_cross",
+              "ema_trend", "adx_trend", "ichimoku", "supertrend", "displacement", "bb_squeeze"],
+    "mr": ["sr_bounce", "demand_zone", "fvg_retrace", "order_block", "structure_block", "liquidity_sweep",
+           "candle_pattern", "rsi_divergence", "premium_discount", "regression_channel", "grid_ladder"],
+    "cal": ["macro_announcement"],
+    "pairs": ["stat_arb_residual", "pairs_ols"]}.items() for f in fs})
