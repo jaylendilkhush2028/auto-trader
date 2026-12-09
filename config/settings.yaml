@@ -102,11 +102,36 @@ research_queue:
   # above this stay queued and are skipped. Jaylen, 2026-12-09: allow 2x and 3x.
   max_etf_leverage: 3
 
+archive:
+  # Keeps the repo's live files small (autotrader/archive.py): after each run, rejected backlog ideas move to
+  # one compressed file per run in state/archive/, except these: the best `keep_notable` rejects that beat SPY
+  # or have Sharpe >= 0.6, and the best `keep_per_bucket` of each third of the testing mix. Trial count and
+  # duplicate checks still include every archived idea.
+  keep_notable: 2000
+  keep_per_bucket: 300
+
+storage:
+  # Storage watch (autotrader/storage.py), every pipeline run. Limits in MB: GitHub repo with history (GitHub asks
+  # for < 1-5 GB), committed state/research/strategies files, biggest single file (GitHub hard limit 100 MB),
+  # state/archive. Archived clear rejects (Sharpe < prune_sharpe) lose their full result after prune_days (entry,
+  # record and trial count stay). At critical_pct of any limit: alert + tight mode (below) until under relax_pct.
+  # Testing never stops for storage.
+  repo_mb: 2000
+  live_mb: 600
+  file_mb: 100
+  archive_mb: 600
+  warn_pct: 75
+  critical_pct: 90
+  relax_pct: 80
+  prune_days: 30
+  prune_sharpe: 0.5
+  tight: {keep_notable: 500, keep_per_bucket: 100, prune_days: 7, prune_sharpe: 0.8}
+
 laptop:
   # Nonstop testing on Jaylen's MacBook (autotrader/laptop.py, docs/laptop-tester.md). Daily-bar ideas only.
   workers: 4                      # processes; never more than half the CPU cores
   batch_size: 400
-  backup_minutes: 60              # push to GitHub this often, then delete the local copies (Jaylen, 2026-12-09)
+  backup_minutes: 10              # push to GitHub this often, then delete the local copies (Jaylen, 2026-12-09: every 10 min)
   max_per_hour: 0                 # 0 = no limit (Jaylen, 2026-12-09). Every result is stored in the repo (~2-3 MB per hour)
   retests_per_run: 20             # best new passes sent to Actions per pipeline run, one per idea
   min_battery_pct: 40             # pauses on battery below this; continues when plugged in

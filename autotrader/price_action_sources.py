@@ -77,3 +77,24 @@ SOURCES = {
                            "Savor & Wilson, 'How Much Do Investors Care About Macroeconomic Risk?' (JFQA 2013)",
                            "https://ideas.repec.org/a/cup/jfinqa/v48y2013i02p343-375_00.html"),
 }
+
+# ---- categories 51-500 (2026-12-09, second list) ----
+COLBY = "Colby, 'The Encyclopedia of Technical Market Indicators' (2nd ed. 2003)"
+SOURCES.update({
+    "ma_rule": ("[101-120 Moving averages] Trend, golden/death cross, triple, ribbon, envelope, pullback, bounce, reversal, slope and multi-timeframe rules on SMA/EMA/WMA/Hull/DEMA/TEMA/ZLEMA/KAMA",
+                "Brock, Lakonishok & LeBaron (J. Finance 1992); Kaufman, 'Trading Systems and Methods' (KAMA); Hull (2005) HMA; " + COLBY,
+                D + "10.1111/j.1540-6261.1992.tb04681.x"),
+    "osc_rule": ("[85-100, 121-137 Oscillators] RSI, CCI, stochastics (fast/slow/double), Williams %R, MFI, ROC, momentum, TSI, CMF, TRIX, Aroon, Force, EOM, MACD/PPO, OBV, A/D, volume oscillator, DMI: level, centerline, signal-line and (hidden) divergence modes",
+                 COLBY + "; Murphy, 'Technical Analysis of the Financial Markets' (1999)", ""),
+    "rsi_failure_swing": ("[123 RSI failure swing] Wilder's bottom failure swing: RSI < 30, bounce, higher RSI low above 30, break of the bounce high",
+                          "Wilder, 'New Concepts in Technical Trading Systems' (1978)", ""),
+    "rsi_range_shift": ("[125 RSI range shift] Bull regime while RSI holds 40-80, bear while it holds 20-60",
+                        "Cardwell RSI ranges; Brown, 'Technical Analysis for the Trading Professional' (1999)", ""),
+    "elder_ray": ("[99 Elder ray] Rising 13-EMA with negative but rising bear power", "Elder, 'Trading for a Living' (1993)", ""),
+    "parabolic_sar": ("[84, 480 Parabolic SAR / stop-and-reverse] Long while the SAR is below price", "Wilder (1978)", ""),
+    "bollinger_rule": ("[138, 141, 143 Bollinger walking / width / re-entry]", "Bollinger, 'Bollinger on Bollinger Bands' (2001)", ""),
+    "keltner_reversion": ("[145 Keltner mean reversion] Buy below EMA - 2 ATR, exit at the EMA",
+                          "Keltner (1960) as revised by Raschke; Connors & Alvarez (2009) ETF mean reversion", ""),
+    "atr_rule": ("[83, 148-149 ATR] ATR breakout (close > prior close + k ATR) and ATR volatility-stop trend system",
+                 "Wilder (1978) volatility system; LeBeau & Lucas, 'Computer Analysis of the Futures Market' (chandelier)", ""),
+})

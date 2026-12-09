@@ -1,6 +1,6 @@
 name: Publish dashboard
 # Publishes the dashboard to a free static host so it's viewable online while this repo stays private.
-# Runs after every pipeline / trading / ML run, and hourly while the US market is open
+# Runs after every pipeline / ML run, after each real trading run (trade.yml starts it), and hourly while the US market is open
 # (refreshes the paper account + positions; never trades, never commits).
 # Does nothing until ONE host's secrets exist:
 #   Cloudflare: CLOUDFLARE_API_TOKEN (Workers Scripts: Edit + Account Settings: Read) + CLOUDFLARE_ACCOUNT_ID
@@ -8,7 +8,7 @@ name: Publish dashboard
 #   Netlify:          NETLIFY_AUTH_TOKEN + NETLIFY_SITE_ID
 on:
   workflow_run:
-    workflows: ["Strategy pipeline", "Daily trading (paper)", "ML strategy generator"]
+    workflows: ["Strategy pipeline", "ML strategy generator"]   # trade.yml dispatches this itself after a real trade
     types: [completed]
   schedule:
     - cron: "10 14-21 * * 1-5"

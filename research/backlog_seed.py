@@ -738,6 +738,8 @@ def main(limit: int = 1000):
                 e = json.loads(line)
                 existing[e["name"]] = e
     taken = {p.stem for p in (ROOT / "strategies").glob("*/*.py")}
+    from autotrader import archive  # ideas already tested and archived are never queued again
+    taken |= archive.archived_names()
     seen, uniq = set(), []
     for e in entries:
         if e["name"] in seen or e["name"] in taken or e["name"] in existing:
@@ -768,7 +770,7 @@ def main(limit: int = 1000):
                         out.append(e)
                         per[f] += 1
     out = out[:limit]
-    next_id = max([x.get("id", 0) for x in existing.values()] + [0]) + 1
+    next_id = max([x.get("id", 0) for x in existing.values()] + [archive.max_archived_id(), 0]) + 1
     added = 0
     for e in out:
         if e["name"] in existing:

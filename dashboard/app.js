@@ -305,7 +305,8 @@ function render() {
     `<span class="chip"><i></i>Market: ${esc(reg.replace("_", ", "))}</span>`].join("");
   $("#updated").textContent = "Updated " + new Date(d.generated).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
 
-  const T = S.filter(tested), nT = T.length;
+  // ideas archived to keep the files small (autotrader/archive.py) still count as tested
+  const T = S.filter(tested), nT = T.length + (d.archive?.count || 0);
   const nBT = T.filter((s) => s.tests?.backtest).length;
   const nMC = T.filter((s) => s.tests?.backtest && s.tests?.monte_carlo).length;
   const P = S.filter(passedAll), nP = P.length;

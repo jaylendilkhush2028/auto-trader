@@ -14,7 +14,7 @@ How it stays in step with the Actions pipeline:
   the front of the queue so Actions re-tests it before any forward test. Every laptop test counts as a trial in
   the luck check.
 
-Saving (Jaylen, 2026-12-09: back up to GitHub every hour, then delete local copies): results collect in
+Saving (Jaylen, 2026-12-09: back up to GitHub every 10 minutes, then delete local copies): results collect in
 data/laptop/ (git-ignored). Every `backup_minutes` they are committed and pushed; a local copy is deleted only
 after GitHub's main branch is seen to hold the identical file.
 """
@@ -44,7 +44,7 @@ KEEP = ("family", "symbols", "trade_symbols", "params", "overlays", "core_idea",
 
 
 def cfg() -> dict:
-    return {"workers": 4, "batch_size": 400, "backup_minutes": 60, "max_per_hour": 0, "retests_per_run": 20, "min_battery_pct": 40,
+    return {"workers": 4, "batch_size": 400, "backup_minutes": 10, "max_per_hour": 0, "retests_per_run": 20, "min_battery_pct": 40,
             "min_free_gb": 5, **settings().get("laptop", {})}
 
 
@@ -245,9 +245,27 @@ class Store:
             saved += 1
         if saved and _git("config", "--get", "core.sparseCheckout", check=False).stdout.strip() == "true":
             _git("sparse-checkout", "reapply", check=False)   # drops the checked-out copies of saved batches
+        if saved == len(waiting):
+            self._trim_history()
         if waiting:
             log(f"backup: {saved} of {len(waiting)} result files confirmed on GitHub and deleted locally")
         return saved == len(waiting)
+
+    def _trim_history(self) -> None:
+        """Once a day, after a fully confirmed backup, drop old git history from this folder (it all lives on GitHub),
+        so the copies of pushed results git itself keeps don't build up on the laptop."""
+        mark = self.root / "trimmed"
+        if mark.exists() and time.time() - mark.stat().st_mtime < 86400:
+            return
+        if _git("rev-parse", "HEAD").stdout != _git("rev-parse", "origin/main").stdout:
+            return                                  # never while anything is unpushed
+        for args in (("fetch", "-q", "--depth=1", "origin", "main"), ("reflog", "expire", "--expire=now", "--all"),
+                     ("gc", "-q", "--prune=now")):
+            if _git(*args, check=False).returncode:
+                log(f"history trim skipped at git {args[0]}")
+                return
+        mark.touch()
+        log("trimmed old git history from this folder (it is all on GitHub)")
 
     @staticmethod
     def _rel(p: Path) -> str:

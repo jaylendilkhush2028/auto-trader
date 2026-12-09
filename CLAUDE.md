@@ -28,6 +28,19 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
   Evolution, network and random blends use daily ideas only; autogen varies intraday ones.
 - `autogen.random_blends`: random blends of 2-4 SPY-beating daily ideas (`mix*` names) every run.
 
+## Archive (file sizes, 2026-12-09)
+- `autotrader/archive.py` runs at the end of every pipeline run: rejected backlog ideas that aren't among the best
+  (`archive.keep_notable` / `keep_per_bucket`) move to `state/archive/<UTC time>.jsonl.gz` (entry + record + slim
+  result), and their live record, result file and strategies/rejected file are removed. `research/backlog_archive.tsv`
+  (id, name, signature, file) and `pipeline.json["archive"]` keep duplicate checks and the deflated-Sharpe trial count
+  exact. Use `backlog.taken()` for dedupe/ids, `archive.read(name)` to look one up. `state/dashboard.json` is not
+  committed (the dashboard workflow rebuilds it).
+- Storage watch (`autotrader/storage.py`, `storage:` in settings, every run before the archive): measures repo size
+  (GitHub API, history included), committed live files, biggest file, archive. Archived clear rejects lose their full
+  result after 30 days (entry/record/trial count stay). At 90% of any limit: alert Jaylen + tight mode (fewer live
+  rejects, harder pruning) until under 80%. Testing never stops. Repo history only shrinks via an R2 offload or a
+  history reset: ask Jaylen before either.
+
 ## Strategy backlog (500-idea queue)
 - `research/backlog.jsonl` is a queue of ideas: one published rule (`family` in `autotrader/families.py`)
   applied to one set of ETFs with the source's own settings, plus optional overlays. Built by
@@ -73,7 +86,7 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
 - `autotrader/laptop.py`, run by launchd on Jaylen's MacBook from `~/auto-trader` (`scripts/laptop.sh start|stop|status`,
   docs/laptop-tester.md). Backtests daily ideas nonstop: the back of the backlog queue, then its own autogen
   variations (`lap_*`). No keys, no orders. Settings: `laptop:` in config/settings.yaml.
-- It commits only `state/laptop/` (hourly, then deletes local copies once GitHub has them); nothing else may write
+- It commits only `state/laptop/` (every 10 minutes, then deletes local copies once GitHub has them; trims local git history daily); nothing else may write
   there. `laptop.absorb()` runs at the start of each pipeline run: rejects are marked in the backlog, passes go to
   the front of the queue and are re-tested in Actions. Laptop tests count as trials in the luck check.
 - It restarts itself within an hour of any change to `autotrader/`, `config/` or `requirements.txt` on main.
@@ -105,6 +118,15 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
   `autotrader/intraday_rules_extra.py`. Backlog entries come from `research/backlog_seed_categories.py`
   (`category_list: "jaylen_50"`). HFT, market making and DCA are documented as not testable, not faked.
 
+## Jaylen's 500 categories (2026-12-09)
+- `research/categories_500.md` maps 51-500 to rules or says why one can't be tested (options, futures/crypto,
+  order flow/L2, news/NLP, single-stock events, non-US sessions, execution algos; martingale refused).
+  Rules: `autotrader/indicator_rules.py` (MA kinds/modes, 22 oscillators, exit/sizing overlays),
+  `pattern_rules.py` (chart patterns, harmonics, Fibonacci, bar breakouts), `flow_rules.py` (VSA, Wyckoff, ICT zones,
+  liquidity pools, SMT, volume profile, VRP), `stat_rules.py` (OU, Kalman, HMM, Markov, Bayes, Q-learning,
+  walk-forward scikit-learn models), session extras in `intraday_rules_extra.py`. Backlog: `research/backlog_seed_500.py`
+  (`category_list: "jaylen_500"`, `c5_*` names).
+
 ## Dashboard-built strategies, AI chat
 - Jaylen builds strategies in the dashboard's "Build a strategy" tab -> GitHub issue `[strategy] ...` ->
   `build_strategy.yml` -> `strategies/candidates/user_<name>.py` (a `CustomStrategy` holding a JSON spec,
@@ -112,6 +134,14 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
   for generated ideas. Same pipeline and thresholds as everything else.
 - AI chat + plain-words builder run in `worker/index.js` on Workers AI (binding, no key). Keep answers grounded
   in the context the page sends; never add live-trading actions to it.
+
+## Trading job (trade.yml)
+- Own concurrency group `trader`, so it never waits behind a pipeline run. Fires every 10 min 19:05-20:55 UTC on
+  weekdays (GitHub cron can be late or skipped); `autotrader/trade_gate.py` (stdlib only) lets a scheduled run
+  through only 15:15-15:57 New York time and only if `account.json` -> `last_run.traded_day` isn't today.
+- It is the only writer of `state/ledger.json`, `account.json`, `equity_history.json`, `risk.json`; the pipeline
+  reads the ledger but never saves it (the trader closes accounts of strategies that left). Its push re-applies
+  those files on the latest main (alerts.json is merged), so no rebase conflicts.
 
 ## Commands
 `python -m autotrader pipeline | trade [--dry-run] | backtest <file> | dashboard | serve | kill | unkill | status`

@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import math
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from . import ledger, risk, state
 from .combiner import allocate
@@ -12,11 +14,20 @@ from .regime import current as current_regime
 from .strategy import MarketData, discover
 
 
+def ny_today() -> str:
+    return datetime.now(ZoneInfo("America/New_York")).date().isoformat()
+
+
 def run(dry_run: bool = False, force: bool = False) -> dict:
-    """Runs ~25 min before the close. The workflow fires twice (to cover daylight saving);
-    with keys, the run that isn't near the close just refreshes the snapshot."""
+    """Runs in the last hour before the close. trade.yml fires several times there (GitHub cron can be late
+    or skipped); the first run that gets through trades and records `traded_day`, later ones that day skip.
+    With keys, a run that isn't within 45 min of the close just refreshes the snapshot."""
     cfg = settings()
     log = {"at": state.now(), "orders": [], "notes": [], "dry_run": dry_run}
+    prev = state.read("account.json").get("last_run") or {}
+    if not force and not dry_run and prev.get("traded_day") == ny_today():
+        log["notes"].append(f"skipped: already traded today ({prev['traded_day']})")
+        return log
     if has_alpaca_keys() and not force:
         from .broker import Broker
         b = Broker()
@@ -60,11 +71,21 @@ def run(dry_run: bool = False, force: bool = False) -> dict:
             if cfg["risk"]["flatten_on_kill"]:
                 broker.flatten()
                 log["notes"].append("flattened all positions")
+        if not dry_run:
+            log["traded_day"] = ny_today()
         _snapshot(broker, acct, reg, log)
         return log
 
     # --- per-strategy targets + virtual ledgers ---------------------------
+    # This job is the only writer of state/ledger.json (the pipeline only reads it), so it also tidies up:
+    # accounts of strategies that left forward_test/approved are closed, and purpose follows the stage.
     led = ledger.load()
+    stage_of = {s.name: "forward_test" for s in fwd} | {s.name: "approved" for s in appr}
+    for gone in [n for n in led["sleeves"] if n not in stage_of]:
+        led["sleeves"].pop(gone)
+        log["notes"].append(f"closed virtual account of {gone} (no longer forward testing or approved)")
+    for n, sl in led["sleeves"].items():
+        sl["purpose"] = stage_of[n]
     fcfg = cfg["forward_test"]
     real_fwd = fcfg.get("real_orders", False)          # False: forward tests are virtual-only
     sleeve_pct = fcfg["sleeve_pct"] if real_fwd else 0.0
@@ -79,7 +100,7 @@ def run(dry_run: bool = False, force: bool = False) -> dict:
             log["notes"].append(f"{s.name}: signal error {exc}")
             targets[s.name] = {}
         if s.name not in led["sleeves"]:
-            ledger.open_sleeve(led, s.name, nominal, "forward_test" if s in fwd else "approved")
+            ledger.open_sleeve(led, s.name, nominal, stage_of[s.name])
         ledger.rebalance(led["sleeves"][s.name], targets[s.name], prices, day)
     ledger.save(led)
 
@@ -129,6 +150,8 @@ def run(dry_run: bool = False, force: bool = False) -> dict:
         log["notes"].append("no Alpaca keys: virtual accounts only (no broker orders)")
     log["virtual_accounts"] = {s.name: round(ledger.stats(led["sleeves"][s.name]).get("equity", nominal), 2)
                                for s in strategies if s.name in led["sleeves"]}
+    if not dry_run:
+        log["traded_day"] = ny_today()
     _snapshot(broker, acct, reg, log)
     return log
 

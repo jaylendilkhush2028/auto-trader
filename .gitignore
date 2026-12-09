@@ -7,3 +7,6 @@ data/cache/
 data/laptop/
 .venv/
 dist/
+
+# derived from state/pipeline.json + results on every build (23 MB+); the dashboard workflow rebuilds it
+state/dashboard.json
