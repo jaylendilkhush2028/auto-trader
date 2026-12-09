@@ -1,8 +1,8 @@
 {
- "trials": 116000,
- "sharpe_sum": 93281.11,
- "sharpe_sq": 84393.8239,
- "passed": 97,
+ "trials": 117600,
+ "sharpe_sum": 94709.42,
+ "sharpe_sq": 85787.6492,
+ "passed": 98,
  "best": [
   {
    "name": "evo49447_sp4_ibs_reversion_43738",
@@ -243,6 +243,23 @@
    "tested_at": "2026-12-09T05:18:28Z"
   },
   {
+   "name": "net53216_lap_33270ad87b7b_blend_x_sp5_amihud_regime_51059",
+   "passed": true,
+   "sharpe": 1.57,
+   "max_drawdown": -0.112,
+   "cagr": 0.1429,
+   "excess_cagr": 0.0073,
+   "trades": 838,
+   "tests": {
+    "backtest": true,
+    "monte_carlo": true,
+    "black_day": true,
+    "market": true
+   },
+   "dsr": null,
+   "tested_at": "2026-12-09T16:24:39Z"
+  },
+  {
    "name": "net45697_lap_d16014f54375_blend_x_mix43579_trend__lead_l",
    "passed": true,
    "sharpe": 1.56,
@@ -411,24 +428,7 @@
    },
    "dsr": null,
    "tested_at": "2026-12-09T06:52:36Z"
-  },
-  {
-   "name": "mix30195_ratio__ibs_re",
-   "passed": true,
-   "sharpe": 1.53,
-   "max_drawdown": -0.105,
-   "cagr": 0.1386,
-   "excess_cagr": 0.0016,
-   "trades": 742,
-   "tests": {
-    "backtest": true,
-    "monte_carlo": true,
-    "black_day": true,
-    "market": true
-   },
-   "dsr": null,
-   "tested_at": "2026-12-09T14:34:17Z"
   }
  ],
- "updated": "2026-12-09T16:12:55Z"
+ "updated": "2026-12-09T16:30:23Z"
 }
