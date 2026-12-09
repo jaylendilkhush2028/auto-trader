@@ -176,6 +176,17 @@ def fill(n: int | None = None) -> list[str]:
     return added
 
 
+def taken() -> tuple[set, set, int]:
+    """Signatures, names and the highest id of every idea ever queued, archived ones included."""
+    from . import archive
+    from .evolve import signature
+    es = load()
+    sigs = {signature(e) for e in es} | archive.archived_signatures()
+    names = {e["name"] for e in es} | archive.archived_names()
+    top = max([e.get("id", 0) for e in es] + [archive.max_archived_id()])
+    return sigs, names, top
+
+
 def idea_key(strategy) -> str:
     """Which published rules a strategy is built from. Variants of the same idea (an equal-weight and an
     equal-risk blend of the same two rules, or the same rule on a sibling market) share a key, so they

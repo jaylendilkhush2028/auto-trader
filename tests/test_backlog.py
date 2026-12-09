@@ -203,3 +203,35 @@ def test_autogen_refills_with_valid_unique_ideas(tmp_path, monkeypatch):
     assert len({evolve.signature(k) for k in kids}) == len(kids)
     assert all(k["status"] == "queued" and k["source"] and k["summary"] for k in kids)
     assert autogen.refill(seed=2) == []        # full again: nothing added
+
+
+def test_archive_moves_rejects_out_and_keeps_trial_count(tmp_path, monkeypatch):
+    from autotrader import archive, multiple_testing, state
+    bl = tmp_path / "backlog.jsonl"
+    entries, recs = [], {}
+    for i, e in enumerate([x for x in ENTRIES if not x.get("timeframe")][:60]):
+        sh = 0.1 + i / 100
+        e = dict(e, id=i + 1, status="rejected", result={"sharpe": round(sh, 2), "excess_cagr": -0.05})
+        entries.append(e)
+        recs[e["name"]] = {"stage": "rejected", "status": "failed pre-forward tests",
+                           "backtest": {"sharpe": sh, "days": 3000, "skew": 0.0, "kurtosis": 3.0}}
+    bl.write_text("".join(json.dumps(e) + "\n" for e in entries))
+    monkeypatch.setattr(backlog, "FILE", bl)
+    monkeypatch.setattr(archive, "INDEX", tmp_path / "backlog_archive.tsv")
+    monkeypatch.setattr(archive, "ARCHIVE_DIR", tmp_path / "archive")
+    monkeypatch.setattr(archive, "ROOT", tmp_path)
+    monkeypatch.setattr(state, "STATE_DIR", tmp_path)
+    monkeypatch.setattr(archive, "_cfg", lambda pipe=None: {"keep_notable": 5, "keep_per_bucket": 10})
+    pipe = {"strategies": recs}
+    before = multiple_testing.annotate(pipe)
+    out = archive.run(pipe)
+    kept = backlog.load()
+    assert out["archived"] == 60 - len(kept) and len(kept) <= 15
+    assert len(pipe["strategies"]) == len(kept)
+    after = multiple_testing.annotate(pipe)
+    assert after["trials"] == before["trials"] == 60
+    assert abs(after["sharpe_needed_to_beat_luck"] - before["sharpe_needed_to_beat_luck"]) < 1e-6
+    gone = next(e["name"] for e in entries if e["name"] not in {k["name"] for k in kept})
+    assert archive.read(gone)["record"]["stage"] == "rejected"
+    sigs, names, top = backlog.taken()
+    assert gone in names and top == 60

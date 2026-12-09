@@ -210,9 +210,15 @@ def refill(seed: int | None = None, entries: list[dict] | None = None, seen: set
     tot = sum(mix.values()) or 1
     rng = random.Random(seed if seed is not None else date.today().toordinal() * 7919 + len(entries))
     equity = [x for x in EQUITY if LEVERAGE.get(x, 1) <= cfg["max_lev"]]
-    seen = set(seen) if seen is not None else {signature(e) for e in entries}
-    names = {e["name"] for e in entries}
-    next_id = max(e.get("id", 0) for e in entries) + 1
+    if seen is not None:   # the laptop tester's own queue
+        seen = set(seen)
+        names = {e["name"] for e in entries}
+        next_id = max(e.get("id", 0) for e in entries) + 1
+    else:                  # the repo backlog: archived ideas included, so nothing is queued twice
+        seen, names, top_id = backlog.taken()
+        seen |= {signature(e) for e in entries}
+        names |= {e["name"] for e in entries}
+        next_id = max([top_id] + [e.get("id", 0) for e in entries]) + 1
     today = date.today().isoformat()
     added = []
 
@@ -294,9 +300,15 @@ def random_blends(n: int | None = None, seed: int | None = None, entries: list[d
     # better parts are picked more often: return above SPY plus Sharpe, minus drawdown beyond 20%
     w = [max(0.05, 5 * e["result"]["excess_cagr"] + e["result"]["sharpe"] - 3 * max(0, -e["result"].get("max_drawdown", 0) - 0.2))
          for e in pool]
-    seen = set(seen) if seen is not None else {signature(e) for e in entries}
-    names = {e["name"] for e in entries}
-    next_id = max(e.get("id", 0) for e in entries) + 1
+    if seen is not None:   # the laptop tester's own queue
+        seen = set(seen)
+        names = {e["name"] for e in entries}
+        next_id = max(e.get("id", 0) for e in entries) + 1
+    else:                  # the repo backlog: archived ideas included, so nothing is queued twice
+        seen, names, top_id = backlog.taken()
+        seen |= {signature(e) for e in entries}
+        names |= {e["name"] for e in entries}
+        next_id = max([top_id] + [e.get("id", 0) for e in entries]) + 1
     market = _smoke_market(sorted({s for e in pool for s in e["symbols"]} | {"SPY"}))
     today = date.today().isoformat()
     added, tries = [], 0

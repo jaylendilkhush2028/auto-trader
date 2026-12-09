@@ -10,7 +10,7 @@ from datetime import date, timedelta
 import numpy as np
 import pandas as pd
 
-from . import autogen, backlog, backtest, evolve, blackday, intraday, ledger, montecarlo, multiple_testing, network, state
+from . import archive, autogen, storage, backlog, backtest, evolve, blackday, intraday, ledger, montecarlo, multiple_testing, network, state
 from .config import settings
 from .data import load_bars
 from .metrics import equity_curve
@@ -129,7 +129,7 @@ def run(retest_all: bool = False) -> dict:
             rec["stage"], rec["status"] = "candidates", "passed tests, waiting (a similar strategy is forward testing)"
             _event(rec, f"moved back to waiting: {group[0].name} already forward-tests the same idea ({key})")
             led0["sleeves"].pop(s.name, None)
-    ledger.save(led0)
+    # (no ledger.save: trade.yml is the only writer of ledger.json and closes accounts that left)
     fwd = discover("forward_test")
     fwd_count = len(fwd)
     fwd_keys = {backlog.idea_key(s) for _, s in fwd}
@@ -258,7 +258,7 @@ def run(retest_all: bool = False) -> dict:
             _event(rec, "rejected after the 2-month forward test: " + "; ".join(reasons))
             summary["rejected"].append(strat.name)
             led["sleeves"].pop(strat.name, None)
-    ledger.save(led)
+    # (no ledger.save: trade.yml is the only writer of ledger.json and closes accounts that left)
 
     for _, strat in discover("approved"):
         rec = _record(pipe, strat.name)
@@ -297,10 +297,20 @@ def run(retest_all: bool = False) -> dict:
         summary["autogen"] = summary.get("autogen", [])
     pipe["backlog"] = backlog.sync(pipe)
     pipe["passes"] = backlog.passes(pipe)
+    # keep live files small: rejected ideas not worth looking at again go to one compressed file per run
+    try:  # storage watch: measure limits, prune old reject details, tight mode at 90% (testing never stops)
+        summary["storage"] = storage.run(pipe)
+    except Exception as exc:
+        print(f"[storage] skipped: {exc}")
+        summary["storage"] = {}
+    summary["archived"] = archive.run(pipe)
+    pipe["backlog"] = backlog.sync(pipe)
     # minutes this run used (the continuous cycle keeps each UTC day inside research_queue.daily_minutes)
     pipe["runs"][-1]["minutes"] = round((time.time() - t0) / 60, 1)
     pipe["runs"][-1]["autogen"] = len(summary["autogen"])
     pipe["runs"][-1]["random_blends"] = len(summary.get("random_blends", []))
+    pipe["runs"][-1]["archived"] = summary["archived"]["archived"]
+    pipe["runs"][-1]["storage_pct"] = summary["storage"].get("pct")
     state.write(FILE, pipe)
     return summary
 
@@ -387,7 +397,7 @@ def recheck_market(pipe: dict, data: MarketData) -> list[str]:
             _event(rec, f"pulled out of {stage.replace('_', ' ')} by the beat-the-market rule: " + "; ".join(why))
             led["sleeves"].pop(strat.name, None)
             pulled.append(strat.name)
-    ledger.save(led)
+    # (no ledger.save: trade.yml is the only writer of ledger.json and closes accounts that left)
     return pulled
 
 
