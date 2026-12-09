@@ -106,7 +106,7 @@ laptop:
   # Nonstop testing on Jaylen's MacBook (autotrader/laptop.py, docs/laptop-tester.md). Daily-bar ideas only.
   workers: 4                      # processes; never more than half the CPU cores
   batch_size: 400
-  backup_minutes: 60              # push to GitHub this often, then delete the local copies (Jaylen, 2026-12-09)
+  backup_minutes: 10              # push to GitHub this often, then delete the local copies (Jaylen, 2026-12-09: every 10 min)
   max_per_hour: 0                 # 0 = no limit (Jaylen, 2026-12-09). Every result is stored in the repo (~2-3 MB per hour)
   retests_per_run: 20             # best new passes sent to Actions per pipeline run, one per idea
   min_battery_pct: 40             # pauses on battery below this; continues when plugged in

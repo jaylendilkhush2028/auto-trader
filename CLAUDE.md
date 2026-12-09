@@ -73,7 +73,7 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
 - `autotrader/laptop.py`, run by launchd on Jaylen's MacBook from `~/auto-trader` (`scripts/laptop.sh start|stop|status`,
   docs/laptop-tester.md). Backtests daily ideas nonstop: the back of the backlog queue, then its own autogen
   variations (`lap_*`). No keys, no orders. Settings: `laptop:` in config/settings.yaml.
-- It commits only `state/laptop/` (hourly, then deletes local copies once GitHub has them); nothing else may write
+- It commits only `state/laptop/` (every 10 minutes, then deletes local copies once GitHub has them; trims local git history daily); nothing else may write
   there. `laptop.absorb()` runs at the start of each pipeline run: rejects are marked in the backlog, passes go to
   the front of the queue and are re-tested in Actions. Laptop tests count as trials in the luck check.
 - It restarts itself within an hour of any change to `autotrader/`, `config/` or `requirements.txt` on main.
