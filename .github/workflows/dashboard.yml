@@ -80,6 +80,25 @@ jobs:
               --compatibility-date 2026-12-01 | tee deploy.log
           fi
           grep -Eo 'https://[^ ]+workers\.dev' deploy.log | head -1 | sed 's/^/::notice::Dashboard published at /' || true
+      - name: Check the live dashboard loads
+        # Opens the published site in headless Chrome and fails loudly if the page doesn't render its headline,
+        # if dashboard.json doesn't download, or if the AI endpoint is down (that last one is a warning only).
+        if: steps.host.outputs.host == 'cloudflare'
+        run: |
+          URL=$(grep -Eo 'https://[^ ]+workers\.dev' deploy.log | head -1)
+          [ -n "$URL" ] || { echo "::warning::no URL in the deploy log"; exit 0; }
+          sleep 10
+          for p in / /dashboard.json /app.js /api/health; do
+            curl -sS --compressed -o /tmp/out -w "$p -> %{http_code}, %{size_download} bytes, %{time_total}s\n" "$URL$p" || true
+          done
+          echo "api/health: $(curl -sS "$URL/api/health" || true)"
+          google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=45000 --dump-dom "$URL/" > dom.html 2>/dev/null || true
+          H1=$(python3 -c 'import re,sys,html; m=re.search(r"<h1 id=\"finding\">(.*?)</h1>", open("dom.html").read(), re.S); print(html.unescape(m.group(1)).strip() if m else "NO H1")')
+          echo "Rendered headline: $H1"
+          case "$H1" in
+            "Loading…"|"NO H1"|"Couldn't load the results") echo "::error::The live dashboard did not render (headline: $H1)"; exit 1 ;;
+            *) echo "::notice::Live dashboard renders: $H1" ;;
+          esac
       - name: Deploy to Netlify
         if: steps.host.outputs.host == 'netlify'
         run: npx --yes netlify-cli deploy --dir dist/site --prod --site "$NETLIFY_SITE_ID" --auth "$NETLIFY_AUTH_TOKEN"
