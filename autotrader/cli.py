@@ -45,6 +45,10 @@ def main(argv=None):
     mp.add_argument("--max-designs", type=int, default=120)
     mp.add_argument("--max-new", type=int, default=2)
     mp.add_argument("--seed", type=int, default=None)
+    cp = sub.add_parser("custom-add", help="queue a strategy built in the dashboard (JSON spec) into candidates/")
+    cp.add_argument("--file", help="file holding the JSON spec (or text with a ```json block)")
+    cp.add_argument("--env", help="name of an environment variable holding that text (used by the GitHub Action)")
+    cp.add_argument("--check", action="store_true", help="only check the spec, don't write anything")
     a = p.parse_args(argv)
 
     if a.cmd == "pipeline":
@@ -148,7 +152,20 @@ def main(argv=None):
                     self.end_headers()
                     self.wfile.write(body)
                     return
+                if path.startswith("/api/"):   # the AI chat needs the hosted Worker; the page falls back to built-in answers
+                    return self._json(200 if path == "/api/health" else 404, {"ai": False} if path == "/api/health" else {"error": "not found"})
                 super().do_GET()
+
+            def do_POST(self):
+                self._json(503, {"error": "ai_unavailable"})
+
+            def _json(self, code, obj):
+                body = json.dumps(obj).encode()
+                self.send_response(code)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
 
         h = functools.partial(Handler, directory=str(ROOT))
         print(f"Dashboard: http://localhost:{a.port}/dashboard/")
@@ -166,6 +183,20 @@ def main(argv=None):
         from .ml import generator
         print(json.dumps(generator.run(budget_minutes=a.budget_minutes, max_designs=a.max_designs,
                                        max_new=a.max_new, seed=a.seed), indent=1))
+    elif a.cmd == "custom-add":
+        import os
+        import sys
+        from pathlib import Path
+
+        from . import custom
+        text = Path(a.file).read_text() if a.file else os.environ.get(a.env or "", "") if a.env else sys.stdin.read()
+        try:
+            spec = custom.spec_from_text(text)
+            out = {"ok": True, "spec": custom.check(spec)} if a.check else {"ok": True, **custom.add(spec)}
+        except custom.SpecError as exc:
+            out = {"ok": False, "error": str(exc)}
+        print(json.dumps(out, indent=1))
+        sys.exit(0 if out["ok"] else 2)
     elif a.cmd == "status":
         from . import risk, state
         print(json.dumps({"kill": risk.kill_status(), "account": state.read("account.json").get("account")}, indent=1))

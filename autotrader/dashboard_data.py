@@ -48,6 +48,22 @@ def _network(pipe: dict) -> dict:
         return {}
 
 
+def _repo() -> str | None:
+    """owner/name of the GitHub repo (the strategy builder opens issues there)."""
+    import os
+    import re
+    import subprocess
+    if os.environ.get("GITHUB_REPOSITORY"):
+        return os.environ["GITHUB_REPOSITORY"]
+    try:
+        url = subprocess.run(["git", "config", "--get", "remote.origin.url"], cwd=ROOT, capture_output=True,
+                             text=True, timeout=5).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
+    m = re.search(r"github\.com[:/]+([\w.-]+/[\w.-]+?)(?:\.git)?/?$", url) or re.search(r"/git/([\w.-]+/[\w.-]+?)(?:\.git)?/?$", url)
+    return m.group(1) if m else None
+
+
 def build() -> dict:
     cfg = settings()
     pipe = state.read("pipeline.json", {"strategies": {}})
@@ -110,7 +126,7 @@ def build() -> dict:
     reports = sorted(p.name for p in (ROOT / "reports").glob("*.md"))
     out = {
         "generated": state.now(),
-        "config": {"capital": cfg["account"]["starting_capital"], "paper": cfg["trading"]["paper"],
+        "config": {"capital": cfg["account"]["starting_capital"], "paper": cfg["trading"]["paper"], "repo": _repo(),
                    "thresholds": {"backtest": cfg["backtest"]["pass"], "monte_carlo": {**cfg["monte_carlo"]["pass"],
                                                   "block_size": cfg["monte_carlo"]["block_size"]},
                                   "black_day": {k: v for k, v in cfg["black_day"].items() if k != "events"},

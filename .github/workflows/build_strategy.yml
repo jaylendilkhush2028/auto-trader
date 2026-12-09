@@ -1,0 +1,106 @@
+name: Queue a strategy built in the dashboard
+# The dashboard's "Build a strategy" tab opens a GitHub issue titled "[strategy] ..." whose body holds the
+# strategy as a ```json block. This turns it into strategies/candidates/user_<name>.py, makes sure every
+# test still passes with it, commits it, starts the pipeline (backtest -> Monte Carlo -> black-day ->
+# forward test, same pass rules as every idea), and answers on the issue.
+# Only issues opened by the repository owner are used. Can also be run by hand with the JSON pasted in.
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      spec:
+        description: "Strategy JSON (same format the dashboard builds)"
+        required: true
+permissions:
+  contents: write
+  issues: write
+  actions: write
+concurrency:
+  group: build-strategy
+  cancel-in-progress: false
+jobs:
+  queue:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (startsWith(github.event.issue.title, '[strategy]') && github.event.issue.user.login == github.repository_owner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SPEC_TEXT: ${{ github.event_name == 'workflow_dispatch' && inputs.spec || github.event.issue.body }}
+      ISSUE: ${{ github.event.issue.number }}
+      DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: main }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - name: Turn it into a candidate strategy
+        id: add
+        run: |
+          set +e
+          python -m autotrader custom-add --env SPEC_TEXT > add.json
+          code=$?
+          cat add.json
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          python -c 'import json; d=json.load(open("add.json")); print("name=" + d.get("name", "")); print("error=" + d.get("error", "").replace("\n", " "))' >> "$GITHUB_OUTPUT"
+          exit 0
+      - name: Run the test suite with it
+        id: tests
+        if: steps.add.outputs.code == '0'
+        run: |
+          set +e
+          python -m pytest -q tests > pytest.log 2>&1
+          code=$?
+          tail -30 pytest.log
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit 0
+      - name: Commit and start the pipeline
+        id: push
+        if: steps.add.outputs.code == '0' && steps.tests.outputs.code == '0'
+        run: |
+          git config user.name "autotrader-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # The pipeline also appends to research/log.jsonl, so on a clash start again from the newest main
+          # and redo the (deterministic) add instead of merging.
+          ok=false
+          for i in 1 2 3 4 5; do
+            git add strategies/candidates research/log.jsonl
+            git commit -q -m "Queue dashboard-built strategy ${{ steps.add.outputs.name }} [skip ci]"
+            if git push origin HEAD:main; then ok=true; break; fi
+            sleep $((i * 10))
+            git fetch -q origin main && git reset -q --hard origin/main
+            python -m autotrader custom-add --env SPEC_TEXT > add2.json || { cat add2.json; exit 1; }
+            grep -q '"name": "${{ steps.add.outputs.name }}"' add2.json || { echo "name changed:"; cat add2.json; exit 1; }
+          done
+          [ "$ok" = true ] || { echo "push failed"; exit 1; }
+          gh workflow run pipeline.yml --ref main -R "${{ github.repository }}"
+      - name: Answer on the issue
+        if: always() && env.ISSUE != ''
+        env:
+          NAME: ${{ steps.add.outputs.name }}
+          ERR: ${{ steps.add.outputs.error }}
+          ADD_CODE: ${{ steps.add.outputs.code }}
+          TEST_CODE: ${{ steps.tests.outputs.code }}
+          PUSH_OK: ${{ steps.push.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$ADD_CODE" != "0" ]; then
+            msg="Couldn't queue this strategy: ${ERR:-the run broke before checking it}. Fix it in the dashboard and send it again. ([run]($RUN_URL))"
+            close=false
+          elif [ "$TEST_CODE" != "0" ]; then
+            msg="The strategy was read fine, but the test suite failed with it in place, so it was not queued. ([run]($RUN_URL))"
+            close=false
+          elif [ "$PUSH_OK" != "success" ]; then
+            msg="The strategy passed its checks but couldn't be saved to the repo. ([run]($RUN_URL))"
+            close=false
+          else
+            link=""; [ -n "$DASHBOARD_URL" ] && link=" Open it on the [dashboard]($DASHBOARD_URL/#strategy=$NAME) once the pipeline finishes."
+            msg="Queued as **$NAME**. The pipeline has started: backtest, Monte Carlo and black-day tests, then a paper forward test if it passes. Results usually show up within 10 minutes.$link"
+            close=true
+          fi
+          printf '%s\n\n---\n_Posted by the Auto Trader workflow_\n' "$msg" > body.md
+          gh issue comment "$ISSUE" -R "${{ github.repository }}" --body-file body.md
+          if [ "$close" = true ]; then gh issue close "$ISSUE" -R "${{ github.repository }}"; fi

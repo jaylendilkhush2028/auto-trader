@@ -1,0 +1,11 @@
+// Dashboard Worker: serves dist/site (built by `python -m autotrader site`) and answers /api/* with
+// Workers AI (free daily allowance; on the Workers Free plan it stops at the limit, it never bills).
+// Deployed by .github/workflows/dashboard.yml; --name there overrides "name" (repo variable PAGES_PROJECT).
+{
+  "name": "auto-trader",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "../dist/site", "binding": "ASSETS" },
+  "ai": { "binding": "AI" },
+  "observability": { "enabled": true }
+}
