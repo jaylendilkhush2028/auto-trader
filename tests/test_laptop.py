@@ -101,6 +101,25 @@ def test_absorb_updates_backlog(tmp_path, monkeypatch):
     assert laptop.absorb(pipe)["files"] == 0             # each file once
 
 
+def test_absorb_sends_only_the_best_pass_per_idea(tmp_path, monkeypatch):
+    import gzip
+    bl = tmp_path / "backlog.jsonl"
+    bl.write_text(json.dumps({**DAILY[0], "status": "rejected", "priority": 2}) + "\n")
+    monkeypatch.setattr(backlog, "FILE", bl)
+    monkeypatch.setattr(laptop, "STATE_DIR", tmp_path)
+    monkeypatch.setattr(laptop, "cfg", lambda: {"retests_per_run": 3})
+    fams = list(dict.fromkeys(e["family"] for e in DAILY))[:5]
+    ideas = [next(e for e in DAILY[1:] if e["family"] == f) for f in fams]
+    recs = [_rec({**e, "name": f"lap_{i}_{j}", "params": {"v": i * 10 + j}}, passed=True, sharpe=1 + i / 10 + j / 100,
+                 idea=True) for i, e in enumerate(ideas) for j in range(4)]
+    (tmp_path / "laptop" / "batches").mkdir(parents=True)
+    (tmp_path / "laptop" / "batches" / "20261209T030000.jsonl.gz").write_bytes(
+        gzip.compress("\n".join(json.dumps(r) for r in recs).encode()))
+    assert laptop.absorb({"strategies": {}})["to_retest"] == ["lap_4_3", "lap_3_3", "lap_2_3"]
+    ids = [e["id"] for e in backlog.load()]
+    assert len(ids) == 4 == len(set(ids))
+
+
 def test_laptop_trials_count_in_luck_check():
     rng = np.random.default_rng(0)
     sh = rng.normal(0.4, 0.3, 300)

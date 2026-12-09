@@ -44,7 +44,7 @@ KEEP = ("family", "symbols", "trade_symbols", "params", "overlays", "core_idea",
 
 
 def cfg() -> dict:
-    return {"workers": 4, "batch_size": 400, "backup_minutes": 60, "max_per_hour": 5000, "min_battery_pct": 40,
+    return {"workers": 4, "batch_size": 400, "backup_minutes": 60, "max_per_hour": 0, "retests_per_run": 20, "min_battery_pct": 40,
             "min_free_gb": 5, **settings().get("laptop", {})}
 
 
@@ -57,6 +57,12 @@ def _batches() -> list[Path]:
     return sorted((STATE_DIR / "laptop" / "batches").glob("*.jsonl.gz"))
 
 
+def _idea_key(e: dict) -> str:
+    """Same grouping as backlog.idea_key, straight from a backlog entry."""
+    parts = (e.get("params") or {}).get("parts", []) if e["family"] == "blend" else []
+    return "+".join(sorted({p["family"] for p in parts})) or e["family"]
+
+
 def absorb(pipe: dict) -> dict:
     """Called at the start of every pipeline run: fold new laptop results into the backlog."""
     out = {"files": 0, "tested": 0, "to_retest": []}
@@ -67,6 +73,7 @@ def absorb(pipe: dict) -> dict:
         by_name = {e["name"]: e for e in entries}
         sigs = {signature(e) for e in entries}
         next_id = max([e.get("id", 0) for e in entries] + [0]) + 1
+        passed: list[dict] = []
         for p in new:
             for line in gzip.decompress(p.read_bytes()).decode().splitlines():
                 r = json.loads(line)
@@ -78,20 +85,30 @@ def absorb(pipe: dict) -> dict:
                     if e.get("status") != "queued":
                         continue               # Actions got to it first: its verdict stands
                     if r["passed"]:
-                        e["priority"] = -1
-                        out["to_retest"].append(e["name"])
+                        passed.append(r)
                     else:
                         e.update(status="rejected", result=r["result"], tested_on="laptop")
                 elif r["passed"] and r["sig"] not in sigs:
-                    e = {**r["idea"], "id": next_id, "name": r["name"], "added": r["result"]["tested_at"][:10],
-                         "status": "queued", "priority": -1, "tested_on": "laptop"}
-                    next_id += 1
-                    entries.append(e)
-                    by_name[e["name"]] = e
-                    sigs.add(r["sig"])
-                    out["to_retest"].append(e["name"])
+                    passed.append(r)
             out["files"] += 1
             done = p.name
+        # Nonstop testing finds far more passes than there are forward-test slots, and most are near-copies. Only the
+        # best few per run go to Actions, one per idea; the rest stay on record in state/laptop/batches.
+        live = {_idea_key(e) for e in entries if e.get("priority") == -1 and e.get("status") in ("queued", "testing")
+                or e.get("status") in ("forward testing", "approved", "passed tests, waiting for a slot")}
+        for r in sorted(passed, key=lambda r: r["result"]["sharpe"], reverse=True):
+            e = by_name.get(r["name"]) or {**r["idea"], "name": r["name"], "id": next_id, "status": "queued",
+                                           "added": r["result"]["tested_at"][:10], "tested_on": "laptop"}
+            key = _idea_key(e)
+            if key in live or len(out["to_retest"]) >= cfg()["retests_per_run"]:
+                continue
+            live.add(key)
+            e["priority"] = -1
+            if e["name"] not in by_name:
+                next_id += 1
+                entries.append(e)
+                by_name[e["name"]] = e
+            out["to_retest"].append(e["name"])
         backlog.save(entries)
     summary = STATE_DIR / "laptop" / "summary.json"
     if summary.exists():
@@ -121,6 +138,10 @@ def _test(e: dict) -> dict:
     bt, mk = out["backtest"], out.get("market") or {}
     num = lambda x, n: round(x, n) if isinstance(x, (int, float)) and math.isfinite(x) else None  # noqa: E731
     rec["passed"] = out["passed"]
+    if "idea" in rec and not rec["passed"]:       # rejects keep just the recipe (a blend: which ideas, how weighted)
+        keep = ("family", "symbols", "trade_symbols", "params", "overlays", "parent")
+        rec["idea"] = ({"family": "blend", "parents": e["parents"], "risk_parity": e["params"]["risk_parity"]}
+                       if e["family"] == "blend" else {k: e[k] for k in keep if k in e})
     rec["result"] = {"sharpe": num(bt.get("sharpe"), 2) or 0, "max_drawdown": num(bt.get("max_drawdown"), 3) or 0,
                      "cagr": num(bt.get("cagr"), 4) or 0, "excess_cagr": num(mk.get("excess_cagr"), 4),
                      "trades": bt.get("trades"), "tests": {k: bool(v) for k, v in out["tests"].items()}, "dsr": None,
@@ -344,7 +365,7 @@ def run(max_batches: int | None = None, sync: bool = True) -> None:
         batches += 1
         log(f"tested {len(recs)} in {time.time() - t0:.0f}s: {sum(r['passed'] for r in recs)} passed, "
             f"{sum('error' in r for r in recs)} errors; {len(seen)} so far")
-        if max_batches is None:                   # steady pace: keeps the laptop cool and the GitHub repo small
+        if max_batches is None and c["max_per_hour"]:   # optional steady pace
             time.sleep(max(0.0, 3600 * len(recs) / c["max_per_hour"] - (time.time() - t0)))
     if pool:
         pool.shutdown()
