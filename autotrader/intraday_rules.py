@@ -281,3 +281,35 @@ def seed(write_log: bool = True) -> list[str]:
 from .intraday_rules_extra import register as _register_extra  # noqa: E402
 
 _register_extra(RULES, INFO)
+
+
+# ---------------------------------------------------------------- core + intraday overlay (2026-12-09)
+def core_overlay(data: MarketData, p: dict) -> pd.DataFrame:
+    """Daily core + intraday tilt. Flat-at-the-close intraday rules sit in cash overnight and most of the day, so
+    after costs none could beat buy-and-hold (best hourly: Sharpe ~0.3, +10-17% vs SPY +350% since 2016). Here a
+    core position is held overnight (`core` of capital, only while yesterday's close is above its `trend_days`
+    SMA when trend_days > 0, the Faber 2007 / Gayed-Bilello 2016 trend filter), and an intraday rule (`signal`,
+    `signal_params`) adds `tilt` of capital when it is long (and, unless long_only, cuts `tilt` when it is short).
+    Gross stays <= 1. Run with flat_overnight False. Everything uses closes of finished bars/sessions only."""
+    sig_fn = RULES[p["signal"]]
+    sig = np.sign(sig_fn(data, dict(p.get("signal_params") or {})).reindex(data.close.index).fillna(0.0))
+    if p.get("long_only", True):
+        sig = sig.clip(lower=0.0)
+    core_w, tilt = float(p.get("core", 0.7)), float(p.get("tilt", 1 - float(p.get("core", 0.7))))
+    n = int(p.get("trend_days", 200))
+    key = intraday.session_dates(data.close.index)
+    dc = intraday.daily_closes(data)
+    on = (dc > dc.rolling(n).mean()).astype(float).shift(1) if n > 0 else pd.DataFrame(1.0, index=dc.index, columns=dc.columns)
+    core = on.fillna(0.0).reindex(key).set_axis(data.close.index) * core_w
+    w = (core + tilt * sig).clip(-1.0, 1.0)
+    gross = w.abs().sum(axis=1)
+    return w.div(gross.where(gross > 1, 1.0), axis=0).fillna(0.0)
+
+
+RULES["core_overlay"] = core_overlay
+INFO["core_overlay"] = (
+    "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is "
+    "on) and add to it during the day when a published intraday rule is long.",
+    "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; "
+    "Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP",
+    "https://papers.ssrn.com/abstract=962461")
