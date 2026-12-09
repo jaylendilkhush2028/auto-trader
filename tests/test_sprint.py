@@ -141,3 +141,17 @@ def test_plan_queues_new_unique_ideas_and_reports(tmp_path, monkeypatch):
     # the next sprint avoids the categories just used
     nxt = {p["category"] for p in sprint.pick(backlog.load(), [], history=sprint.load_log())}
     assert not nxt & set(rec["categories"])
+
+
+def test_plan_replaces_a_category_with_nothing_left_to_vary(tmp_path, monkeypatch):
+    monkeypatch.setattr(sprint, "LOG", tmp_path / "sprints.jsonl")
+    monkeypatch.setattr(sprint, "DIR", tmp_path)
+    bl = tmp_path / "backlog.jsonl"
+    bl.write_text("".join(json.dumps(e) + "\n" for e in backlog.load()))
+    monkeypatch.setattr(backlog, "FILE", bl)
+    first = sprint.pick(backlog.load(), sprint.laptop_records(), history=[])[0]["category"]
+    real = sprint.variants
+    monkeypatch.setattr(sprint, "variants", lambda cat, *a, **k: [] if cat == first else real(cat, *a, **k))
+    rec = sprint.plan(None, seed=5, per_category=5, save=False)
+    assert first not in rec["categories"] and len(rec["categories"]) == 3
+    assert all(rec["queued"][c]["daily"] + rec["queued"][c]["intraday"] > 0 for c in rec["categories"])

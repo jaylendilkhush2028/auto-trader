@@ -221,6 +221,9 @@ def test_archive_moves_rejects_out_and_keeps_trial_count(tmp_path, monkeypatch):
     monkeypatch.setattr(archive, "ARCHIVE_DIR", tmp_path / "archive")
     monkeypatch.setattr(archive, "ROOT", tmp_path)
     monkeypatch.setattr(state, "STATE_DIR", tmp_path)
+    # archive.py imported these by value: patch its own copies or the test deletes real repo files
+    monkeypatch.setattr(archive, "STATE_DIR", tmp_path)
+    monkeypatch.setattr(archive, "STRATEGY_DIR", tmp_path / "strategies")
     monkeypatch.setattr(archive, "_cfg", lambda pipe=None: {"keep_notable": 5, "keep_per_bucket": 10})
     pipe = {"strategies": recs}
     before = multiple_testing.annotate(pipe)

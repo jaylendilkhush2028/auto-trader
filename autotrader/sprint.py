@@ -403,16 +403,29 @@ def plan(new_category: str | None, seed: int | None = None, per_category: int | 
     per_cat = per_category or int(min(c["per_category_max"], max(c["per_category_min"],
                                                                   c["per_category_hourly_share"] * daily_rate)))
     prio = 5 if tp["laptop_active"] else 1     # the laptop takes the back of the queue; Actions the front
-    picks = pick(entries, lap, history=history, exclude={new_category} if new_category else None)
+    skip = {new_category} if new_category else set()
+    picks = pick(entries, lap, history=history, exclude=skip)
     new: list[dict] = []
     counts = {}
-    for p in picks:
+    kept: list[dict] = []
+    while picks:
+        p = picks.pop(0)
         cat = p["category"]
         has_rules = bool(categories()[cat]["rules"])
         v = variants(cat, per_cat, c["intraday_per_category"] if has_rules else 0, entries, lap, sigs, names,
                      top + 1 + len(new), sid, rng, prio)
+        if not v:
+            # no templates left to vary (e.g. its best ideas were archived): give the slot to the next category
+            skip.add(cat)
+            chosen = {q["category"] for q in kept + picks}
+            more = [q for q in pick(entries, lap, history=history, exclude=skip) if q["category"] not in chosen]
+            if more and len(kept) + len(picks) < c["categories"]:
+                picks.append({**more[0], "why": more[0]["why"] + f"; replaces {cat}, which had nothing left to vary"})
+            continue
         counts[cat] = {"daily": sum(not e.get("timeframe") for e in v), "intraday": sum(bool(e.get("timeframe")) for e in v)}
         new += v
+        kept.append(p)
+    picks = kept
     nc = None
     if new_category:
         size = new_n or int(min(c["new_category_max"], max(c["new_category_min"], c["new_category_share"] * daily_rate * 1.2)))
