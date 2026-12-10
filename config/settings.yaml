@@ -164,6 +164,14 @@ laptop:
   min_battery_pct: 40             # pauses on battery below this; continues when plugged in
   min_free_gb: 5
 
+replay:
+  # Charts for ideas that kept only summary numbers (archived rejects, MacBook tests): autotrader/replay.py re-runs
+  # their backtest in Actions (replay.yml) and keeps a compact copy in state/replays/. Display only, never a verdict.
+  auto_per_run: 300               # best ideas without charts re-run by the daily replay.yml run
+  max_kept: 4000                  # stop the automatic re-runs past this many stored (~5 KB each); asked-for ones always run
+  points: 260                     # equity-curve points kept per idea
+  minutes: 20                     # time budget per run (names asked for from the dashboard always run)
+
 evolution:
   # After each run, the best rejected ideas (near-misses) get mutated children queued for testing.
   parents_per_run: 30             # 2026-12-09: 8 -> 30 for the 10k push

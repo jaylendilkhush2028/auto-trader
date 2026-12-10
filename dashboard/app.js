@@ -165,6 +165,23 @@ function withDetail(s) {
   return s;
 }
 
+// Archived and MacBook ideas kept only summary numbers. replay.yml re-runs their backtest to rebuild the charts:
+// once a day for the best ones, or on request from here (a GitHub issue "[backtest] <name>", like the builder).
+const REPLAY_ASKED = (() => { try { return JSON.parse(localStorage.getItem("at-replay") || "{}"); } catch (e) { return {}; } })();
+function replayNote(s, m, dstate) {
+  if (dstate === "loading" || !s.tested_at && !s.extra && !m.where) return "";
+  if (s.equity?.values?.length) return m.replayed ? `<div class="note">The charts below come from re-running this backtest on ${esc(String(m.replayed).slice(0, 10))}; the verdicts are from the original test.</div>` : "";
+  if (!(m.where || s.extra || s.details || s.stage === "rejected")) return "";
+  const why = m.where === "laptop" ? "It was tested on the MacBook, which keeps only the summary numbers and the verdicts."
+    : m.where === "archive" ? "It was archived to keep the files small: its summary numbers were kept, the equity curve was not."
+    : "Only its summary numbers were kept.";
+  const repo = DATA?.config?.repo, asked = REPLAY_ASKED[s.name];
+  const url = repo ? `https://github.com/${repo}/issues/new?title=${encodeURIComponent("[backtest] " + s.name)}&body=${encodeURIComponent("Re-run the full backtest of " + s.name + " so the dashboard can show its charts. Press Submit new issue; the reply here says when it's done.")}` : "";
+  return `<div class="note replay">${why} ${asked && Date.now() - asked < 3 * 3600e3
+    ? `You asked for its full backtest at ${new Date(asked).toLocaleTimeString([], { timeStyle: "short" })}. The charts usually show up here within 10 minutes of submitting the GitHub issue.`
+    : "Re-running its backtest rebuilds every chart (about 5 to 10 minutes)."}
+    ${url ? `<a class="btn sm" id="d-replay" href="${esc(url)}" target="_blank" rel="noopener">Re-run its full backtest</a>` : ""}</div>`;
+}
 function renderDetail() {
   const el = $("#detail"), s0 = SEL ? findStrategy(SEL) : null;
   if (!s0 && CMP_OPEN) return;
@@ -195,13 +212,12 @@ function renderDetail() {
       <div class="spacer"></div><span class="muted">${i >= 0 ? `${i + 1} of ${L.length}` : ""}</span><button class="btn" id="d-cmp" aria-pressed="${CMP.has(s.name)}">${CMP.has(s.name) ? "✓ In compare" : "＋ Compare"}</button><button class="btn" id="close">Close ✕</button></div>
     <div class="mbody">
     <p>${esc(m.description)}</p>
-    ${m.where === "laptop" ? '<div class="note">Tested on the MacBook. It keeps only the summary numbers and the test verdicts, so there are no charts. Passes are re-tested in the cloud, where the full results are kept.</div>'
-      : m.where === "archive" ? '<div class="note">Archived reject: its summary, yearly returns, Monte Carlo and crash-day numbers were kept, the equity curve was not.</div>' : ""}
+    ${replayNote(s, m, dstate)}
     ${m.params ? `<div class="muted">Settings: ${esc(Object.entries(m.params).map(([k, v]) => `${k} ${typeof v === "object" ? JSON.stringify(v) : v}`).join(", "))}${m.overlays ? " · overlays " + esc([].concat(m.overlays).map((o) => typeof o === "object" ? JSON.stringify(o) : o).join(", ")) : ""}${m.parent ? " · bred from " + esc(m.parent) : ""}</div>` : ""}
     <div class="muted">Source: ${esc(m.source || (m.where === "laptop" ? "MacBook tester" : ""))}${(s.research || []).map((r) => r.url ? ` · <a href="${esc(r.url)}" target="_blank" rel="noopener">read the paper</a>` : "").join("")}
       · Trades ${esc((m.symbols || []).join(", "))}${s.tested_at ? " · Last tested " + esc(s.tested_at.slice(0, 16).replace("T", " ")) : ""}</div>
     ${dstate === "loading" ? '<div class="empty">Loading the full backtest, Monte Carlo and black-day results…</div>'
-      : dstate === "missing" ? '<div class="empty">This copy of the dashboard only has the summary numbers for this strategy. The live dashboard (or <code>python -m autotrader serve</code>) shows its full charts.</div>' : ""}
+      : dstate === "missing" && !s.extra && !m.where ? '<div class="empty">This copy of the dashboard only has the summary numbers for this strategy. The live dashboard (or <code>python -m autotrader serve</code>) shows its full charts.</div>' : ""}
     <div class="tiles">${TESTS.map(tile).join("")}</div>
 
     <section id="sec-backtest"><h3 class="sec">1 · Backtest ${verdict(testState(s, "backtest"))}</h3>
@@ -265,6 +281,7 @@ function renderDetail() {
     </div></div>`;
   el.onclick = (e) => { if (e.target === el) openStrategy(null); };
   $("#close").onclick = () => openStrategy(null);
+  if ($("#d-replay")) $("#d-replay").onclick = () => { REPLAY_ASKED[s.name] = Date.now(); try { localStorage.setItem("at-replay", JSON.stringify(REPLAY_ASKED)); } catch (e) {} setTimeout(renderDetail, 50); };
   $("#d-prev").onclick = () => openStrategy(L[(i + L.length - 1) % L.length].name);
   $("#d-cmp").onclick = () => { cmpToggle(s.name); renderDetail(); };
   $("#d-next").onclick = () => openStrategy(L[(i + 1) % L.length].name);

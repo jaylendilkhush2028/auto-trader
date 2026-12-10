@@ -245,8 +245,13 @@ def write_details(folder: Path, rows: dict[str, dict], skip: set[str]) -> int:
     """details/a<src>-<n>.json ({name: entry}) for every idea the page doesn't already have a detail for.
     Fills rows[name]["shard"]; drops the in-memory entries afterwards."""
     from .dashboard_data import _round_deep
+    from . import replay
     folder.mkdir(parents=True, exist_ok=True)
     files = 0
+    rp = replay.load_all()   # re-run backtests (replay.py) bring back the charts archived / MacBook ideas lost
+    for n, x in rows.items():
+        if n in rp and x.get("detail") is not None:
+            replay.merge(x["detail"], rp[n])
     for src in SOURCES:
         names = sorted(n for n, x in rows.items() if x["src"] == src and x.get("detail") and n not in skip)
         for i in range(0, len(names), SHARD[src]):

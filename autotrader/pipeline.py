@@ -38,7 +38,7 @@ def load_market() -> MarketData:
     return MarketData.from_bars(load_bars(sorted(syms)))
 
 
-def test_strategy(strategy, data: MarketData, regimes: pd.Series, save: bool = True) -> dict:
+def test_strategy(strategy, data: MarketData, regimes: pd.Series, save: bool = True, keep: dict | None = None) -> dict:
     """Run backtest -> Monte Carlo -> black-day. Returns summary dict (and, with save, writes full results)."""
     cfg = settings()
     if not strategy.symbols:
@@ -85,6 +85,8 @@ def test_strategy(strategy, data: MarketData, regimes: pd.Series, save: bool = T
     }
     if save:
         state.write_result(strategy.name, full)
+    if keep is not None:   # replay.py: the full results without saving them as a live result file
+        keep.update(full)
     reasons = ([f"Backtest: {r}" for r in bt_reasons] + [f"Monte Carlo: {r}" for r in mc.get("reasons", [])]
                + [f"Black day: {r}" for r in bd["reasons"]])
     mc_small = {k: v for k, v in mc.items() if k != "fan"}

@@ -372,3 +372,4 @@ body.modal-open .cmp-tray { display: none; }
 #scatter svg { position: relative; }
 .mbody .note { margin: 8px 0; padding: 8px 12px; border-radius: 8px; background: var(--soft); color: var(--muted); font-size: 13px; }
 .btn.sm { min-height: 0; padding: 2px 8px; font-size: 12px; margin-left: 4px; }
+a.btn.sm { display: inline-block; text-decoration: none; margin: 6px 0 0; }
