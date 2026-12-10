@@ -1142,3 +1142,92 @@ NEW_CATEGORIES["inflation_surge_rotation"] = {
               "(SSRN 2021); Fama & Schwert, 'Asset Returns and Inflation' (JFE 1977)",
     "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3813202"}
 SAMPLERS["inflation_surge_regime"] = _sample_inflation_surge_regime
+
+
+# ---------------------------------------------------------------- sprint 16 (2026-12-10): monetary policy stance
+
+POLICY_RISK_ON = ["SPY", "QQQ", "IWM", "XLY", "XLF", "XLK", "SSO", "QLD"]   # rate-sensitive growth assets
+POLICY_RISK_OFF = ["SHY", "BIL", "GLD", "XLP", "XLU", "cash"]               # where to wait while the Fed tightens
+
+
+def policy_tightening(close: pd.DataFrame, gauge: str, n: int, signal: str, lookback: int) -> pd.Series:
+    """How hard the market is pricing in tighter money, from closes up to today only (higher = tighter).
+    gauge 'front': minus the n-day change of log(SHY / BIL) (2-year Treasuries falling against T-bills = the
+    2-year yield, i.e. the expected Fed path, rising; dividing by BIL strips out the cash carry);
+    'curve': the n-day change of log(SHY / IEF) (2-year beating 7-10-year Treasuries = the curve flattening from
+    the front end, the classic late-tightening sign); 'both': the average of the two (in percentile form when
+    signal is 'pct'). signal 'ret' returns the raw change, 'pct' its rank within the last `lookback` days."""
+    n, lookback = int(n), int(lookback)
+    lc = np.log(close.where(close > 0))
+    parts = []
+    if gauge in ("front", "both"):
+        f = lc["SHY"] - lc["BIL"]
+        parts.append(-(f - f.shift(n)))
+    if gauge in ("curve", "both"):
+        s = lc["SHY"] - lc["IEF"]
+        parts.append(s - s.shift(n))
+    if signal == "pct":
+        parts = [p.rolling(lookback, min_periods=lookback).rank(pct=True) for p in parts]
+    out = parts[0]
+    for p in parts[1:]:
+        out = (out + p) / 2.0
+    return out
+
+
+@family
+def policy_stance_regime(d, gauge="front", risk_on="SPY", risk_off="SHY", n=63, signal="pct", thr=0.2,
+                         lookback=504, scale=False, trend=0, freq="D"):
+    """Don't fight the Fed: stocks earn most of their premium while monetary policy is easing or steady and
+    little while it is tightening. Read the stance from Treasury ETFs (`gauge`: 'front' 2-year vs T-bills,
+    'curve' 2-year vs 7-10-year, or 'both'). Hold `risk_on` unless tightening is unusually strong: n-day change
+    above thr ('ret') or its percentile above 0.5 + thr ('pct'); then hold `risk_off` ("cash" = flat).
+    scale=True (pct only): weight on risk_on = 1 - percentile. trend > 0: stay in risk_on anyway while it is at
+    or above its trend-day average."""
+    p = policy_tightening(d.close, gauge, n, signal, lookback)
+    ok = p.notna()
+    if signal == "pct" and scale:
+        on = (1.0 - p).clip(0, 1)
+    else:
+        line = 0.5 + float(thr) if signal == "pct" else float(thr)
+        on = (p <= line).astype(float)
+    c = d.close[risk_on]
+    if trend:
+        on = on.where(~(c >= _sma(c, int(trend))), 1.0)
+    on = on.where(ok, 0.0).fillna(0.0)
+    w = pd.DataFrame(0.0, index=d.close.index, columns=d.close.columns)
+    w[risk_on] = on.values
+    if risk_off != "cash" and risk_off in w.columns and risk_off != risk_on:
+        w[risk_off] = np.where(ok, 1.0 - on.values, 0.0)
+    return _rebalance(w, freq) if freq != "D" else w
+
+
+def _sample_policy_stance_regime(rng: random.Random) -> dict:
+    on, off = rng.choice(POLICY_RISK_ON), rng.choice(POLICY_RISK_OFF)
+    gauge = rng.choice(["front", "front", "curve", "both"])
+    signal = rng.choice(["pct", "pct", "ret"])
+    thr = (rng.choice([0.0, 0.1, 0.2, 0.3, 0.4]) if signal == "pct"
+           else rng.choice([0.0, 0.002, 0.005, 0.01, 0.02]))
+    params = {"gauge": gauge, "risk_on": on, "risk_off": off, "n": rng.choice([10, 21, 42, 63, 126, 189, 252]),
+              "signal": signal, "thr": thr, "lookback": rng.choice([252, 504, 756]),
+              "scale": signal == "pct" and rng.random() < 0.3,
+              "trend": rng.choice([0, 0, 100, 200]), "freq": rng.choice(["D", "D", "W", "M"])}
+    members = (["SHY", "BIL"] if gauge != "curve" else []) + (["SHY", "IEF"] if gauge != "front" else [])
+    overlays = ["vol_target"] if rng.random() < 0.2 else []
+    return _idea("policy_stance_regime", list(dict.fromkeys(members)), on, off, params, overlays)
+
+
+NEW_CATEGORIES["monetary_policy_stance"] = {
+    "families": ["policy_stance_regime"], "sprint": 16, "added": "2026-12-10",
+    "summary": "Read whether the market expects the Fed to tighten (2-year Treasuries falling against T-bills, "
+               "or the yield curve flattening from the front end): hold US stocks, tech, small caps, financials "
+               "or 2x ETFs while money is easy or steady, and wait in short bonds, T-bills, gold, staples, "
+               "utilities or cash while tightening is unusually strong.",
+    "why": "tighter money raises discount rates and cuts credit and earnings growth, so US stock returns have "
+           "been much higher in expansive than in restrictive Fed regimes (in the US and abroad), and the "
+           "2-year yield moves ahead of the Fed's own rate changes, so ETF prices catch the turn early",
+    "source": "Jensen, Mercer & Johnson, 'Business Conditions, Monetary Conditions, and Expected Security "
+              "Returns' (JFE 1996); Conover, Jensen & Johnson, 'Monetary Environments and International Stock "
+              "Returns' (JBF 1999); Estrella & Mishkin, 'The Yield Curve as a Predictor of US Recessions' "
+              "(NY Fed 1996)",
+    "url": "https://doi.org/10.1016/0304-405X(95)00862-9"}
+SAMPLERS["policy_stance_regime"] = _sample_policy_stance_regime
