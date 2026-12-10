@@ -1,13 +1,14 @@
-# 2-hour research sprints
+# 6-hour research sprints
 
-Jaylen, 2026-12-09: pick 3 categories to target, shoot hundreds of strategies in each, report every 2 hours,
+Jaylen, 2026-12-09: pick 3 categories to target, shoot hundreds of strategies in each, report every sprint,
 and in the next hour make 10% of all strategies tested come from a brand-new category Claude thinks could work.
 
 Code: `autotrader/sprint.py` (picking, variations, report) and `autotrader/sprint_families.py` (the invented rules).
+Schedule: every 6 hours (was every 2 hours; Jaylen chose 6 on 2026-12-10 to save weekly Claude usage).
 Settings: `sprint:` in `config/settings.yaml`. Log: `research/sprints/sprints.jsonl`. Reports: `reports/sprints/`.
 
 ## What one sprint does
-- **Hour 1**: 3 target categories. The 2 whose best tested ideas came closest to the pass line (Sharpe >= 1,
+- **Hour 1** (start of each 6-hour sprint): 3 target categories. The 2 whose best tested ideas came closest to the pass line (Sharpe >= 1,
   drawdown <= 20%, beat SPY) plus the least explored one (at least 20 tested); categories used in the last 2
   sprints are skipped. Each gets hundreds of NEW variations of its best ideas (about a quarter of an hour of
   laptop testing each, 300 minimum) plus up to 100 hourly/minute variations where the category has intraday rules.
@@ -19,7 +20,7 @@ Settings: `sprint:` in `config/settings.yaml`. Log: `research/sprints/sprints.js
   laptop has pushed nothing for an hour, `backlog.fill()` treats priority-5 sprint ideas as priority 1; intraday
   ideas at priority 1 (Actions takes the front).
 
-## The scheduled session (every 2 hours)
+## The scheduled session (every 6 hours)
 1. Clone/pull main. `pip install -r requirements.txt`.
 2. Invent ONE new category not in `sprint.categories()` (check `python -m autotrader sprint status`,
    `research/log.jsonl`, `autotrader/families.py`): a rule with an economic reason, ideally a published source.

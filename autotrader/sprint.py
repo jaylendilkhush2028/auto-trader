@@ -1,8 +1,8 @@
-"""2-hour research sprints (Jaylen, 2026-12-09: "make 3 categories to target ... shoot hundreds of strats in the
+"""Research sprints, every 6 hours (were 2-hourly; Jaylen chose 6 on 2026-12-10 to save weekly usage) (Jaylen, 2026-12-09: "make 3 categories to target ... shoot hundreds of strats in the
 categories ... a report every 2 hours ... in the next hour make 10 percent of all the strats tested ones under
 this new category, literally anything you think will work").
 
-One sprint = one 2-hour cycle, started by a scheduled Claude session (`python -m autotrader sprint run`):
+One sprint = one 6-hour cycle (the timed part is the first 2 hours below), started by a scheduled Claude session (`python -m autotrader sprint run`):
 
 1. Report on the previous sprint (reports/sprints/<id>.md): its categories, how many of its ideas were queued
    and tested, the best results, any passes, and how big a share of the second hour's tests its new category got.

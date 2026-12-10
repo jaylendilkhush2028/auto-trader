@@ -142,7 +142,7 @@ storage:
   tight: {keep_notable: 500, keep_per_bucket: 100, prune_days: 7, prune_sharpe: 0.8}
 
 sprint:
-  # 2-hour research sprints (Jaylen, 2026-12-09; autotrader/sprint.py, run by a scheduled Claude session).
+  # Research sprints every 6 hours (Jaylen, 2026-12-09; 6h chosen 2026-12-10; autotrader/sprint.py, run by a scheduled Claude session).
   categories: 3                   # target categories per sprint (2 closest to passing + the least explored)
   avoid_recent: 2                 # skip categories used in the last N sprints
   per_category_min: 300           # "hundreds" of new variations per category...

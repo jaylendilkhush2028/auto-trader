@@ -56,8 +56,8 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
   Other writers of `research/backlog.jsonl` should only append new ideas; status changes they make to existing
   entries are overwritten by the next pipeline push.
 
-## 2-hour research sprints (Jaylen, 2026-12-09)
-- `autotrader/sprint.py`, procedure in `docs/research-sprints.md`, run by a scheduled Claude session every 2 hours:
+## 6-hour research sprints (Jaylen, 2026-12-09; every 6 hours since 2026-12-10)
+- `autotrader/sprint.py`, procedure in `docs/research-sprints.md`, run by a scheduled Claude session every 6 hours (Jaylen chose 6 over 2 on 2026-12-10 to save weekly usage):
   report the last sprint (`reports/sprints/`), pick 3 categories (2 closest to passing + least explored), queue
   hundreds of new variations in each (names `sp<id>_*`, `origin: "sprint"`), and invent one new category
   (rule + sampler + `NEW_CATEGORIES` in `autotrader/sprint_families.py`) whose ideas wait an hour (`hold_until`)
