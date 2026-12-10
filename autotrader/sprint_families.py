@@ -745,3 +745,75 @@ NEW_CATEGORIES["risk_appetite_index"] = {
               "01/134); Misina, 'What does the risk-appetite index measure?' (Bank of Canada WP 2003-23)",
     "url": "https://www.imf.org/en/Publications/WP/Issues/2016/12/30/Pure-Contagion-and-Investors-Shifting-Risk-Appetite-Analytical-Issues-and-Empirical-Evidence-15198"}
 SAMPLERS["risk_appetite_regime"] = _sample_risk_appetite_regime
+
+
+# ---------------------------------------------------------------- sprint 11 (2026-12-10): overnight vs intraday tug of war
+
+def night_day_returns(open_: pd.Series, close: pd.Series) -> tuple[pd.Series, pd.Series]:
+    """Split each day's log return into its overnight part (previous close -> today's open) and its intraday
+    part (today's open -> today's close). Both are known at today's close."""
+    o = open_.where(open_ > 0)
+    c = close.where(close > 0)
+    return np.log(o / c.shift(1)), np.log(c / o)
+
+
+@family
+def tug_of_war_regime(d, gauge="SPY", risk_on="SPY", risk_off="IEF", n=21, mode="intraday", ma=50, thr=0.0,
+                      trend=0, freq="D"):
+    """Time stocks on who is pushing the market: overnight moves (news, retail orders at the open) versus
+    intraday moves (institutions trading during the session), measured on `gauge` over the last n days.
+    mode "intraday":   hold risk_on while the n-day intraday return is above thr (institutions buying).
+    mode "divergence": step to risk_off only while overnight gains (> thr) are being sold intraday (< -thr).
+    mode "smi":        smart money index = running sum of (intraday - overnight); hold risk_on while it is
+                       above its own ma-day average (n smooths the daily flow first).
+    trend > 0: only step out while risk_on is below its trend-day average."""
+    night, day = night_day_returns(d.open[gauge], d.close[gauge])
+    n = int(n)
+    cn = night.rolling(n, min_periods=n).sum()
+    cd = day.rolling(n, min_periods=n).sum()
+    ok = cn.notna() & cd.notna()
+    if mode == "smi":
+        flow = (day - night).rolling(n, min_periods=n).mean().fillna(0.0)
+        smi = flow.cumsum()
+        avg = smi.rolling(int(ma), min_periods=int(ma)).mean()
+        ok &= avg.notna() & (ok.cumsum() > int(ma))
+        out = smi < avg
+    elif mode == "divergence":
+        out = (cn > float(thr)) & (cd < -float(thr))
+    else:
+        out = cd <= float(thr)
+    c = d.close[risk_on]
+    if trend:
+        out &= c < _sma(c, int(trend))
+    on = (ok & ~out).astype(float)
+    w = pd.DataFrame(0.0, index=d.close.index, columns=d.close.columns)
+    w[risk_on] = on.values
+    if risk_off != "cash" and risk_off in w.columns:
+        w[risk_off] = np.where(ok, 1.0 - on.values, 0.0)
+    return _rebalance(w, freq) if freq != "D" else w
+
+
+def _sample_tug_of_war_regime(rng: random.Random) -> dict:
+    on, off = rng.choice(RISK_ON), rng.choice(RISK_OFF)
+    gauge = rng.choice(["SPY", "QQQ", "IWM", "DIA"])
+    params = {"gauge": gauge, "risk_on": on, "risk_off": off, "n": rng.choice([5, 10, 21, 42, 63]),
+              "mode": rng.choice(["intraday", "divergence", "smi"]), "ma": rng.choice([10, 20, 50, 100, 200]),
+              "thr": rng.choice([0.0, 0.005, 0.01, 0.02]), "trend": rng.choice([0, 0, 50, 100, 200]),
+              "freq": rng.choice(["D", "D", "W"])}
+    overlays = ["vol_target"] if rng.random() < 0.2 else []
+    return _idea("tug_of_war_regime", [gauge], on, off, params, overlays)
+
+
+NEW_CATEGORIES["overnight_intraday_tug_of_war"] = {
+    "families": ["tug_of_war_regime"], "sprint": 11, "added": "2026-12-10",
+    "summary": "Split every day's market move into the overnight gap and the move during the session; hold stocks "
+               "while the session (institutional) money is buying, and step to bonds when overnight gains keep "
+               "getting sold during the day (a daily 'smart money index').",
+    "why": "institutions do most of their trading during the session while news and retail orders land at the "
+           "open, so intraday returns show the informed side's demand; overnight strength sold off intraday has "
+           "marked distribution before declines",
+    "source": "Lou, Polk & Skouras, 'A tug of war: Overnight versus intraday expected returns' (JFE 2019); "
+              "Cliff, Cooper & Gulen, 'Return differences between trading and non-trading hours' (2008); "
+              "Hays' Smart Money Index",
+    "url": "https://doi.org/10.1016/j.jfineco.2019.03.011"}
+SAMPLERS["tug_of_war_regime"] = _sample_tug_of_war_regime
