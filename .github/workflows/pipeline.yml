@@ -59,6 +59,18 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # the pipeline's commit wins conflicts, then other writers' new ideas are added back (never dropped)
           scripts/push_results.sh "$(git rev-parse HEAD)" "pipeline: results $(date -u +%F) [skip ci]"
+      - name: Refresh the Obsidian vault download
+        # display only: a failure here never stops testing. The zip lives on a release, so it adds nothing to repo size.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m autotrader obsidian --zip dist/auto-trader-brain.zip
+          gh release view obsidian-brain -R "${{ github.repository }}" >/dev/null 2>&1 || \
+            gh release create obsidian-brain -R "${{ github.repository }}" --latest=false \
+              --title "Obsidian vault (rebuilt every pipeline run)" \
+              --notes "Every tested strategy as an Obsidian vault. Unzip and open the folder with Obsidian (Open folder as vault), or run scripts/obsidian_sync.sh on a Mac."
+          gh release upload obsidian-brain dist/auto-trader-brain.zip --clobber -R "${{ github.repository }}"
       - name: Start the next batch right away (continuous cycle)
         if: success()
         env:
