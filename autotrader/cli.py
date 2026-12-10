@@ -53,6 +53,9 @@ def main(argv=None):
     cp.add_argument("--file", help="file holding the JSON spec (or text with a ```json block)")
     cp.add_argument("--env", help="name of an environment variable holding that text (used by the GitHub Action)")
     cp.add_argument("--check", action="store_true", help="only check the spec, don't write anything")
+    ob = sub.add_parser("obsidian", help="write every test result as an Obsidian vault (linked notes + graph)")
+    ob.add_argument("--vault", default=None, help="vault folder (default dist/obsidian/Auto Trader Brain)")
+    ob.add_argument("--zip", default=None, help="also zip the vault to this file")
     sr = sub.add_parser("sprint", help="2-hour research sprints: report the last one, queue the next")
     sr.add_argument("action", choices=["run", "plan", "report", "pick", "status"])
     sr.add_argument("--new-category", default=None, help="the invented category (sprint_families.NEW_CATEGORIES)")
@@ -250,6 +253,9 @@ def main(argv=None):
             out = {"ok": False, "error": str(exc)}
         print(json.dumps(out, indent=1))
         sys.exit(0 if out["ok"] else 2)
+    elif a.cmd == "obsidian":
+        from . import obsidian
+        print(json.dumps(obsidian.build(vault=a.vault, zip_path=a.zip), indent=1))
     elif a.cmd == "status":
         from . import risk, state
         print(json.dumps({"kill": risk.kill_status(), "account": state.read("account.json").get("account")}, indent=1))

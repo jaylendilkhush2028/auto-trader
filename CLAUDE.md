@@ -90,6 +90,14 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
   then slight adjustments of the best bases; max 1/8 of a bucket per rule. Dedupe by signature against backlog,
   archive and laptop results. The MacBook tester draws half its own new ideas from it.
 
+## Obsidian vault (Jaylen, 2026-12-10)
+- `autotrader/obsidian.py` (`python -m autotrader obsidian [--vault DIR] [--zip FILE]`) writes every result as an
+  Obsidian vault: Home -> categories -> rules -> strategy notes (passes, forward tests, waiting, best 10 per rule,
+  1,000 closest near misses, their parents), linked by rule, category, sprint, bred-from, blended-with, "moves like".
+  The long tail is listed unlinked in "All tested/" pages (hidden from the graph). Display only.
+- pipeline.yml uploads the zip to release `obsidian-brain` every run (no repo-size cost). Jaylen's Mac refreshes
+  "~/Desktop/The thing" with `scripts/obsidian_sync.sh`; only generated folders are replaced ("My notes" kept).
+
 ## Intraday strategies (hourly / minute)
 - Set `timeframe = "1h"` (or "30m", "15m", "5m", "1m") on a strategy; `data` then holds regular-hours bars
   in New York time. Helpers (session open, previous close, VWAP, last-bar mask) are in `autotrader/intraday.py`.
