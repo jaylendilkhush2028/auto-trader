@@ -1373,3 +1373,98 @@ NEW_CATEGORIES["flight_to_safety_episodes"] = {
               "Hedge or a Safe Haven?' (Financial Review 2010)",
     "url": "https://www.nber.org/papers/w19095"}
 SAMPLERS["flight_to_safety_regime"] = _sample_flight_to_safety_regime
+
+
+# ---------------------------------------------------------------- sprint 19 (2026-12-10): momentum panic states
+
+PANIC_ASSETS = ["SPY", "QQQ", "IWM", "EFA", "EEM", "TLT", "IEF", "GLD", "DBC"]   # cross-asset universe
+PANIC_UNIVERSES = {"sectors": SECTORS, "assets": PANIC_ASSETS}
+PANIC_MARKETS = ["SPY", "QQQ", "IWM"]
+PANIC_SAFE = ["IEF", "SHY", "GLD", "XLP", "cash"]
+
+
+def panic_state(c: pd.Series, bear_n: int, bear_thr: float, vol_n: int, vol_q: float, lookback: int) -> pd.Series:
+    """Daniel-Moskowitz 'panic state', known at today's close: the market's bear_n-day return is below bear_thr
+    AND (unless vol_q >= 1) its vol_n-day realized volatility is at or above its own vol_q quantile over the last
+    `lookback` days. Returns 1.0 (panic) / 0.0 (calm), NaN until enough history."""
+    bear_n, vol_n, lookback = int(bear_n), int(vol_n), int(lookback)
+    past = c / c.shift(bear_n) - 1.0
+    bear = past < float(bear_thr)
+    ok = past.notna()
+    if float(vol_q) < 1.0:
+        vol = c.pct_change().rolling(vol_n, min_periods=vol_n).std()
+        line = vol.rolling(lookback, min_periods=lookback // 2).quantile(float(vol_q))
+        bear = bear & (vol >= line)
+        ok = ok & vol.notna() & line.notna()
+    return bear.astype(float).where(ok)
+
+
+@family
+def panic_state_momentum(d, members=tuple(SECTORS), market="SPY", safe="IEF", bear_n=504, bear_thr=0.0,
+                         vol_n=126, vol_q=0.5, lookback=1260, mom_n=252, skip=21, top_k=3, panic_mode="index",
+                         rev_n=252, freq="M"):
+    """Daniel & Moskowitz, 'Momentum Crashes': momentum pays in calm or rising markets but crashes in 'panic
+    states', after a bear market (market return over the last ~2 years below zero) while volatility is high,
+    because the beaten-down losers rebound hardest when the market turns. Hold the top_k members by
+    mom_n-day return (skipping the last `skip` days), equal weight, except in a panic state (`panic_state` on
+    `market`): then panic_mode "index" holds the market, "reversal" holds the bottom top_k by rev_n-day return
+    (the losers that rebound), "off" holds `safe` ("cash" = flat)."""
+    mem = [m for m in members if m in d.close.columns]
+    c = d.close[mem]
+    p = panic_state(d.close[market], bear_n, bear_thr, vol_n, vol_q, lookback)
+    ok = p.notna().to_numpy()
+    panic = (p == 1.0).to_numpy()
+    k = max(1, min(int(top_k), len(mem)))
+    mom = c.shift(int(skip)).pct_change(int(mom_n))
+    pick = _top_k(mom, k).astype(float) / k
+    full = (pick.sum(axis=1) > 0.99).to_numpy()
+    w = pd.DataFrame(0.0, index=d.close.index, columns=d.close.columns)
+    w[mem] = pick.where(pd.Series(ok & ~panic & full, index=c.index), 0.0, axis=0)
+    if panic_mode == "reversal":
+        rev = _top_k(c.pct_change(int(rev_n)), k, ascending=True).astype(float) / k
+        rfull = (rev.sum(axis=1) > 0.99).to_numpy()
+        w[mem] = w[mem] + rev.where(pd.Series(ok & panic & rfull, index=c.index), 0.0, axis=0)
+    elif panic_mode == "index":
+        w[market] = w[market] + np.where(ok & panic, 1.0, 0.0)
+    elif safe != "cash" and safe in w.columns:
+        w[safe] = w[safe] + np.where(ok & panic, 1.0, 0.0)
+    return _rebalance(w, freq) if freq != "D" else w
+
+
+def _sample_panic_state_momentum(rng: random.Random) -> dict:
+    uni = rng.choice(list(PANIC_UNIVERSES))
+    members = PANIC_UNIVERSES[uni]
+    market, safe = rng.choice(PANIC_MARKETS), rng.choice(PANIC_SAFE)
+    mode = rng.choice(["index", "reversal", "off"])
+    params = {"members": members, "market": market, "safe": safe,
+              "bear_n": rng.choice([126, 252, 504]), "bear_thr": rng.choice([0.0, 0.0, -0.05, -0.1]),
+              "vol_n": rng.choice([21, 63, 126]), "vol_q": rng.choice([0.5, 0.6, 0.7, 0.8, 1.0]),
+              "lookback": rng.choice([756, 1260]), "mom_n": rng.choice([63, 126, 189, 252]),
+              "skip": rng.choice([0, 5, 21]), "top_k": rng.choice([1, 2, 3, 4]), "panic_mode": mode,
+              "rev_n": rng.choice([126, 252, 504]), "freq": rng.choice(["W", "M", "M"])}
+    trade = list(members)
+    if mode == "index":
+        trade.append(market)
+    elif mode == "off" and safe != "cash":
+        trade.append(safe)
+    trade = list(dict.fromkeys(trade))
+    overlays = ["vol_target"] if rng.random() < 0.25 else []
+    syms = list(dict.fromkeys(list(members) + [market] + trade + ["SPY"]))
+    return {"family": "panic_state_momentum", "symbols": syms, "trade_symbols": trade, "params": params,
+            "overlays": overlays}
+
+
+NEW_CATEGORIES["momentum_panic_states"] = {
+    "families": ["panic_state_momentum"], "sprint": 19, "added": "2026-12-10",
+    "summary": "Hold the strongest sectors (or the strongest of stocks, small caps, foreign, emerging, bonds, gold "
+               "and commodities), except in a 'panic state': the market (SPY, QQQ or IWM) is down over the last "
+               "6 months to 2 years while its volatility is high. Then hold the index, buy the biggest losers, or "
+               "wait in Treasuries, gold, staples or cash.",
+    "why": "momentum's big crashes (1932, 2009) all came in panic states: after a bear market with high "
+           "volatility, the beaten-down losers carry the most market risk and rebound hardest when the market "
+           "turns, so the winners lag badly; the state is known in advance and avoiding it roughly doubles "
+           "momentum's Sharpe ratio in the paper, across US stocks, countries and asset classes",
+    "source": "Daniel & Moskowitz, 'Momentum Crashes' (JFE 2016); Barroso & Santa-Clara, 'Momentum Has Its "
+              "Moments' (JFE 2015)",
+    "url": "https://doi.org/10.1016/j.jfineco.2015.12.002"}
+SAMPLERS["panic_state_momentum"] = _sample_panic_state_momentum
