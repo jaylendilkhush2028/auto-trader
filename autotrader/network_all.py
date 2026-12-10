@@ -276,3 +276,26 @@ def build(net: dict | None = None, generated: str = "", details_dir: Path | None
     if details_dir is not None:
         write_details(details_dir, rows, skip or set())
     return table(rows, generated)
+
+
+def scatter_bins(allt: dict, skip: set[str], nx: int = 120, ny: int = 120, dd_max: float = 0.6,
+                 sh_min: float = -1.0, sh_max: float = 2.0) -> dict:
+    """Sharpe x drawdown counts for every tested idea the dashboard doesn't already carry (`skip`), so the
+    scatter can show all of them without downloading network_all.json. Passes stay as single dots."""
+    c = allt.get("cols") or {}
+    cells: dict[tuple[int, int], int] = {}
+    passed, n = [], 0
+    for i, name in enumerate(c.get("name", [])):
+        sh, dd = c["sharpe"][i], c["dd"][i]
+        if sh is None or dd is None or name in skip:
+            continue
+        n += 1
+        s, d = sh / 100, abs(dd) / 1000
+        if c["st"][i]:
+            passed.append([name, round(s, 2), round(-d, 3)])
+            continue
+        xi = min(nx - 1, int(min(d, dd_max) / dd_max * nx))
+        yi = min(ny - 1, max(0, int((min(max(s, sh_min), sh_max) - sh_min) / (sh_max - sh_min) * ny)))
+        cells[(xi, yi)] = cells.get((xi, yi), 0) + 1
+    return {"n": n, "x": nx, "y": ny, "dd_max": dd_max, "sh_min": sh_min, "sh_max": sh_max,
+            "cells": [[x, y, k] for (x, y), k in sorted(cells.items())], "passed": passed[:2000]}
