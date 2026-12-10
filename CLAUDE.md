@@ -41,6 +41,14 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
   rejects, harder pruning) until under 80%. Testing never stops. Repo history only shrinks via an R2 offload or a
   history reset: ask Jaylen before either.
 
+## Re-run backtests for charts (Jaylen, 2026-12-10)
+- Archived and MacBook ideas keep only summary numbers. `autotrader/replay.py` + `.github/workflows/replay.yml` re-run
+  their backtest from the stored recipe and keep a compact chart copy in `state/replays/<UTC time>.jsonl.gz` (only that
+  workflow writes there); the site build merges it into the idea's detail file. Display only: never a verdict.
+  Triggers: dashboard button -> issue `[backtest] <name>` (owner only), daily for the best ideas without charts
+  (`replay:` in settings, capped by `max_kept`), or by hand. The page loads only `dashboard.json` up front; the
+  158k+ list (`network_all.json`) loads on demand. Keep new heavy views lazy.
+
 ## Pushing pipeline results (2026-12-09)
 - `scripts/push_results.sh` (pipeline.yml "Commit results"): the pipeline's commit wins every rebase conflict (no rename
   detection), then `python -m autotrader merge-upstream` adds back backlog ideas (by name) and append-only log lines

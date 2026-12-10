@@ -1,0 +1,109 @@
+name: Re-run full backtests for the dashboard
+# Most tested ideas keep only summary numbers (archived rejects, MacBook tests), so they open on the dashboard without
+# charts. This re-runs their backtest -> Monte Carlo -> black-day on real data (autotrader/replay.py), keeps a compact
+# copy of the charts in state/replays/ and republishes the dashboard. Display only: no verdict, stage or backlog change.
+#  - the dashboard's "Re-run its full backtest" button opens an issue titled "[backtest] <name>" (owner only),
+#  - every day it re-runs the best ideas that still have no charts (replay.auto_per_run in config/settings.yaml),
+#  - or run it by hand with names.
+on:
+  issues:
+    types: [opened]
+  schedule:
+    - cron: "37 9 * * *"
+  workflow_dispatch:
+    inputs:
+      names:
+        description: "Idea names (comma or space separated)"
+        required: false
+        default: ""
+      auto:
+        description: "Also re-run this many of the best ideas without charts"
+        required: false
+        default: "0"
+permissions:
+  contents: write
+  issues: write
+  actions: write
+concurrency:
+  group: replay
+  cancel-in-progress: false
+jobs:
+  replay:
+    if: >-
+      github.event_name != 'issues' ||
+      (startsWith(github.event.issue.title, '[backtest]') && github.event.issue.user.login == github.repository_owner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+      NAMES_TEXT: ${{ github.event_name == 'issues' && github.event.issue.title || inputs.names }}
+      AUTO: ${{ github.event_name == 'schedule' && '300' || github.event_name == 'workflow_dispatch' && inputs.auto || '0' }}
+      DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: main }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/cache/restore@v5
+        with:
+          path: data/cache
+          key: bars-${{ github.run_id }}
+          restore-keys: bars-
+      - run: pip install -r requirements.txt
+      - name: Re-run the backtests
+        id: run
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          PYTHONUNBUFFERED: "1"
+        run: |
+          set +e
+          python -m autotrader replay --env NAMES_TEXT --auto "${AUTO:-0}" > out.json
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat out.json
+          exit 0
+      - name: Save them
+        id: push
+        if: steps.run.outputs.code == '0'
+        run: |
+          git config user.name "autotrader-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/replays
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -q -m "replay: re-run backtests for the dashboard [skip ci]"
+          # only this workflow writes state/replays/, so a rebase onto the newest main never conflicts
+          for i in 1 2 3 4 5 6; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && { echo "pushed=1" >> "$GITHUB_OUTPUT"; break; }
+            sleep $((i * 10))
+          done
+          gh workflow run dashboard.yml --ref main -R "${{ github.repository }}"
+      - name: Answer on the issue
+        if: always() && env.ISSUE != ''
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          CODE: ${{ steps.run.outputs.code }}
+        run: |
+          python - <<'PY' > body.md
+          import json, os
+          try:
+              out = json.load(open("out.json"))
+          except Exception:
+              out = {}
+          url, run = os.environ.get("DASHBOARD_URL", ""), os.environ["RUN_URL"]
+          done, missing, failed = out.get("done", []), out.get("missing", []), out.get("failed", {})
+          lines = []
+          if done:
+              links = ", ".join(f"[{n}]({url}/#strategy={n})" if url else f"**{n}**" for n in done)
+              lines.append(f"Re-ran the full backtest for {links}. The charts show up on the dashboard in a few minutes, once it republishes.")
+          if missing:
+              lines.append("Couldn't find the recipe for: " + ", ".join(f"`{n}`" for n in missing) + ".")
+          if failed:
+              lines.append("The backtest broke for: " + "; ".join(f"`{n}` ({e})" for n, e in failed.items()) + ".")
+          if not lines:
+              lines.append("This run didn't finish.")
+          lines.append(f"([run]({run}))")
+          print("\n\n".join(lines) + "\n\n---\n_Posted by the Auto Trader workflow_")
+          PY
+          gh issue comment "$ISSUE" -R "${{ github.repository }}" --body-file body.md
+          gh issue close "$ISSUE" -R "${{ github.repository }}"

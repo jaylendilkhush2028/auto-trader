@@ -56,6 +56,11 @@ def main(argv=None):
     ob = sub.add_parser("obsidian", help="write every test result as an Obsidian vault (linked notes + graph)")
     ob.add_argument("--vault", default=None, help="vault folder (default dist/obsidian/Auto Trader Brain)")
     ob.add_argument("--zip", default=None, help="also zip the vault to this file")
+    rp = sub.add_parser("replay", help="re-run full backtests of ideas whose charts weren't kept (display only)")
+    rp.add_argument("--names", default="", help="names, comma or space separated (or an issue title '[backtest] a, b')")
+    rp.add_argument("--env", help="name of an environment variable holding the names (issue title + body)")
+    rp.add_argument("--auto", type=int, default=0, help="also re-run up to this many of the best ideas without charts")
+    rp.add_argument("--minutes", type=float, default=None, help="time budget (requested names always run)")
     sr = sub.add_parser("sprint", help="2-hour research sprints: report the last one, queue the next")
     sr.add_argument("action", choices=["run", "plan", "report", "pick", "status"])
     sr.add_argument("--new-category", default=None, help="the invented category (sprint_families.NEW_CATEGORIES)")
@@ -239,6 +244,12 @@ def main(argv=None):
         from .ml import generator
         print(json.dumps(generator.run(budget_minutes=a.budget_minutes, max_designs=a.max_designs,
                                        max_new=a.max_new, seed=a.seed), indent=1))
+    elif a.cmd == "replay":
+        import os
+        from . import replay
+        text = a.names + "\n" + (os.environ.get(a.env, "") if a.env else "")
+        out = replay.run(replay.parse_names(text), auto=a.auto, minutes=a.minutes)
+        print(json.dumps(out, indent=1))
     elif a.cmd == "custom-add":
         import os
         import sys

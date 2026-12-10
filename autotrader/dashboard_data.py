@@ -251,6 +251,11 @@ def write_details(folder, index: dict | None = None) -> int:
         for name, x in _FULL.items():
             (d / detail_filename(name)).write_text(json.dumps(x, separators=(",", ":"), default=str))
         return len(_FULL)
+    from . import replay
+    rp = replay.load_all()   # a live record whose result file was pruned: use its re-run charts if there is one
+    for name, x in _FULL.items():
+        if name in rp and not (x.get("equity") or {}).get("values"):
+            replay.merge(x, rp[name])
     shards = shard_of(index["rows"])
     si, ni = INDEX_COLS.index("shard"), INDEX_COLS.index("name")
     groups: dict[str, dict] = {}
