@@ -1302,3 +1302,74 @@ NEW_CATEGORIES["oil_shock_underreaction"] = {
               "'New Evidence on Oil Price and Firm Returns' (JBF 2011)",
     "url": "https://doi.org/10.1016/j.jfineco.2007.07.008"}
 SAMPLERS["oil_shock_regime"] = _sample_oil_shock_regime
+
+
+# ---------------------------------------------------------------- sprint 18 (2026-12-10): flight-to-safety episodes
+
+FTS_STOCKS = ["SPY", "QQQ", "IWM"]                     # the market whose sell-off is watched
+FTS_HAVENS = ["TLT", "IEF", "GLD"]                     # the haven investors flee to
+FTS_RISK_ON = ["SPY", "QQQ", "IWM", "EFA", "XLK", "SSO", "QLD"]
+FTS_RISK_OFF = ["IEF", "SHY", "TLT", "GLD", "XLP", "cash"]
+
+
+def fts_count(stock: pd.Series, haven: pd.Series, z: float, vol: int, n: int) -> pd.Series:
+    """Number of flight-to-safety days in the last n days, known at today's close. A flight-to-safety day is one
+    where the stock market fell by more than z of its own daily volatility AND the haven rose by more than z of
+    its own volatility (volatility = standard deviation of the previous `vol` days, so today's move is not in
+    it). NaN until enough history exists."""
+    z, vol, n = float(z), int(vol), int(n)
+    rs, rh = stock.pct_change(), haven.pct_change()
+    ss = rs.rolling(vol, min_periods=vol).std().shift(1)
+    sh = rh.rolling(vol, min_periods=vol).std().shift(1)
+    day = ((rs < -z * ss) & (rh > z * sh)).astype(float).where(ss.notna() & sh.notna())
+    return day.rolling(n, min_periods=n).sum()
+
+
+@family
+def flight_to_safety_regime(d, stock="SPY", haven="TLT", risk_on="SPY", risk_off="IEF", z=1.0, vol=63, n=21, k=2,
+                            trend=0, freq="D"):
+    """Baele, Bekaert, Inghelbrecht & Wei: flight-to-safety episodes (stocks fall sharply on the same day the haven
+    rallies sharply) cluster and mark stress that keeps hurting stocks for weeks. Hold `risk_on` unless the last
+    n days had at least k flight-to-safety days (stock down more than z daily sigmas and haven up more than z
+    sigmas); then hold `risk_off` ("cash" = flat). trend > 0: stay in risk_on anyway while it is at or above its
+    trend-day average."""
+    cnt = fts_count(d.close[stock], d.close[haven], z, vol, n)
+    ok = cnt.notna()
+    on = (cnt < int(k)).astype(float)
+    c = d.close[risk_on]
+    if trend:
+        on = on.where(~(c >= _sma(c, int(trend))), 1.0)
+    on = on.where(ok, 0.0).fillna(0.0)
+    w = pd.DataFrame(0.0, index=d.close.index, columns=d.close.columns)
+    w[risk_on] = on.values
+    if risk_off != "cash" and risk_off in w.columns and risk_off != risk_on:
+        w[risk_off] = np.where(ok, 1.0 - on.values, 0.0)
+    return _rebalance(w, freq) if freq != "D" else w
+
+
+def _sample_flight_to_safety_regime(rng: random.Random) -> dict:
+    stock, haven = rng.choice(FTS_STOCKS), rng.choice(FTS_HAVENS)
+    on = rng.choice(FTS_RISK_ON)
+    off = rng.choice([x for x in FTS_RISK_OFF if x != on])
+    params = {"stock": stock, "haven": haven, "risk_on": on, "risk_off": off,
+              "z": rng.choice([0.5, 0.75, 1.0, 1.25, 1.5, 2.0]), "vol": rng.choice([21, 63, 126, 252]),
+              "n": rng.choice([5, 10, 21, 42, 63]), "k": rng.choice([1, 2, 3, 4, 6]),
+              "trend": rng.choice([0, 0, 100, 200]), "freq": rng.choice(["D", "D", "W", "M"])}
+    overlays = ["vol_target"] if rng.random() < 0.2 else []
+    return _idea("flight_to_safety_regime", sorted({stock, haven}), on, off, params, overlays)
+
+
+NEW_CATEGORIES["flight_to_safety_episodes"] = {
+    "families": ["flight_to_safety_regime"], "sprint": 18, "added": "2026-12-10",
+    "summary": "Count 'flight to safety' days: stocks (SPY, QQQ or IWM) fall sharply on the same day Treasuries "
+               "or gold rally sharply. After a cluster of them in the last 1 week to 3 months, step out of "
+               "stocks, tech, small caps, developed markets or 2x ETFs into Treasuries, gold, staples or cash; "
+               "go back once the cluster fades.",
+    "why": "a flight to safety is investors dumping risk all at once, which happens only in real stress; the "
+           "episodes cluster, come with jumps in volatility and drops in sentiment, and stocks keep doing "
+           "worse than bonds while they last, so a joint stock-down/haven-up count is a sharper stress gauge "
+           "than price trend or volatility alone",
+    "source": "Baele, Bekaert, Inghelbrecht & Wei, 'Flights to Safety' (RFS 2020); Baur & Lucey, 'Is Gold a "
+              "Hedge or a Safe Haven?' (Financial Review 2010)",
+    "url": "https://www.nber.org/papers/w19095"}
+SAMPLERS["flight_to_safety_regime"] = _sample_flight_to_safety_regime
