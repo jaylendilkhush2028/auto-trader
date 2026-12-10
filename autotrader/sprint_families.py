@@ -1231,3 +1231,74 @@ NEW_CATEGORIES["monetary_policy_stance"] = {
               "(NY Fed 1996)",
     "url": "https://doi.org/10.1016/0304-405X(95)00862-9"}
 SAMPLERS["policy_stance_regime"] = _sample_policy_stance_regime
+
+
+# ---------------------------------------------------------------- sprint 17 (2026-12-10): oil shock underreaction
+
+OIL_RISK_ON = ["SPY", "QQQ", "IWM", "XLY", "XLI", "EFA", "SSO", "QLD"]   # oil consumers / broad equity
+OIL_RISK_OFF = ["IEF", "SHY", "GLD", "XLP", "XLU", "cash"]
+
+
+def oil_shock(c: pd.Series, n: int, skip: int, signal: str, lookback: int) -> pd.Series:
+    """The oil-price shock known at today's close (higher = oil rose more): the log change of `c` over the n days
+    ending `skip` days ago ('ret'), or that change's percentile rank within the last `lookback` days ('pct').
+    Uses closes up to today only."""
+    n, skip, lookback = int(n), int(skip), int(lookback)
+    lc = np.log(c.where(c > 0))
+    chg = lc.shift(skip) - lc.shift(skip + n)
+    if signal == "pct":
+        return chg.rolling(lookback, min_periods=lookback).rank(pct=True)
+    return chg
+
+
+@family
+def oil_shock_regime(d, oil="USO", risk_on="SPY", risk_off="IEF", n=21, skip=0, signal="pct", thr=0.2,
+                     lookback=504, scale=False, trend=0, freq="M"):
+    """Driesprong, Jacobsen & Maat: investors underreact to oil-price news, so a rise in oil predicts LOWER stock
+    returns over the following weeks and a fall predicts higher ones. Hold `risk_on` unless the oil shock
+    (n-day change of `oil`, ending `skip` days ago) is unusually large: change above thr ('ret') or its
+    percentile above 0.5 + thr ('pct'); then hold `risk_off` ("cash" = flat). scale=True (pct only): weight on
+    risk_on = 1 - percentile. trend > 0: stay in risk_on anyway while it is at or above its trend-day average."""
+    p = oil_shock(d.close[oil], n, skip, signal, lookback)
+    ok = p.notna()
+    if signal == "pct" and scale:
+        on = (1.0 - p).clip(0, 1)
+    else:
+        line = 0.5 + float(thr) if signal == "pct" else float(thr)
+        on = (p <= line).astype(float)
+    c = d.close[risk_on]
+    if trend:
+        on = on.where(~(c >= _sma(c, int(trend))), 1.0)
+    on = on.where(ok, 0.0).fillna(0.0)
+    w = pd.DataFrame(0.0, index=d.close.index, columns=d.close.columns)
+    w[risk_on] = on.values
+    if risk_off != "cash" and risk_off in w.columns and risk_off != risk_on:
+        w[risk_off] = np.where(ok, 1.0 - on.values, 0.0)
+    return _rebalance(w, freq) if freq != "D" else w
+
+
+def _sample_oil_shock_regime(rng: random.Random) -> dict:
+    on, off = rng.choice(OIL_RISK_ON), rng.choice(OIL_RISK_OFF)
+    signal = rng.choice(["pct", "pct", "ret"])
+    thr = (rng.choice([0.0, 0.1, 0.2, 0.3, 0.4]) if signal == "pct"
+           else rng.choice([0.0, 0.02, 0.05, 0.1, 0.15, 0.2]))
+    params = {"oil": "USO", "risk_on": on, "risk_off": off, "n": rng.choice([5, 10, 21, 42, 63, 126]),
+              "skip": rng.choice([0, 0, 5, 10, 21]), "signal": signal, "thr": thr,
+              "lookback": rng.choice([252, 504, 756]), "scale": signal == "pct" and rng.random() < 0.3,
+              "trend": rng.choice([0, 0, 100, 200]), "freq": rng.choice(["D", "W", "M", "M"])}
+    overlays = ["vol_target"] if rng.random() < 0.2 else []
+    return _idea("oil_shock_regime", ["USO"], on, off, params, overlays)
+
+
+NEW_CATEGORIES["oil_shock_underreaction"] = {
+    "families": ["oil_shock_regime"], "sprint": 17, "added": "2026-12-10",
+    "summary": "Watch the oil price (USO): after an unusually large rise over the last 1 week to 6 months, step "
+               "out of US stocks, tech, small caps, discretionary, industrials, developed markets or 2x ETFs "
+               "into Treasuries, gold, staples, utilities or cash; hold them again once oil calms or falls.",
+    "why": "oil is a cost for most of the economy, but investors are slow to work out what an oil move means for "
+           "earnings, so stock markets react to oil news with a lag of weeks: rising oil predicts lower and "
+           "falling oil higher stock returns, in the US and in most of 48 countries, out of sample",
+    "source": "Driesprong, Jacobsen & Maat, 'Striking Oil: Another Puzzle?' (JFE 2008); Narayan & Sharma, "
+              "'New Evidence on Oil Price and Firm Returns' (JBF 2011)",
+    "url": "https://doi.org/10.1016/j.jfineco.2007.07.008"}
+SAMPLERS["oil_shock_regime"] = _sample_oil_shock_regime
