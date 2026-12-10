@@ -129,6 +129,34 @@ def intraday_target(strategy: Strategy, data: MarketData) -> pd.DataFrame:
     return w
 
 
+def looks_ahead(strategy: Strategy, data: MarketData, sessions: int = 60) -> bool:
+    """True if the strategy's weights change when later bars are hidden, i.e. a weight decided at a bar's close
+    used bars that came after it. Checked on the last `sessions` sessions with the data cut at three times of
+    the day (morning, midday, afternoon), so a rule that only peeks within the session is caught too.
+    2026-12-10: a stretched momentum_last hold window (backtested 2026-12-09 before its fix) traded the morning
+    in the direction of the noon move and showed Sharpe 5.9 / 517% a year; this check now rejects that kind
+    of bug in any intraday rule, whatever generated it."""
+    if strategy.symbols:
+        data = data.subset(strategy.symbols)
+    idx = data.close.index
+    days = pd.Index(session_dates(idx)).unique()
+    if len(days) < 3:
+        return False
+    keep = session_dates(idx) >= days[-min(sessions, len(days))]
+    sub = MarketData(*(getattr(data, f).loc[keep] for f in ("open", "high", "low", "close", "volume")))
+    sidx = sub.close.index
+    full = intraday_target(strategy, sub)
+    day_pos = np.flatnonzero(session_dates(sidx) == days[-2])   # a full session, with one after it
+    for frac in (0.25, 0.5, 0.75):
+        cut = sidx[day_pos[int(len(day_pos) * frac)]]
+        part = intraday_target(strategy, MarketData(*(getattr(sub, f).loc[:cut]
+                                                      for f in ("open", "high", "low", "close", "volume"))))
+        a, b = full.loc[:cut].iloc[:-1], part.reindex(columns=full.columns).iloc[:-1]
+        if a.shape != b.shape or not np.allclose(a.values, b.values, equal_nan=True, atol=1e-9):
+            return True
+    return False
+
+
 def cost_bps(symbol: str, mult: float = 1.0) -> float:
     """One-way cost of a fill in basis points of traded value."""
     c = cfg().get("costs", {})
@@ -206,6 +234,7 @@ def run(strategy: Strategy, data: MarketData | None = None) -> BacktestResult:
         "annual_cost_drag": float(sim["costs"].groupby(key).sum().mean() * TRADING_DAYS),
         "trades_per_day": float(len(trades) / max(len(daily), 1)),
         "data_from": str(net.index[0].date()) if len(net) else None,
+        "looks_ahead": bool(looks_ahead(strategy, data)),
     })
     return BacktestResult(daily, held_daily, trades, turnover_daily, stats)
 

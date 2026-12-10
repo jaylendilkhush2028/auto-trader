@@ -132,8 +132,9 @@ def run(pipe: dict) -> dict:
 
 
 def read(name: str) -> dict | None:
-    """Look up one archived idea (entry, record, slim result) by name."""
-    for r in index_rows():
+    """Look up one archived idea (entry, record, slim result) by name. An idea archived twice (re-tested after a
+    bug fix, autotrader/retest.py) returns its newest copy."""
+    for r in reversed(index_rows()):
         if len(r) > 3 and r[1] == name:
             with gzip.open(ARCHIVE_DIR / r[3], "rt", encoding="utf-8") as fh:
                 for line in fh:

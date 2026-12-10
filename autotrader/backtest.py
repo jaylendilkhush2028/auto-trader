@@ -80,6 +80,8 @@ def evaluate(result: BacktestResult) -> tuple[bool, list[str]]:
         reasons.append(f"max drawdown {-s['max_drawdown']:.1%} > {p['max_drawdown']:.0%}")
     if s["trades"] < p["min_trades"]:
         reasons.append(f"{s['trades']} trades < {p['min_trades']}")
+    if s.get("looks_ahead"):   # intraday engine check (intraday.looks_ahead): numbers can't be trusted
+        reasons.append("looks ahead: its trades use prices from later in the day than the trade (numbers invalid)")
     return (not reasons), reasons
 
 

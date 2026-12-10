@@ -63,6 +63,14 @@ market data, whole-share fills + costs, no broker orders unless `forward_test.re
   (rule + sampler + `NEW_CATEGORIES` in `autotrader/sprint_families.py`) whose ideas wait an hour (`hold_until`)
   and then fill 10% of every laptop / pipeline batch until `share_until`. Log: `research/sprints/sprints.jsonl`.
 
+## Look-ahead guard + re-tests after bug fixes (2026-12-10)
+- `intraday.looks_ahead()` runs inside every intraday backtest: weights on the last 60 sessions must not change when
+  the data is cut at three times of day. A rule that fails is rejected ("looks ahead"). Background: auto46905
+  (momentum_last, first 180 / hold 480) showed Sharpe 5.9 / 517%/yr because a hold window longer than the rest of
+  the day traded the morning on the noon signal; the old code makes Sharpe ~7 on random prices.
+- `autotrader/retest.py`: when a bug that produced bad numbers is fixed, add it to `FIXES`; the next pipeline run
+  puts every affected idea (live or archived) back at the front of the queue once (`pipeline.json["retests"]`).
+
 ## Strategy backlog (500-idea queue)
 - `research/backlog.jsonl` is a queue of ideas: one published rule (`family` in `autotrader/families.py`)
   applied to one set of ETFs with the source's own settings, plus optional overlays. Built by
