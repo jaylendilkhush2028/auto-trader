@@ -168,11 +168,12 @@ def test_plan_queues_new_unique_ideas_and_reports(tmp_path, monkeypatch):
     # the live backlog shrinks as the archive moves rejects out, so this depends on the data)
     nxt = {p["category"] for p in sprint.pick(backlog.load(), [], history=sprint.load_log())}
     stats = sprint.category_stats(backlog.load(), [])
-    others = [k for k, v in stats.items() if k not in {"blend", "other"} | set(rec["categories"]) and v["tested"] >= 20]
+    usable = [k for k, v in stats.items() if k not in {"blend", "other"} and v["tested"] >= 20]
+    others = [k for k in usable if k not in rec["categories"]]
     if len(others) >= sprint.cfg()["categories"]:
         assert not nxt & set(rec["categories"])
-    else:
-        assert len(nxt) == sprint.cfg()["categories"]
+    else:   # fallback: as many as there are usable categories, up to the configured count
+        assert len(nxt) == min(sprint.cfg()["categories"], len(usable))
 
 
 def test_plan_replaces_a_category_with_nothing_left_to_vary(tmp_path, monkeypatch):
