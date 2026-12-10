@@ -1063,3 +1063,82 @@ NEW_CATEGORIES["global_dollar_cycle"] = {
               "(JFE 2014)",
     "url": "https://doi.org/10.1093/restud/rdu042"}
 SAMPLERS["dollar_cycle_regime"] = _sample_dollar_cycle_regime
+
+
+# ---------------------------------------------------------------- sprint 15 (2026-12-10): inflation surge rotation
+
+INFLATION_HEDGES = ["DBC", "GLD", "TIP", "XLE", "XLB", "SHY", "cash"]   # held while inflation is surging
+INFLATION_GROWTH = ["SPY", "QQQ", "IWM", "XLK", "XLY", "SSO", "QLD"]    # held while it is calm
+
+
+def inflation_pressure(close: pd.DataFrame, gauge: str, n: int, signal: str, lookback: int) -> pd.Series:
+    """How fast inflation expectations are rising, from closes up to today only.
+    gauge 'breakeven': n-day change of log(TIP / IEF) (inflation-protected minus nominal Treasuries of similar
+    duration = the market's breakeven inflation); 'commodities': n-day log return of DBC; 'both': the average of
+    the two (each in percentile form when signal is 'pct'). signal 'ret' returns the raw change, 'pct' its rank
+    within the last `lookback` days (0-1)."""
+    n, lookback = int(n), int(lookback)
+    lc = np.log(close.where(close > 0))
+    parts = []
+    if gauge in ("breakeven", "both"):
+        be = lc["TIP"] - lc["IEF"]
+        parts.append(be - be.shift(n))
+    if gauge in ("commodities", "both"):
+        parts.append(lc["DBC"] - lc["DBC"].shift(n))
+    if signal == "pct":
+        parts = [p.rolling(lookback, min_periods=lookback).rank(pct=True) for p in parts]
+    out = parts[0]
+    for p in parts[1:]:
+        out = (out + p) / 2.0
+    return out
+
+
+@family
+def inflation_surge_regime(d, gauge="both", growth="SPY", hedge="DBC", n=63, signal="pct", thr=0.2,
+                           lookback=504, trend=0, freq="D"):
+    """Inflation surges are bad for stocks and nominal bonds but good for commodities, energy, materials, gold
+    and TIPS. Measure inflation pressure with `gauge` (breakeven TIP/IEF, commodities DBC, or both). Hold
+    `growth` while pressure is normal and switch to `hedge` ("cash" = flat) while it is surging: n-day change
+    above thr ('ret') or its percentile above 0.5 + thr ('pct'). trend > 0: stay in growth anyway while growth
+    is at or above its trend-day average (only rotate when stocks are also weakening)."""
+    p = inflation_pressure(d.close, gauge, n, signal, lookback)
+    ok = p.notna()
+    line = 0.5 + float(thr) if signal == "pct" else float(thr)
+    surge = (p > line).astype(float)
+    c = d.close[growth]
+    if trend:
+        surge = surge.where(~(c >= _sma(c, int(trend))), 0.0)
+    on = (1.0 - surge).where(ok, 0.0).fillna(0.0)
+    w = pd.DataFrame(0.0, index=d.close.index, columns=d.close.columns)
+    w[growth] = on.values
+    if hedge != "cash" and hedge in w.columns and hedge != growth:
+        w[hedge] = np.where(ok, 1.0 - on.values, 0.0)
+    return _rebalance(w, freq) if freq != "D" else w
+
+
+def _sample_inflation_surge_regime(rng: random.Random) -> dict:
+    growth, hedge = rng.choice(INFLATION_GROWTH), rng.choice(INFLATION_HEDGES)
+    gauge = rng.choice(["breakeven", "commodities", "both", "both"])
+    signal = rng.choice(["pct", "pct", "ret"])
+    thr = rng.choice([0.0, 0.1, 0.2, 0.3, 0.4]) if signal == "pct" else rng.choice([0.0, 0.01, 0.02, 0.04, 0.06])
+    params = {"gauge": gauge, "growth": growth, "hedge": hedge, "n": rng.choice([21, 42, 63, 126, 189, 252]),
+              "signal": signal, "thr": thr, "lookback": rng.choice([252, 504, 756]),
+              "trend": rng.choice([0, 0, 100, 200]), "freq": rng.choice(["D", "D", "W", "M"])}
+    members = (["TIP", "IEF"] if gauge != "commodities" else []) + (["DBC"] if gauge != "breakeven" else [])
+    overlays = ["vol_target"] if rng.random() < 0.2 else []
+    return _idea("inflation_surge_regime", members, growth, hedge, params, overlays)
+
+
+NEW_CATEGORIES["inflation_surge_rotation"] = {
+    "families": ["inflation_surge_regime"], "sprint": 15, "added": "2026-12-10",
+    "summary": "Watch how fast inflation expectations rise (TIPS vs Treasuries breakeven, commodity prices, or "
+               "both): hold US stocks while inflation is calm and rotate to commodities, energy, materials, gold, "
+               "TIPS, short bonds or cash while it is surging.",
+    "why": "rising inflation pushes up discount rates and squeezes margins, so stocks and nominal bonds do badly "
+           "in inflation surges while real assets do well; across 8 US inflation regimes since 1926 equities "
+           "averaged about -7% real a year and commodities about +20%, and market-implied breakevens catch "
+           "these regimes early",
+    "source": "Neville, Draaisma, Funnell, Harvey & Van Hemert, 'The Best Strategies for Inflationary Times' "
+              "(SSRN 2021); Fama & Schwert, 'Asset Returns and Inflation' (JFE 1977)",
+    "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3813202"}
+SAMPLERS["inflation_surge_regime"] = _sample_inflation_surge_regime
