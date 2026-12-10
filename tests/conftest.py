@@ -47,4 +47,10 @@ def wide_market():
         syms |= set(s.symbols)
     for e in backlog.load():
         syms |= set(e["symbols"])
+    import random
+    from autotrader import sprint_families
+    rng = random.Random(0)
+    for sampler in sprint_families.SAMPLERS.values():   # a new sprint category's ETFs before any idea is queued
+        for _ in range(20):
+            syms |= set(sampler(rng)["symbols"])
     return MarketData.from_bars(synthetic(sorted(syms)))

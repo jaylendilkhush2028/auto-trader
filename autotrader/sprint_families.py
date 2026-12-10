@@ -904,3 +904,84 @@ NEW_CATEGORIES["macro_momentum"] = {
               "lead stock markets?' (JFE 2007)",
     "url": "https://www.aqr.com/Insights/Research/White-Papers/A-Half-Century-of-Macro-Momentum"}
 SAMPLERS["macro_momentum_regime"] = _sample_macro_momentum_regime
+
+
+# ---------------------------------------------------------------- sprint 13 (2026-12-10): Dow Theory confirmation
+
+def dow_state(c: pd.Series, n: int) -> pd.Series:
+    """+1 after the last n-day closing high, -1 after the last n-day closing low (Hamilton's primary trend of
+    one average); NaN until the first of either. Uses closes up to and including today only."""
+    n = int(n)
+    hi = c >= c.rolling(n, min_periods=n).max()
+    lo = c <= c.rolling(n, min_periods=n).min()
+    ev = pd.Series(np.nan, index=c.index)
+    ev[hi] = 1.0
+    ev[lo & ~hi] = -1.0
+    return ev.ffill()
+
+
+@family
+def dow_theory_regime(d, industrials="DIA", transports="IYT", risk_on="SPY", risk_off="IEF", n=63,
+                      mode="confirm", ma=200, trend=0, freq="D"):
+    """Dow Theory: a market trend is real only when the industrials and the transports agree.
+    Each average's primary trend is its last n-day closing extreme (+1 after a new high, -1 after a new low).
+    mode "confirm":  bull market once both averages are at +1, bear once both are at -1, otherwise the last
+                     confirmed trend carries on (Hamilton: a trend lasts until it is reversed by both averages).
+    mode "either":   step out as soon as either average's trend is -1 (non-confirmation counts as a warning).
+    mode "relative": hold risk_on while transports beat industrials (ratio above its ma-day average) or both
+                     are above their own ma-day averages (goods are moving: the economy is shipping).
+    trend > 0: only step out while risk_on is below its trend-day average."""
+    ci, ct = d.close[industrials], d.close[transports]
+    if mode == "relative":
+        ma = int(ma)
+        ratio = np.log(ct) - np.log(ci)
+        rma = ratio.rolling(ma, min_periods=ma).mean()
+        ai, at = _sma(ci, ma), _sma(ct, ma)
+        ok = rma.notna() & ai.notna() & at.notna()
+        on = ((ratio > rma) | ((ci > ai) & (ct > at))).astype(float)
+    else:
+        si, st = dow_state(ci, n), dow_state(ct, n)
+        ok = si.notna() & st.notna()
+        if mode == "either":
+            on = ((si > 0) & (st > 0)).astype(float)
+        else:
+            regime = pd.Series(np.nan, index=ci.index)
+            regime[(si > 0) & (st > 0)] = 1.0
+            regime[(si < 0) & (st < 0)] = 0.0
+            on = regime.ffill()
+            ok &= on.notna()
+            on = on.fillna(0.0)
+    c = d.close[risk_on]
+    if trend:
+        on = on.where(~(c >= _sma(c, int(trend))), 1.0)
+    on = on.where(ok, 0.0).fillna(0.0)
+    w = pd.DataFrame(0.0, index=d.close.index, columns=d.close.columns)
+    w[risk_on] = on.values
+    if risk_off != "cash" and risk_off in w.columns:
+        w[risk_off] = np.where(ok, 1.0 - on.values, 0.0)
+    return _rebalance(w, freq) if freq != "D" else w
+
+
+def _sample_dow_theory_regime(rng: random.Random) -> dict:
+    on, off = rng.choice(RISK_ON), rng.choice(RISK_OFF)
+    ind = rng.choice(["DIA", "DIA", "SPY", "XLI"])
+    params = {"industrials": ind, "transports": "IYT", "risk_on": on, "risk_off": off,
+              "n": rng.choice([20, 42, 63, 100, 126, 189, 252]), "mode": rng.choice(["confirm", "confirm", "either", "relative"]),
+              "ma": rng.choice([50, 100, 150, 200]), "trend": rng.choice([0, 0, 100, 200]),
+              "freq": rng.choice(["D", "D", "W", "M"])}
+    overlays = ["vol_target"] if rng.random() < 0.2 else []
+    return _idea("dow_theory_regime", [ind, "IYT"], on, off, params, overlays)
+
+
+NEW_CATEGORIES["dow_theory_confirmation"] = {
+    "families": ["dow_theory_regime"], "sprint": 13, "added": "2026-12-10",
+    "summary": "Dow Theory: trust a market trend only when the industrials (DIA) and the transports (IYT) both "
+               "confirm it with new highs or new lows; hold stocks in a confirmed bull market and step to bonds "
+               "or cash once both averages confirm a bear market (or when they disagree, in the stricter mode).",
+    "why": "factories make goods and transport companies ship them, so a rally the transports refuse to confirm "
+           "lacks real economic demand; Hamilton's Dow Theory calls beat buy-and-hold on a risk-adjusted basis "
+           "over 1902-1929 when re-tested with modern methods",
+    "source": "Brown, Goetzmann & Kumar, 'The Dow Theory: William Peter Hamilton's Track Record Reconsidered' "
+              "(Journal of Finance 1998); Hamilton, 'The Stock Market Barometer' (1922)",
+    "url": "https://doi.org/10.1111/0022-1082.00049"}
+SAMPLERS["dow_theory_regime"] = _sample_dow_theory_regime
