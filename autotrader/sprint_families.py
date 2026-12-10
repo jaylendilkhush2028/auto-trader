@@ -985,3 +985,81 @@ NEW_CATEGORIES["dow_theory_confirmation"] = {
               "(Journal of Finance 1998); Hamilton, 'The Stock Market Barometer' (1922)",
     "url": "https://doi.org/10.1111/0022-1082.00049"}
 SAMPLERS["dow_theory_regime"] = _sample_dow_theory_regime
+
+
+# ---------------------------------------------------------------- sprint 14 (2026-12-10): global dollar cycle
+
+DOLLAR_GLOBAL = ["EEM", "EFA", "VWO", "GLD", "DBC", "IWM"]   # assets that do best while the dollar weakens
+DOLLAR_HOME = ["SPY", "QQQ", "IEF", "SHY", "cash"]            # where to wait while the dollar strengthens
+
+
+def dollar_pressure(c: pd.Series, n: int, mode: str, ma: int, lookback: int) -> pd.Series:
+    """How hard the dollar is pushing up, from data up to today only. 'ret': n-day log return; 'ma': log
+    distance from its ma-day average; 'pct': rank of the n-day return within the last `lookback` days (0-1)."""
+    lc = np.log(c.where(c > 0))
+    n, ma, lookback = int(n), int(ma), int(lookback)
+    if mode == "ma":
+        return lc - lc.rolling(ma, min_periods=ma).mean()
+    r = lc - lc.shift(n)
+    if mode == "pct":
+        return r.rolling(lookback, min_periods=lookback).rank(pct=True)
+    return r
+
+
+@family
+def dollar_cycle_regime(d, dollar="UUP", risk_on="EEM", risk_off="SPY", n=63, signal="ret", thr=0.0, ma=100,
+                        lookback=504, scale=False, trend=0, freq="D"):
+    """The global dollar cycle: a rising dollar tightens financial conditions worldwide (dollar debt gets
+    dearer, global banks cut lending), which hurts emerging markets, commodities, gold and small caps; a
+    falling dollar loosens them. Measure the dollar (UUP) by `signal` ('ret' n-day return, 'ma' distance from
+    its ma-day average, 'pct' percentile of the n-day return over `lookback` days; pct compares with
+    0.5 + thr). Hold risk_on while the dollar's pressure is at or below thr, else risk_off ("cash" = flat).
+    scale=True (pct only): weight on risk_on = 1 - percentile. trend > 0: only step out while risk_on is below
+    its trend-day average."""
+    p = dollar_pressure(d.close[dollar], n, signal, ma, lookback)
+    ok = p.notna()
+    if signal == "pct" and scale:
+        on = (1.0 - p).clip(0, 1)
+    else:
+        line = 0.5 + float(thr) if signal == "pct" else float(thr)
+        on = (p <= line).astype(float)
+    c = d.close[risk_on]
+    if trend:
+        on = on.where(~(c >= _sma(c, int(trend))), 1.0)
+    on = on.where(ok, 0.0).fillna(0.0)
+    w = pd.DataFrame(0.0, index=d.close.index, columns=d.close.columns)
+    w[risk_on] = on.values
+    if risk_off != "cash" and risk_off in w.columns and risk_off != risk_on:
+        w[risk_off] = np.where(ok, 1.0 - on.values, 0.0)
+    return _rebalance(w, freq) if freq != "D" else w
+
+
+def _sample_dollar_cycle_regime(rng: random.Random) -> dict:
+    on = rng.choice(DOLLAR_GLOBAL + DOLLAR_GLOBAL + RISK_ON)
+    off = rng.choice([x for x in DOLLAR_HOME + RISK_OFF if x != on])
+    signal = rng.choice(["ret", "ret", "ma", "pct"])
+    thr = {"ret": [-0.01, 0.0, 0.01, 0.02, 0.03], "ma": [-0.01, 0.0, 0.01, 0.02],
+           "pct": [-0.1, 0.0, 0.1, 0.2, 0.3]}[signal]
+    params = {"dollar": "UUP", "risk_on": on, "risk_off": off, "n": rng.choice([21, 42, 63, 126, 189, 252]),
+              "signal": signal, "thr": rng.choice(thr), "ma": rng.choice([50, 100, 150, 200]),
+              "lookback": rng.choice([252, 504, 756]), "scale": signal == "pct" and rng.random() < 0.4,
+              "trend": rng.choice([0, 0, 100, 200]), "freq": rng.choice(["D", "D", "W", "M"])}
+    overlays = ["vol_target"] if rng.random() < 0.2 else []
+    return _idea("dollar_cycle_regime", ["UUP"], on, off, params, overlays)
+
+
+NEW_CATEGORIES["global_dollar_cycle"] = {
+    "families": ["dollar_cycle_regime"], "sprint": 14, "added": "2026-12-10",
+    "summary": "Follow the US dollar (UUP): hold emerging markets, foreign stocks, gold, commodities, small caps "
+               "or US stocks while the dollar is flat or falling, and wait in US stocks, bonds or cash while it "
+               "climbs hard (by its recent return, its distance from its average, or how unusual the rise is).",
+    "why": "most cross-border borrowing is in dollars, so a rising dollar tightens credit around the world and "
+           "drains risk appetite (the 'global dollar' channel), while the dollar factor carries a risk premium "
+           "that pays off in bad times; dollar swings have been a strong lead on emerging-market and commodity "
+           "returns",
+    "source": "Bruno & Shin, 'Cross-Border Banking and Global Liquidity' (Review of Economic Studies 2015); "
+              "Avdjiev, Du, Koch & Shin, 'The Dollar, Bank Leverage, and Deviations from Covered Interest Parity' "
+              "(AER: Insights 2019); Lustig, Roussanov & Verdelhan, 'Countercyclical Currency Risk Premia' "
+              "(JFE 2014)",
+    "url": "https://doi.org/10.1093/restud/rdu042"}
+SAMPLERS["dollar_cycle_regime"] = _sample_dollar_cycle_regime
