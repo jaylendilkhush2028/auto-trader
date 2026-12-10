@@ -264,3 +264,67 @@ def test_momentum_last_long_hold_cannot_look_ahead():
     trunc = MarketData(*(getattr(data, f).loc[:cut] for f in ("open", "high", "low", "close", "volume")))
     full, part = intraday.intraday_target(s, data), intraday.intraday_target(s, trunc)
     assert np.allclose(full.loc[:cut].iloc[:-1].values, part.iloc[:-1].values)
+
+
+def test_engine_flags_a_rule_that_looks_ahead(monkeypatch):
+    """2026-12-10: the pre-fix momentum_last (hold window opened before its signal existed) made Sharpe ~7 on
+    random prices. The engine's own check must flag such a rule and the backtest must reject it."""
+    import pandas as pd
+    from autotrader import backtest, intraday_rules as ir
+    from autotrader.intraday_rules import IntradayRule
+    from autotrader.strategy import MarketData
+
+    def old_momentum_last(data, p):
+        c = data.close
+        idx, day, tod, step, end = ir._ctx(data)
+        fc = c[end == 570 + p["first_minutes"]]
+        fc.index = fc.index.normalize()
+        first_close = fc[~fc.index.duplicated()].reindex(day).set_axis(idx)
+        sig = np.sign(first_close / intraday.prev_session_close(data) - 1)
+        hold = (end >= 960 - p["hold_minutes"]) & (end < 960)
+        return sig.where(pd.Series(hold, index=idx), 0.0, axis=0).fillna(0.0)
+
+    data = MarketData.from_bars(synthetic_intraday(["SPY"], "5m", start="2024-01-02", end="2024-06-28"))
+    params = {"first_minutes": 180, "hold_minutes": 480, "min_move": 0.0}
+    s = type("S", (IntradayRule,), {"rule": "momentum_last", "symbols": ["SPY"], "timeframe": "5m",
+                                     "params": params})()
+    assert not intraday.looks_ahead(s, data)                      # the fixed rule is clean
+    monkeypatch.setitem(ir.RULES, "momentum_last", old_momentum_last)
+    assert intraday.looks_ahead(s, data)
+    res = intraday.run(s, data)
+    assert res.stats["looks_ahead"] and res.stats["sharpe"] > 3   # the bug's fake edge on random prices
+    ok, reasons = backtest.evaluate(res)
+    assert not ok and any("looks ahead" in r for r in reasons)
+
+
+def test_retest_requeues_ideas_hit_by_a_fixed_bug(tmp_path, monkeypatch):
+    import gzip
+    import json
+    from autotrader import backlog, retest
+    bl = tmp_path / "backlog.jsonl"
+    (tmp_path / "archive").mkdir()
+    old = {"sharpe": 5.9, "tested_at": "2026-12-09T15:17:12Z"}
+    rows = [
+        {"name": "bad", "rule": "momentum_last", "status": "rejected", "params": {"first_minutes": 180, "hold_minutes": 480}, "result": old},
+        {"name": "short_hold", "rule": "momentum_last", "status": "rejected", "params": {"first_minutes": 30, "hold_minutes": 30}, "result": old},
+        {"name": "after_fix", "rule": "momentum_last", "status": "rejected", "params": {"first_minutes": 180, "hold_minutes": 480},
+         "result": {"sharpe": 0.1, "tested_at": "2026-12-09T18:00:00Z"}},
+    ]
+    bl.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    arch = {"name": "arch_bad", "entry": {"name": "arch_bad", "rule": "momentum_last", "status": "rejected",
+                                          "params": {"first_minutes": 45, "hold_minutes": 480}, "result": old}}
+    with gzip.open(tmp_path / "archive" / "20261209T151800Z.jsonl.gz", "wt") as fh:
+        fh.write(json.dumps(arch) + "\n")
+    monkeypatch.setattr(backlog, "FILE", bl, raising=False)
+    monkeypatch.setattr(backlog, "load", lambda: [json.loads(x) for x in bl.read_text().splitlines()])
+    monkeypatch.setattr(backlog, "save", lambda es: bl.write_text("".join(json.dumps(e) + "\n" for e in es)))
+    monkeypatch.setattr(retest, "STATE_DIR", tmp_path)
+    monkeypatch.setattr(retest, "STRATEGY_DIR", tmp_path)
+    pipe = {"strategies": {"bad": {"stage": "rejected"}, "short_hold": {}}}
+    out = retest.run(pipe)
+    assert out["momentum_last_lookahead"]["live"] == 1 and out["momentum_last_lookahead"]["archived"] == 1
+    by = {e["name"]: e for e in backlog.load()}
+    assert by["bad"]["status"] == "queued" and "result" not in by["bad"] and "bad" not in pipe["strategies"]
+    assert by["arch_bad"]["status"] == "queued" and by["arch_bad"]["priority"] == 0
+    assert by["short_hold"]["status"] == "rejected" and by["after_fix"]["status"] == "rejected"
+    assert retest.run(pipe) == {}                                 # once per fix

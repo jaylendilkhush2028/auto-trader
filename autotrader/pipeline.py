@@ -10,7 +10,7 @@ from datetime import date, timedelta
 import numpy as np
 import pandas as pd
 
-from . import archive, autogen, ideaspace, storage, backlog, backtest, evolve, blackday, intraday, ledger, montecarlo, multiple_testing, network, state
+from . import archive, autogen, retest, ideaspace, storage, backlog, backtest, evolve, blackday, intraday, ledger, montecarlo, multiple_testing, network, state
 from .config import settings
 from .data import load_bars
 from .metrics import equity_curve
@@ -105,11 +105,13 @@ def run(retest_all: bool = False) -> dict:
     pipe = state.read(FILE, {"strategies": {}})
     from . import laptop
     from_laptop = laptop.absorb(pipe)  # results pushed by the MacBook tester (state/laptop/)
+    retested = retest.run(pipe)  # ideas whose old numbers came from a since-fixed bug go back to the queue
     queued = backlog.fill()  # top up candidates/ with the next untested backlog ideas
     data = load_market()
     regimes = classify(data.close[cfg["universe"]["benchmark"]])
     summary = {"queued": queued, "tested": [], "promoted": [], "rejected": [], "approved": [], "rundowns": [],
-               "laptop_tested": from_laptop["tested"], "laptop_passes_to_retest": from_laptop["to_retest"]}
+               "laptop_tested": from_laptop["tested"], "laptop_passes_to_retest": from_laptop["to_retest"],
+               **({"retested_after_fix": retested} if retested else {})}
 
     # 1) candidates -> tests -> forward_test / rejected
     fwd = discover("forward_test")
