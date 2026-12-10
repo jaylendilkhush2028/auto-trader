@@ -8,7 +8,7 @@ on:
     - cron: "47 3 * * *"         # overnight run (market closed) so the backlog keeps moving, weekends too
   push:
     branches: [main]
-    paths: ["strategies/candidates/**", "config/**", "autotrader/**", "research/backlog.jsonl"]
+    paths: ["strategies/candidates/**", "config/**", "autotrader/**", "research/backlog.jsonl", "tests/**"]
   workflow_dispatch:
     inputs:
       retest_all:
@@ -80,7 +80,10 @@ jobs:
           git fetch -q origin main && git show origin/main:state/account.json > "$RUNNER_TEMP/account.json" || cp state/account.json "$RUNNER_TEMP/account.json"
           if TRADE_GATE_ACCOUNT="$RUNNER_TEMP/account.json" python3 autotrader/trade_gate.py --due; then gh workflow run trade.yml --ref main -R "${{ github.repository }}"; fi
       - name: Start the next batch right away (continuous cycle)
-        if: success()
+        # also after a failure: GitHub's cron (pipeline + watchdog) is unreliable here, so a red run used to stop
+        # testing and the trading-run backup trigger until someone pushed (2026-12-10: 19:30Z to 21:24Z, and
+        # the day's trading run was missed). The next run starts from the latest main, so a pushed fix is picked up.
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPO_PRIVATE: ${{ github.event.repository.private }}
