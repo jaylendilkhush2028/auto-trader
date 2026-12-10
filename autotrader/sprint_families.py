@@ -817,3 +817,90 @@ NEW_CATEGORIES["overnight_intraday_tug_of_war"] = {
               "Hays' Smart Money Index",
     "url": "https://doi.org/10.1016/j.jfineco.2019.03.011"}
 SAMPLERS["tug_of_war_regime"] = _sample_tug_of_war_regime
+
+
+# ---------------------------------------------------------------- sprint 12 (2026-12-10): macro momentum vote
+
+# each macro gauge: (numerator, denominator or None, +1 if a rising value is good for stocks, -1 if bad)
+MACRO_GAUGES = {
+    "growth": (("XLI", "XLY"), ("XLU", "XLP"), 1),   # cyclicals beating defensives = growth improving
+    "commodities": (("DBC",), None, 1),               # rising raw-material prices = demand picking up
+    "rates": (("IEF",), None, 1),                     # rising Treasury prices = falling yields = easier money
+    "credit": (("HYG",), ("IEF",), 1),                # junk beating Treasuries = lenders willing to take risk
+    "inflation": (("TIP",), ("IEF",), 1),             # breakevens rising out of deflation scares
+    "sentiment": (("SPY",), None, 1),                 # the stock market's own trend
+}
+
+
+def macro_votes(close: pd.DataFrame, gauges, n: int) -> pd.DataFrame:
+    """+1 / -1 per macro gauge: the sign of its n-day change (log of an equal-weight basket, or of a ratio of
+    two baskets), times the gauge's direction. NaN until the gauge has n days of history."""
+    out = {}
+    for g in gauges:
+        num, den, sign = MACRO_GAUGES[g]
+        if not all(s in close.columns for s in num + (den or ())):
+            continue
+        x = np.log(close[list(num)]).mean(axis=1)
+        if den:
+            x = x - np.log(close[list(den)]).mean(axis=1)
+        ch = x - x.shift(int(n))
+        out[g] = np.sign(ch).where(ch.notna()) * sign
+    return pd.DataFrame(out, index=close.index)
+
+
+@family
+def macro_momentum_regime(d, gauges=("growth", "commodities", "rates", "credit", "sentiment"), risk_on="SPY",
+                          risk_off="IEF", n=126, thr=0.0, mode="switch", trend=0, freq="W"):
+    """Time stocks on the trend of the economy rather than of the stock itself: every gauge in `gauges`
+    (cyclicals vs defensives, commodities, bond prices, credit, breakevens, the market) votes +1 or -1 by the
+    sign of its n-day change. score = average vote in [-1, 1].
+    mode "switch": hold risk_on while score > thr, else risk_off ("cash" = flat).
+    mode "scale":  weight on risk_on = (score + 1) / 2, the rest in risk_off.
+    trend > 0: only step out while risk_on is below its trend-day average."""
+    v = macro_votes(d.close, gauges, n)
+    ok = v.notna().all(axis=1) & (v.shape[1] > 0)
+    score = v.mean(axis=1).where(ok)
+    if mode == "scale":
+        on = ((score + 1.0) / 2.0).clip(0, 1)
+    else:
+        on = (score > float(thr)).astype(float)
+    c = d.close[risk_on]
+    if trend:
+        on = on.where(~(c >= _sma(c, int(trend))), 1.0)
+    on = on.where(ok, 0.0).fillna(0.0)
+    w = pd.DataFrame(0.0, index=d.close.index, columns=d.close.columns)
+    w[risk_on] = on.values
+    if risk_off != "cash" and risk_off in w.columns:
+        w[risk_off] = np.where(ok, 1.0 - on.values, 0.0)
+    return _rebalance(w, freq) if freq != "D" else w
+
+
+def _sample_macro_momentum_regime(rng: random.Random) -> dict:
+    on, off = rng.choice(RISK_ON), rng.choice(RISK_OFF)
+    names = list(MACRO_GAUGES)
+    gauges = sorted(rng.sample(names, rng.choice([3, 3, 4, 4, 5, 6])), key=names.index)
+    k = len(gauges)
+    params = {"gauges": gauges, "risk_on": on, "risk_off": off, "n": rng.choice([21, 42, 63, 126, 189, 252]),
+              "thr": rng.choice([round(-2 / k, 4), 0.0, round(1 / k, 4), round(2 / k, 4)]),
+              "mode": rng.choice(["switch", "switch", "scale"]), "trend": rng.choice([0, 0, 100, 200]),
+              "freq": rng.choice(["D", "W", "W", "M"])}
+    overlays = ["vol_target"] if rng.random() < 0.2 else []
+    members = []
+    for g in gauges:
+        num, den, _ = MACRO_GAUGES[g]
+        members += list(num) + list(den or ())
+    return _idea("macro_momentum_regime", members, on, off, params, overlays)
+
+
+NEW_CATEGORIES["macro_momentum"] = {
+    "families": ["macro_momentum_regime"], "sprint": 12, "added": "2026-12-10",
+    "summary": "Let the economy's trends vote: cyclicals vs defensives, commodities, bond prices, credit, inflation "
+               "expectations and the market each say up or down from their last few months; hold stocks while "
+               "most votes are bullish and step to bonds or cash when they turn.",
+    "why": "stock prices react slowly to trends in growth, monetary policy and risk appetite, so the direction "
+           "those macro gauges have been moving predicts asset returns (macro momentum), and a vote across "
+           "several independent gauges is steadier than any single signal",
+    "source": "Brooks, 'A Half Century of Macro Momentum' (AQR 2017); Hong, Torous & Valkanov, 'Do industries "
+              "lead stock markets?' (JFE 2007)",
+    "url": "https://www.aqr.com/Insights/Research/White-Papers/A-Half-Century-of-Macro-Momentum"}
+SAMPLERS["macro_momentum_regime"] = _sample_macro_momentum_regime
