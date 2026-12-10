@@ -34,7 +34,11 @@ jobs:
             config
             research/backlog.jsonl
             state/pipeline.json
+            state/account.json
           sparse-checkout-cone-mode: false
+      - name: Start the daily trading run if it is due (backup for GitHub's unreliable cron)
+        continue-on-error: true
+        run: if python3 autotrader/trade_gate.py --due; then gh workflow run trade.yml --ref main -R "${{ github.repository }}"; fi
       - name: Start the pipeline if nothing is running and testing should continue
         run: |
           busy=$(gh run list -R "${{ github.repository }}" --workflow pipeline.yml --json status \

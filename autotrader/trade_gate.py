@@ -8,6 +8,10 @@ work:
   - only if no earlier run already traded today (state/account.json -> last_run.traded_day).
 Manual runs (workflow_dispatch) always pass. Prints `run=true|false` for $GITHUB_OUTPUT plus a reason.
 
+`--due` is the backup trigger (GitHub's cron on this repo stopped firing on 2026-12-09, so no trading run
+happened that day): the pipeline and the watchdog run it after every run and dispatch trade.yml when it exits
+0, i.e. when a scheduled firing would have gone through right now (weekday, 15:15-15:57 ET, not traded yet).
+
 Run it by path (`python autotrader/trade_gate.py`), so it doesn't need the package's dependencies.
 """
 from __future__ import annotations
@@ -45,6 +49,11 @@ def decide(now_utc: datetime, event: str, last_traded: str | None) -> tuple[bool
 
 
 def main() -> int:
+    if "--due" in sys.argv[1:]:
+        acct = Path(os.environ.get("TRADE_GATE_ACCOUNT") or ACCOUNT)   # the pipeline passes main's latest copy
+        ok, why = decide(datetime.now(tz=ZoneInfo("UTC")), "schedule", traded_day(acct))
+        print(f"trade due: {why}", file=sys.stderr)
+        return 0 if ok else 1
     ok, why = decide(datetime.now(tz=ZoneInfo("UTC")), os.environ.get("GITHUB_EVENT_NAME", "workflow_dispatch"),
                      traded_day())
     print(f"trade gate: {why}", file=sys.stderr)

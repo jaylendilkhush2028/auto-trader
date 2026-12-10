@@ -71,6 +71,14 @@ jobs:
               --title "Obsidian vault (rebuilt every pipeline run)" \
               --notes "Every tested strategy as an Obsidian vault. Unzip and open the folder with Obsidian (Open folder as vault), or run scripts/obsidian_sync.sh on a Mac."
           gh release upload obsidian-brain dist/auto-trader-brain.zip --clobber -R "${{ github.repository }}"
+      - name: Start the daily trading run if it is due (backup for GitHub's unreliable cron)
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch -q origin main && git show origin/main:state/account.json > "$RUNNER_TEMP/account.json" || cp state/account.json "$RUNNER_TEMP/account.json"
+          if TRADE_GATE_ACCOUNT="$RUNNER_TEMP/account.json" python3 autotrader/trade_gate.py --due; then gh workflow run trade.yml --ref main -R "${{ github.repository }}"; fi
       - name: Start the next batch right away (continuous cycle)
         if: success()
         env:

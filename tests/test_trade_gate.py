@@ -45,3 +45,14 @@ def test_pipeline_never_writes_the_ledger():
     from pathlib import Path
     src = (Path(trade_gate.__file__).parent / "pipeline.py").read_text()
     assert "ledger.save(" not in src
+
+
+def test_due_flag_uses_schedule_rules(tmp_path, monkeypatch):
+    import subprocess, sys, json
+    from pathlib import Path
+    acct = tmp_path / "account.json"
+    acct.write_text(json.dumps({"last_run": {}}))
+    gate = Path(__file__).resolve().parents[1] / "autotrader" / "trade_gate.py"
+    r = subprocess.run([sys.executable, str(gate), "--due"], env={"TRADE_GATE_ACCOUNT": str(acct), "PATH": ""},
+                       capture_output=True, text=True)
+    assert r.returncode in (0, 1) and "trade due:" in r.stderr and r.stdout == ""
