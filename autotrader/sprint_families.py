@@ -658,3 +658,90 @@ NEW_CATEGORIES["uncertainty_about_risk"] = {
               "(JFQA 2018, cross-section; applied here to index timing); Huang, Schlag, Shaliastovich & Thimme, 'Volatility-of-volatility risk' (JFQA 2019)",
     "url": "https://ideas.repec.org/a/cup/jfinqa/v53y2018i04p1615-1651_00.html"}
 SAMPLERS["vol_of_vol_regime"] = _sample_vol_of_vol_regime
+
+
+# ---------------------------------------------------------------- sprint 10 (2026-12-10): risk appetite index
+
+APPETITE_SETS = {
+    "broad": ["SPY", "QQQ", "IWM", "EEM", "EFA", "HYG", "LQD", "IEF", "TLT", "SHY", "GLD"],
+    "equity_bond": ["SPY", "QQQ", "IWM", "EEM", "HYG", "IEF", "TLT", "SHY"],
+    "sectors_bonds": SECTORS + ["IEF", "TLT", "SHY"],
+}
+
+
+def risk_appetite(close: pd.DataFrame, ret_n: int, vol_n: int) -> pd.Series:
+    """Kumar & Persaud risk-appetite index: each day, the rank (Spearman) correlation across assets between
+    their return over the last ret_n days and their volatility measured BEFORE that window (vol_n days ending
+    ret_n days ago). Near +1: the riskiest assets are doing best (appetite rising); near -1: money is running
+    to the safest ones. Uses closes up to t only; NaN until every asset has history."""
+    r = close.pct_change()
+    ret = close / close.shift(int(ret_n)) - 1.0
+    vol = r.rolling(int(vol_n), min_periods=int(vol_n)).std().shift(int(ret_n))
+    full = ret.notna().all(axis=1) & vol.notna().all(axis=1)
+    rr, rv = ret.rank(axis=1), vol.rank(axis=1)
+    rr = rr.sub(rr.mean(axis=1), axis=0)
+    rv = rv.sub(rv.mean(axis=1), axis=0)
+    den = np.sqrt((rr ** 2).sum(axis=1) * (rv ** 2).sum(axis=1))
+    rho = (rr * rv).sum(axis=1) / den.where(den > 0)
+    return rho.where(full)
+
+
+@family
+def risk_appetite_regime(d, members=tuple(APPETITE_SETS["broad"]), risk_on="SPY", risk_off="IEF", ret_n=21,
+                         vol_n=63, smooth=5, mode="level", thr=0.0, lookback=504, q=0.3, trend=0, freq="D"):
+    """Time stocks on investors' cross-asset risk appetite (`risk_appetite`, smoothed over `smooth` days).
+    mode "level":    hold risk_on while appetite > thr, else risk_off.
+    mode "quantile": step to risk_off only while appetite is below its own q-quantile over `lookback` days.
+    mode "scale":    weight in risk_on = (appetite + 1) / 2 (0 at full flight-to-safety, 1 at full appetite).
+    trend > 0: only step out (or scale down) while risk_on is below its trend-day average."""
+    mem = [m for m in members if m in d.close.columns]
+    gi = risk_appetite(d.close[mem], int(ret_n), int(vol_n))
+    if int(smooth) > 1:
+        gi = gi.rolling(int(smooth), min_periods=int(smooth)).mean()
+    ok = gi.notna()
+    c = d.close[risk_on]
+    down = (c < _sma(c, int(trend))) if trend else pd.Series(True, index=c.index)
+    if mode == "scale":
+        on = ((gi + 1.0) / 2.0).clip(0, 1)
+        if trend:
+            on = on.where(down, 1.0)
+        on = on.where(ok, 0.0)
+    else:
+        if mode == "quantile":
+            lim = gi.rolling(int(lookback), min_periods=int(lookback) // 2).quantile(float(q))
+            ok &= lim.notna()
+        else:
+            lim = float(thr)
+        out = (gi < lim) & down
+        on = (ok & ~out).astype(float)
+    w = pd.DataFrame(0.0, index=d.close.index, columns=d.close.columns)
+    w[risk_on] = on.values
+    if risk_off != "cash" and risk_off in w.columns:
+        w[risk_off] = np.where(ok, 1.0 - on.values, 0.0)
+    return _rebalance(w, freq) if freq != "D" else w
+
+
+def _sample_risk_appetite_regime(rng: random.Random) -> dict:
+    on, off = rng.choice(RISK_ON), rng.choice(RISK_OFF)
+    members = APPETITE_SETS[rng.choice(list(APPETITE_SETS))]
+    params = {"members": members, "risk_on": on, "risk_off": off, "ret_n": rng.choice([5, 10, 21, 42, 63]),
+              "vol_n": rng.choice([21, 63, 126, 252]), "smooth": rng.choice([1, 5, 10, 21]),
+              "mode": rng.choice(["level", "quantile", "scale"]),
+              "thr": rng.choice([-0.3, -0.2, -0.1, 0.0, 0.1]), "lookback": rng.choice([252, 504, 756]),
+              "q": rng.choice([0.1, 0.2, 0.3, 0.4]), "trend": rng.choice([0, 0, 50, 100, 200]),
+              "freq": rng.choice(["D", "D", "W"])}
+    overlays = ["vol_target"] if rng.random() < 0.2 else []
+    return _idea("risk_appetite_regime", list(members), on, off, params, overlays)
+
+
+NEW_CATEGORIES["risk_appetite_index"] = {
+    "families": ["risk_appetite_regime"], "sprint": 10, "added": "2026-12-10",
+    "summary": "Each day rank a dozen stock, bond and gold ETFs by how risky they were and by how they did lately; "
+               "hold stocks while the riskiest assets are winning (risk appetite) and step to bonds when money "
+               "runs to the safest ones.",
+    "why": "shifts in investors' appetite for risk move all assets at once in order of their riskiness, and a "
+           "falling appetite index has come before stock sell-offs and contagion episodes",
+    "source": "Kumar & Persaud, 'Pure contagion and investors' shifting risk appetite' (Int'l Finance 2002, IMF WP "
+              "01/134); Misina, 'What does the risk-appetite index measure?' (Bank of Canada WP 2003-23)",
+    "url": "https://www.imf.org/en/Publications/WP/Issues/2016/12/30/Pure-Contagion-and-Investors-Shifting-Risk-Appetite-Analytical-Issues-and-Empirical-Evidence-15198"}
+SAMPLERS["risk_appetite_regime"] = _sample_risk_appetite_regime
