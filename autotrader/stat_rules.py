@@ -296,6 +296,17 @@ def features(d, s) -> pd.DataFrame:
     return f.replace([np.inf, -np.inf], np.nan)
 
 
+def _logit_l1(LogisticRegression, l1_ratio: float, **kw):
+    """L1 / elastic-net logistic regression on any scikit-learn: 1.8+ drops `penalty` (l1_ratio alone picks it),
+    older versions need penalty="l1" / "elasticnet" (the "lasso" and "elastic_net" models of the walk-forward rules)."""
+    import inspect
+    if "penalty" not in inspect.signature(LogisticRegression).parameters:
+        return LogisticRegression(l1_ratio=l1_ratio, **kw)
+    if l1_ratio >= 1.0:
+        return LogisticRegression(penalty="l1", **kw)
+    return LogisticRegression(penalty="elasticnet", l1_ratio=l1_ratio, **kw)
+
+
 def _make_model(name):
     from sklearn.discriminant_analysis import LinearDiscriminantAnalysis, QuadraticDiscriminantAnalysis
     from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier, VotingClassifier
@@ -310,8 +321,8 @@ def _make_model(name):
     m = {
         "logistic": lambda: LogisticRegression(C=1.0, max_iter=500),
         "ridge": lambda: LogisticRegression(C=0.1, max_iter=500),
-        "lasso": lambda: LogisticRegression(penalty="l1", C=0.1, solver="liblinear"),
-        "elastic_net": lambda: LogisticRegression(penalty="elasticnet", C=0.1, l1_ratio=0.5, solver="saga", max_iter=2000),
+        "lasso": lambda: _logit_l1(LogisticRegression, 1.0, C=0.1, solver="liblinear"),
+        "elastic_net": lambda: _logit_l1(LogisticRegression, 0.5, C=0.1, solver="saga", max_iter=2000),
         "lda": lambda: LinearDiscriminantAnalysis(),
         "qda": lambda: QuadraticDiscriminantAnalysis(reg_param=0.1),
         "naive_bayes": lambda: GaussianNB(),

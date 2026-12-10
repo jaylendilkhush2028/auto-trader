@@ -82,3 +82,14 @@ def test_seed_500_entries_use_known_rules():
     for e in b.entries:
         assert not e["name"].startswith(("ml_", "user_"))
         assert (e.get("rule") in RULES) if e.get("timeframe") else (e["family"] in FAMILIES)
+
+
+def test_l1_logistic_models_build_on_this_scikit_learn():
+    """'lasso' / 'elastic_net' walk-forward models: scikit-learn 1.8+ removed LogisticRegression(penalty=...)."""
+    import numpy as np
+    from sklearn.linear_model import LogisticRegression
+    from autotrader.stat_rules import _logit_l1
+    X = np.random.default_rng(0).normal(size=(200, 3))
+    y = (X[:, 0] > 0).astype(int)
+    for r, kw in ((1.0, {"solver": "liblinear"}), (0.5, {"solver": "saga", "max_iter": 2000})):
+        assert _logit_l1(LogisticRegression, r, C=0.1, **kw).fit(X, y).score(X, y) > 0.8
