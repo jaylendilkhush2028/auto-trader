@@ -202,6 +202,16 @@ def throughput(lap: list[dict], hours: float = 3.0) -> dict:
             "per_hour": (n_lap + n_act) / hours, "laptop_active": active}
 
 
+def laptop_active(hours: float = 1.0) -> bool:
+    """True when the MacBook tester pushed a result in the last `hours` (it pushes every 10 minutes)."""
+    since = now_utc() - timedelta(hours=hours)
+    cut = since.strftime(FMT)
+    return any((r.get("result") or {}).get("tested_at", "") >= cut for r in laptop_records(since))
+
+
+LAPTOP_PRIORITY = 5   # sprint daily ideas queued for the laptop (it takes the back of the queue)
+
+
 # ------------------------------------------------------------------ picking categories
 def category_stats(entries: list[dict], lap: list[dict]) -> dict[str, dict]:
     lookup = _lookup()
@@ -406,7 +416,7 @@ def plan(new_category: str | None, seed: int | None = None, per_category: int | 
     daily_rate = tp["laptop_per_hour"] if tp["laptop_active"] else tp["actions_per_hour"]
     per_cat = per_category or int(min(c["per_category_max"], max(c["per_category_min"],
                                                                   c["per_category_hourly_share"] * daily_rate)))
-    prio = 5 if tp["laptop_active"] else 1     # the laptop takes the back of the queue; Actions the front
+    prio = LAPTOP_PRIORITY if tp["laptop_active"] else 1     # the laptop takes the back of the queue; Actions the front
     skip = {new_category} if new_category else set()
     picks = pick(entries, lap, history=history, exclude=skip)
     new: list[dict] = []

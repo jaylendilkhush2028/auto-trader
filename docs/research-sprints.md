@@ -15,7 +15,8 @@ Settings: `sprint:` in `config/settings.yaml`. Log: `research/sprints/sprints.js
   (start + 120 min). In that hour the laptop tester and the pipeline fill 10% of every batch with them.
 - Every idea is run-checked, de-duplicated by signature against the backlog, the archive and every laptop result,
   and counts as a trial in the luck check. Pass rules are the pipeline's own and are never changed here.
-- Daily ideas sit at priority 5 (the laptop takes the back of the queue) or 1 if the laptop is off; intraday
+- Daily ideas sit at priority 5 (the laptop takes the back of the queue) or 1 if the laptop is off; while the
+  laptop has pushed nothing for an hour, `backlog.fill()` treats priority-5 sprint ideas as priority 1; intraday
   ideas at priority 1 (Actions takes the front).
 
 ## The scheduled session (every 2 hours)

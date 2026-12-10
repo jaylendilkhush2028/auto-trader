@@ -108,7 +108,7 @@ def _candidates_from_backlog(names: set[str]) -> list[str]:
     return [p.stem for p in (STRATEGY_DIR / "candidates").glob("*.py") if p.stem in names]
 
 
-def fill(n: int | None = None) -> list[str]:
+def fill(n: int | None = None, laptop_on: bool | None = None) -> list[str]:
     """Top up strategies/candidates/ with queued backlog ideas so `n` backlog ideas are waiting."""
     entries = load()
     if not entries:
@@ -125,11 +125,20 @@ def fill(n: int | None = None) -> list[str]:
     mix = settings().get("research_queue", {}).get("mix", {"daily": 1, "hourly": 1, "minute": 1})
     # 2-hour sprints (autotrader/sprint.py): ideas held for a later hour are skipped; a new category in its hour
     # gets its share of this batch, the rest of the batch is everything else
-    from .sprint import FMT, held, now_utc, sharing
+    from .sprint import FMT, LAPTOP_PRIORITY, held, laptop_active, now_utc, sharing
     now = now_utc().strftime(FMT)
+    # sprint ideas parked for the MacBook tester (priority 5) move up to the front when the laptop hasn't pushed a
+    # result in the last hour, so they never sit stranded while it is off (Jaylen turned it off 2026-12-10)
+    lap_on = laptop_active() if laptop_on is None else laptop_on
+
+    def prio(e: dict) -> int:
+        p = e.get("priority", 2)
+        if not lap_on and e.get("origin") == "sprint" and p == LAPTOP_PRIORITY:
+            return 1
+        return p
     # ideas in their share hour go first (up to share_room), otherwise a low-priority new category never reaches
     # the batch when the queue is long (sprint 7 got 0 tests in its hour this way)
-    order = sorted(range(len(entries)), key=lambda i: (not sharing(entries[i], now), entries[i].get("priority", 2),
+    order = sorted(range(len(entries)), key=lambda i: (not sharing(entries[i], now), prio(entries[i]),
                                                        entries[i].get("id", 0)))
     shares = [e["share"] for e in entries if e.get("status") == "queued" and sharing(e, now)]
     share_room = int(room * max(shares) + 0.5) if shares else 0

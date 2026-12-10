@@ -180,3 +180,27 @@ def test_plan_replaces_a_category_with_nothing_left_to_vary(tmp_path, monkeypatc
     rec = sprint.plan(None, seed=5, per_category=5, save=False)
     assert first not in rec["categories"] and len(rec["categories"]) == 3
     assert all(rec["queued"][c]["daily"] + rec["queued"][c]["intraday"] > 0 for c in rec["categories"])
+
+
+def test_fill_runs_laptop_parked_sprint_ideas_when_the_laptop_is_off(tmp_path, monkeypatch):
+    # 2026-12-10: ~6,400 sprint ideas sat at priority 5 for the MacBook tester while it was off
+    for st in ("candidates", "forward_test", "approved", "rejected"):
+        (tmp_path / "strategies" / st).mkdir(parents=True)
+    daily = [e for e in backlog.load() if not e.get("timeframe") and e["family"] != "blend"][:40]
+    fresh = []
+    for i, e in enumerate(daily):
+        e = {k: v for k, v in e.items() if k not in ("result", "share", "hold_until", "share_until")}
+        e.update(status="queued", priority=5 if i < 20 else 4, origin="sprint" if i < 20 else "autogen")
+        fresh.append(e)
+    parked = {e["name"] for e in fresh[:20]}
+    monkeypatch.setattr(backlog, "LOG", tmp_path / "log.jsonl")
+    monkeypatch.setattr(backlog, "STRATEGY_DIR", tmp_path / "strategies")
+    for on, expect in ((False, 10), (True, 0)):
+        bl = tmp_path / f"backlog_{on}.jsonl"
+        bl.write_text("".join(json.dumps(e) + "\n" for e in fresh))
+        monkeypatch.setattr(backlog, "FILE", bl)
+        for p in (tmp_path / "strategies" / "candidates").glob("*.py"):
+            p.unlink()
+        added = set(backlog.fill(10, laptop_on=on))
+        assert len(added) == 10
+        assert len(added & parked) == expect
