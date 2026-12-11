@@ -12861,7 +12861,7 @@
      "ann_return": 0.018547287799631926
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -14987,7 +14987,7 @@
      "ann_return": 0.19199735069300006
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -15165,7 +15165,7 @@
      "ann_return": 0.05033588781522515
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -15792,7 +15792,7 @@
      "ann_return": 0.04985494653003955
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -16141,7 +16141,7 @@
      "ann_return": 0.09287945805958162
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -17041,7 +17041,7 @@
      "ann_return": -0.020210562455477633
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -17196,7 +17196,7 @@
      "ann_return": 0.12251208616232112
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -17396,7 +17396,7 @@
      "ann_return": 0.10246720499337501
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -17550,7 +17550,7 @@
      "ann_return": 0.025565570677953772
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -17711,7 +17711,7 @@
      "ann_return": 0.08244177618628688
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -17894,7 +17894,7 @@
      "ann_return": 0.06249223499857659
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -21303,7 +21303,7 @@
      "ann_return": -0.032799507817030636
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -21700,7 +21700,7 @@
      "ann_return": -0.0028248718422650247
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -22271,7 +22271,7 @@
      "ann_return": 0.14386580031133628
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -22448,7 +22448,7 @@
      "ann_return": 0.03821256379862661
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -22625,7 +22625,7 @@
      "ann_return": 0.040327283833726496
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -22828,7 +22828,7 @@
      "ann_return": 0.010052716175077638
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -23030,7 +23030,7 @@
      "ann_return": 0.139702776543025
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -24589,7 +24589,7 @@
      "ann_return": -0.029694160633162003
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -26494,7 +26494,7 @@
      "ann_return": 0.07853278777966338
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -27971,7 +27971,7 @@
      "ann_return": 0.07197873096847879
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -50794,7 +50794,7 @@
      "ann_return": 0.22851967610373228
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -52541,7 +52541,7 @@
      "ann_return": 0.12181682436568102
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -58825,103 +58825,6 @@
    "trials_at_test": 236800,
    "luck_flag": false
   },
-  "auto154565_intraday_core_overlay_30m": {
-   "history": [
-    {
-     "at": "2026-12-10T08:19:47Z",
-     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
-    }
-   ],
-   "meta": {
-    "name": "auto154565_intraday_core_overlay_30m",
-    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: trend_days 216 -> 151; trend_days 151 -> 226; 1h -> 30m bars.",
-    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
-    "symbols": [
-     "TQQQ"
-    ],
-    "rebalance": "daily",
-    "params": {
-     "signal": "orb",
-     "signal_params": {
-      "range_minutes": 15
-     },
-     "core": 1.0,
-     "tilt": 0.252,
-     "trend_days": 226,
-     "long_only": true
-    },
-    "timeframe": "30m"
-   },
-   "reasons": [
-    "Backtest: max drawdown 47.4% > 20%",
-    "Backtest: 25 trades < 100",
-    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
-    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
-    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
-    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
-   ],
-   "tests": {
-    "backtest": false,
-    "monte_carlo": false,
-    "black_day": false,
-    "market": true
-   },
-   "backtest": {
-    "total_return": 43.442056289724015,
-    "cagr": 0.46055620593521596,
-    "sharpe": 1.03737022339906,
-    "sortino": 1.1678815186255602,
-    "max_drawdown": -0.4735280107020535,
-    "volatility": 0.47615735714324214,
-    "best_day": 0.14170446275030946,
-    "worst_day": -0.1928284663954618,
-    "days": 2524,
-    "skew": -0.627323464769359,
-    "kurtosis": 6.798695603322641,
-    "years": 10.02,
-    "trades": 25,
-    "win_rate": 0.56,
-    "avg_trade": 0.25179782138480156,
-    "profit_factor": 15.948349947240528,
-    "avg_hold_days": 78.50152,
-    "timeframe": "30m",
-    "bars": 32806,
-    "bar_sharpe": 1.0566917196738195,
-    "sharpe_2x_costs": 1.0335976978791583,
-    "cost_bps_one_way": 3.65,
-    "annual_cost_drag": 0.0018221077654516638,
-    "trades_per_day": 0.009904912836767036,
-    "data_from": "2016-11-23"
-   },
-   "market": {
-    "benchmark": "SPY",
-    "total_return": 43.442056289724015,
-    "start": "2016-11-23",
-    "end": "2026-12-09",
-    "available": true,
-    "bench_total_return": 2.847393545898475,
-    "excess_total_return": 40.59466274382554,
-    "cagr": 0.46055620593521596,
-    "bench_cagr": 0.14399446924581238,
-    "excess_cagr": 0.31656173668940357,
-    "beats": true
-   },
-   "monte_carlo": {
-    "profitable_pct": 0.991,
-    "within_dd_pct": 0.0,
-    "passed": false
-   },
-   "black_day": {
-    "passed": false,
-    "events_covered": 7
-   },
-   "tested_at": "2026-12-10T08:19:47Z",
-   "stage": "rejected",
-   "status": "failed pre-forward tests",
-   "dsr": 0.0,
-   "trials_at_test": 238800,
-   "luck_flag": false
-  },
   "mix159869_lead_l_correl_ibs_re": {
    "history": [
     {
@@ -63476,103 +63379,6 @@
    "trials_at_test": 240800,
    "luck_flag": false
   },
-  "auto163106_intraday_core_overlay_30m": {
-   "history": [
-    {
-     "at": "2026-12-10T09:15:18Z",
-     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
-    }
-   ],
-   "meta": {
-    "name": "auto163106_intraday_core_overlay_30m",
-    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: core 1.0 -> 2.0.",
-    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
-    "symbols": [
-     "TQQQ"
-    ],
-    "rebalance": "daily",
-    "params": {
-     "signal": "orb",
-     "signal_params": {
-      "range_minutes": 15
-     },
-     "core": 2.0,
-     "tilt": 0.252,
-     "trend_days": 226,
-     "long_only": true
-    },
-    "timeframe": "30m"
-   },
-   "reasons": [
-    "Backtest: max drawdown 47.4% > 20%",
-    "Backtest: 25 trades < 100",
-    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
-    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
-    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
-    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
-   ],
-   "tests": {
-    "backtest": false,
-    "monte_carlo": false,
-    "black_day": false,
-    "market": true
-   },
-   "backtest": {
-    "total_return": 43.442056289724015,
-    "cagr": 0.46055620593521596,
-    "sharpe": 1.03737022339906,
-    "sortino": 1.1678815186255602,
-    "max_drawdown": -0.4735280107020535,
-    "volatility": 0.47615735714324214,
-    "best_day": 0.14170446275030946,
-    "worst_day": -0.1928284663954618,
-    "days": 2524,
-    "skew": -0.627323464769359,
-    "kurtosis": 6.798695603322641,
-    "years": 10.02,
-    "trades": 25,
-    "win_rate": 0.56,
-    "avg_trade": 0.25179782138480156,
-    "profit_factor": 15.948349947240528,
-    "avg_hold_days": 78.50152,
-    "timeframe": "30m",
-    "bars": 32806,
-    "bar_sharpe": 1.0566917196738195,
-    "sharpe_2x_costs": 1.0335976978791583,
-    "cost_bps_one_way": 3.65,
-    "annual_cost_drag": 0.0018221077654516638,
-    "trades_per_day": 0.009904912836767036,
-    "data_from": "2016-11-23"
-   },
-   "market": {
-    "benchmark": "SPY",
-    "total_return": 43.442056289724015,
-    "start": "2016-11-23",
-    "end": "2026-12-09",
-    "available": true,
-    "bench_total_return": 2.847393545898475,
-    "excess_total_return": 40.59466274382554,
-    "cagr": 0.46055620593521596,
-    "bench_cagr": 0.14399446924581238,
-    "excess_cagr": 0.31656173668940357,
-    "beats": true
-   },
-   "monte_carlo": {
-    "profitable_pct": 0.991,
-    "within_dd_pct": 0.0,
-    "passed": false
-   },
-   "black_day": {
-    "passed": false,
-    "events_covered": 7
-   },
-   "tested_at": "2026-12-10T09:15:18Z",
-   "stage": "rejected",
-   "status": "failed pre-forward tests",
-   "dsr": 0.0,
-   "trials_at_test": 242800,
-   "luck_flag": false
-  },
   "mix162803_lead_l_correl": {
    "history": [
     {
@@ -67915,7 +67721,7 @@
      "ann_return": 0.05832616694953879
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -68151,7 +67957,7 @@
      "ann_return": 0.04138077366022861
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -69059,7 +68865,7 @@
      "ann_return": 0.05655969130710836
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -69307,7 +69113,7 @@
      "ann_return": 0.0444139120067335
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -72829,7 +72635,7 @@
      "ann_return": 0.05782205553428498
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -73066,7 +72872,7 @@
      "ann_return": 0.04914573666236774
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -73306,7 +73112,7 @@
      "ann_return": 0.0565861209564466
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -73570,110 +73376,13 @@
      "ann_return": 0.1471704919548811
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
    "trials_at_test": 244800,
    "luck_flag": true,
    "luck_flag_noted": true
-  },
-  "auto165035_intraday_core_overlay_30m": {
-   "history": [
-    {
-     "at": "2026-12-10T10:16:22Z",
-     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
-    }
-   ],
-   "meta": {
-    "name": "auto165035_intraday_core_overlay_30m",
-    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: tilt 0.252 -> 0.1764.",
-    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
-    "symbols": [
-     "TQQQ"
-    ],
-    "rebalance": "daily",
-    "params": {
-     "signal": "orb",
-     "signal_params": {
-      "range_minutes": 15
-     },
-     "core": 1.0,
-     "tilt": 0.1764,
-     "trend_days": 226,
-     "long_only": true
-    },
-    "timeframe": "30m"
-   },
-   "reasons": [
-    "Backtest: max drawdown 47.4% > 20%",
-    "Backtest: 25 trades < 100",
-    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
-    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
-    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
-    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
-   ],
-   "tests": {
-    "backtest": false,
-    "monte_carlo": false,
-    "black_day": false,
-    "market": true
-   },
-   "backtest": {
-    "total_return": 43.442056289724015,
-    "cagr": 0.46055620593521596,
-    "sharpe": 1.03737022339906,
-    "sortino": 1.1678815186255602,
-    "max_drawdown": -0.4735280107020535,
-    "volatility": 0.47615735714324214,
-    "best_day": 0.14170446275030946,
-    "worst_day": -0.1928284663954618,
-    "days": 2524,
-    "skew": -0.627323464769359,
-    "kurtosis": 6.798695603322641,
-    "years": 10.02,
-    "trades": 25,
-    "win_rate": 0.56,
-    "avg_trade": 0.25179782138480156,
-    "profit_factor": 15.948349947240528,
-    "avg_hold_days": 78.50152,
-    "timeframe": "30m",
-    "bars": 32806,
-    "bar_sharpe": 1.0566917196738195,
-    "sharpe_2x_costs": 1.0335976978791583,
-    "cost_bps_one_way": 3.65,
-    "annual_cost_drag": 0.0018221077654516638,
-    "trades_per_day": 0.009904912836767036,
-    "data_from": "2016-11-23"
-   },
-   "market": {
-    "benchmark": "SPY",
-    "total_return": 43.442056289724015,
-    "start": "2016-11-23",
-    "end": "2026-12-09",
-    "available": true,
-    "bench_total_return": 2.847393545898475,
-    "excess_total_return": 40.59466274382554,
-    "cagr": 0.46055620593521596,
-    "bench_cagr": 0.14399446924581238,
-    "excess_cagr": 0.31656173668940357,
-    "beats": true
-   },
-   "monte_carlo": {
-    "profitable_pct": 0.991,
-    "within_dd_pct": 0.0,
-    "passed": false
-   },
-   "black_day": {
-    "passed": false,
-    "events_covered": 7
-   },
-   "tested_at": "2026-12-10T10:16:22Z",
-   "stage": "rejected",
-   "status": "failed pre-forward tests",
-   "dsr": 0.0,
-   "trials_at_test": 246800,
-   "luck_flag": false
   },
   "mix165957_correl_ibs_re_lead_l": {
    "history": [
@@ -76650,103 +76359,6 @@
    "trials_at_test": 248800,
    "luck_flag": false
   },
-  "auto172813_intraday_core_overlay_30m": {
-   "history": [
-    {
-     "at": "2026-12-10T10:57:01Z",
-     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
-    }
-   ],
-   "meta": {
-    "name": "auto172813_intraday_core_overlay_30m",
-    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: 1h -> 30m bars.",
-    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
-    "symbols": [
-     "TQQQ"
-    ],
-    "rebalance": "daily",
-    "params": {
-     "signal": "orb",
-     "signal_params": {
-      "range_minutes": 15
-     },
-     "core": 1.5,
-     "tilt": 0.126,
-     "trend_days": 226,
-     "long_only": true
-    },
-    "timeframe": "30m"
-   },
-   "reasons": [
-    "Backtest: max drawdown 47.4% > 20%",
-    "Backtest: 25 trades < 100",
-    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
-    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
-    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
-    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
-   ],
-   "tests": {
-    "backtest": false,
-    "monte_carlo": false,
-    "black_day": false,
-    "market": true
-   },
-   "backtest": {
-    "total_return": 43.442056289724015,
-    "cagr": 0.46055620593521596,
-    "sharpe": 1.03737022339906,
-    "sortino": 1.1678815186255602,
-    "max_drawdown": -0.4735280107020535,
-    "volatility": 0.47615735714324214,
-    "best_day": 0.14170446275030946,
-    "worst_day": -0.1928284663954618,
-    "days": 2524,
-    "skew": -0.627323464769359,
-    "kurtosis": 6.798695603322641,
-    "years": 10.02,
-    "trades": 25,
-    "win_rate": 0.56,
-    "avg_trade": 0.25179782138480156,
-    "profit_factor": 15.948349947240528,
-    "avg_hold_days": 78.50152,
-    "timeframe": "30m",
-    "bars": 32806,
-    "bar_sharpe": 1.0566917196738195,
-    "sharpe_2x_costs": 1.0335976978791583,
-    "cost_bps_one_way": 3.65,
-    "annual_cost_drag": 0.0018221077654516638,
-    "trades_per_day": 0.009904912836767036,
-    "data_from": "2016-11-23"
-   },
-   "market": {
-    "benchmark": "SPY",
-    "total_return": 43.442056289724015,
-    "start": "2016-11-23",
-    "end": "2026-12-09",
-    "available": true,
-    "bench_total_return": 2.847393545898475,
-    "excess_total_return": 40.59466274382554,
-    "cagr": 0.46055620593521596,
-    "bench_cagr": 0.14399446924581238,
-    "excess_cagr": 0.31656173668940357,
-    "beats": true
-   },
-   "monte_carlo": {
-    "profitable_pct": 0.991,
-    "within_dd_pct": 0.0,
-    "passed": false
-   },
-   "black_day": {
-    "passed": false,
-    "events_covered": 7
-   },
-   "tested_at": "2026-12-10T10:57:01Z",
-   "stage": "rejected",
-   "status": "failed pre-forward tests",
-   "dsr": 0.0,
-   "trials_at_test": 250800,
-   "luck_flag": false
-  },
   "mix172596_correl_ibs_re": {
    "history": [
     {
@@ -78893,103 +78505,6 @@
    "trials_at_test": 250800,
    "luck_flag": false
   },
-  "auto174407_intraday_core_overlay_30m": {
-   "history": [
-    {
-     "at": "2026-12-10T11:28:33Z",
-     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
-    }
-   ],
-   "meta": {
-    "name": "auto174407_intraday_core_overlay_30m",
-    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: tilt 0.252 -> 0.315.",
-    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
-    "symbols": [
-     "TQQQ"
-    ],
-    "rebalance": "daily",
-    "params": {
-     "signal": "orb",
-     "signal_params": {
-      "range_minutes": 15
-     },
-     "core": 1.0,
-     "tilt": 0.315,
-     "trend_days": 226,
-     "long_only": true
-    },
-    "timeframe": "30m"
-   },
-   "reasons": [
-    "Backtest: max drawdown 47.4% > 20%",
-    "Backtest: 25 trades < 100",
-    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
-    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
-    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
-    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
-   ],
-   "tests": {
-    "backtest": false,
-    "monte_carlo": false,
-    "black_day": false,
-    "market": true
-   },
-   "backtest": {
-    "total_return": 43.442056289724015,
-    "cagr": 0.46055620593521596,
-    "sharpe": 1.03737022339906,
-    "sortino": 1.1678815186255602,
-    "max_drawdown": -0.4735280107020535,
-    "volatility": 0.47615735714324214,
-    "best_day": 0.14170446275030946,
-    "worst_day": -0.1928284663954618,
-    "days": 2524,
-    "skew": -0.627323464769359,
-    "kurtosis": 6.798695603322641,
-    "years": 10.02,
-    "trades": 25,
-    "win_rate": 0.56,
-    "avg_trade": 0.25179782138480156,
-    "profit_factor": 15.948349947240528,
-    "avg_hold_days": 78.50152,
-    "timeframe": "30m",
-    "bars": 32806,
-    "bar_sharpe": 1.0566917196738195,
-    "sharpe_2x_costs": 1.0335976978791583,
-    "cost_bps_one_way": 3.65,
-    "annual_cost_drag": 0.0018221077654516638,
-    "trades_per_day": 0.009904912836767036,
-    "data_from": "2016-11-23"
-   },
-   "market": {
-    "benchmark": "SPY",
-    "total_return": 43.442056289724015,
-    "start": "2016-11-23",
-    "end": "2026-12-09",
-    "available": true,
-    "bench_total_return": 2.847393545898475,
-    "excess_total_return": 40.59466274382554,
-    "cagr": 0.46055620593521596,
-    "bench_cagr": 0.14399446924581238,
-    "excess_cagr": 0.31656173668940357,
-    "beats": true
-   },
-   "monte_carlo": {
-    "profitable_pct": 0.991,
-    "within_dd_pct": 0.0,
-    "passed": false
-   },
-   "black_day": {
-    "passed": false,
-    "events_covered": 7
-   },
-   "tested_at": "2026-12-10T11:28:33Z",
-   "stage": "rejected",
-   "status": "failed pre-forward tests",
-   "dsr": 0.0,
-   "trials_at_test": 252800,
-   "luck_flag": false
-  },
   "mix174193_ibs_re_lead_l": {
    "history": [
     {
@@ -80200,103 +79715,6 @@
    "trials_at_test": 252800,
    "luck_flag": false
   },
-  "auto174930_intraday_core_overlay_30m": {
-   "history": [
-    {
-     "at": "2026-12-10T11:54:50Z",
-     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
-    }
-   ],
-   "meta": {
-    "name": "auto174930_intraday_core_overlay_30m",
-    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: 1h -> 30m bars.",
-    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
-    "symbols": [
-     "TQQQ"
-    ],
-    "rebalance": "daily",
-    "params": {
-     "signal": "orb",
-     "signal_params": {
-      "range_minutes": 15
-     },
-     "core": 1.0,
-     "tilt": 0.378,
-     "trend_days": 226,
-     "long_only": true
-    },
-    "timeframe": "30m"
-   },
-   "reasons": [
-    "Backtest: max drawdown 47.4% > 20%",
-    "Backtest: 25 trades < 100",
-    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
-    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
-    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
-    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
-   ],
-   "tests": {
-    "backtest": false,
-    "monte_carlo": false,
-    "black_day": false,
-    "market": true
-   },
-   "backtest": {
-    "total_return": 43.442056289724015,
-    "cagr": 0.46055620593521596,
-    "sharpe": 1.03737022339906,
-    "sortino": 1.1678815186255602,
-    "max_drawdown": -0.4735280107020535,
-    "volatility": 0.47615735714324214,
-    "best_day": 0.14170446275030946,
-    "worst_day": -0.1928284663954618,
-    "days": 2524,
-    "skew": -0.627323464769359,
-    "kurtosis": 6.798695603322641,
-    "years": 10.02,
-    "trades": 25,
-    "win_rate": 0.56,
-    "avg_trade": 0.25179782138480156,
-    "profit_factor": 15.948349947240528,
-    "avg_hold_days": 78.50152,
-    "timeframe": "30m",
-    "bars": 32806,
-    "bar_sharpe": 1.0566917196738195,
-    "sharpe_2x_costs": 1.0335976978791583,
-    "cost_bps_one_way": 3.65,
-    "annual_cost_drag": 0.0018221077654516638,
-    "trades_per_day": 0.009904912836767036,
-    "data_from": "2016-11-23"
-   },
-   "market": {
-    "benchmark": "SPY",
-    "total_return": 43.442056289724015,
-    "start": "2016-11-23",
-    "end": "2026-12-09",
-    "available": true,
-    "bench_total_return": 2.847393545898475,
-    "excess_total_return": 40.59466274382554,
-    "cagr": 0.46055620593521596,
-    "bench_cagr": 0.14399446924581238,
-    "excess_cagr": 0.31656173668940357,
-    "beats": true
-   },
-   "monte_carlo": {
-    "profitable_pct": 0.991,
-    "within_dd_pct": 0.0,
-    "passed": false
-   },
-   "black_day": {
-    "passed": false,
-    "events_covered": 7
-   },
-   "tested_at": "2026-12-10T11:54:50Z",
-   "stage": "rejected",
-   "status": "failed pre-forward tests",
-   "dsr": 0.0,
-   "trials_at_test": 254800,
-   "luck_flag": false
-  },
   "mix175758_ibs_re_lead_l": {
    "history": [
     {
@@ -80969,297 +80387,6 @@
    "trials_at_test": 254800,
    "luck_flag": false
   },
-  "auto176483_intraday_core_overlay_30m": {
-   "history": [
-    {
-     "at": "2026-12-10T12:21:09Z",
-     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
-    }
-   ],
-   "meta": {
-    "name": "auto176483_intraday_core_overlay_30m",
-    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: tilt 0.252 -> 0.126; tilt 0.126 -> 0.1575.",
-    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
-    "symbols": [
-     "TQQQ"
-    ],
-    "rebalance": "daily",
-    "params": {
-     "signal": "orb",
-     "signal_params": {
-      "range_minutes": 15
-     },
-     "core": 1.0,
-     "tilt": 0.1575,
-     "trend_days": 226,
-     "long_only": true
-    },
-    "timeframe": "30m"
-   },
-   "reasons": [
-    "Backtest: max drawdown 47.4% > 20%",
-    "Backtest: 25 trades < 100",
-    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
-    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
-    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
-    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
-   ],
-   "tests": {
-    "backtest": false,
-    "monte_carlo": false,
-    "black_day": false,
-    "market": true
-   },
-   "backtest": {
-    "total_return": 43.442056289724015,
-    "cagr": 0.46055620593521596,
-    "sharpe": 1.03737022339906,
-    "sortino": 1.1678815186255602,
-    "max_drawdown": -0.4735280107020535,
-    "volatility": 0.47615735714324214,
-    "best_day": 0.14170446275030946,
-    "worst_day": -0.1928284663954618,
-    "days": 2524,
-    "skew": -0.627323464769359,
-    "kurtosis": 6.798695603322641,
-    "years": 10.02,
-    "trades": 25,
-    "win_rate": 0.56,
-    "avg_trade": 0.25179782138480156,
-    "profit_factor": 15.948349947240528,
-    "avg_hold_days": 78.50152,
-    "timeframe": "30m",
-    "bars": 32806,
-    "bar_sharpe": 1.0566917196738195,
-    "sharpe_2x_costs": 1.0335976978791583,
-    "cost_bps_one_way": 3.65,
-    "annual_cost_drag": 0.0018221077654516638,
-    "trades_per_day": 0.009904912836767036,
-    "data_from": "2016-11-23"
-   },
-   "market": {
-    "benchmark": "SPY",
-    "total_return": 43.442056289724015,
-    "start": "2016-11-23",
-    "end": "2026-12-09",
-    "available": true,
-    "bench_total_return": 2.847393545898475,
-    "excess_total_return": 40.59466274382554,
-    "cagr": 0.46055620593521596,
-    "bench_cagr": 0.14399446924581238,
-    "excess_cagr": 0.31656173668940357,
-    "beats": true
-   },
-   "monte_carlo": {
-    "profitable_pct": 0.991,
-    "within_dd_pct": 0.0,
-    "passed": false
-   },
-   "black_day": {
-    "passed": false,
-    "events_covered": 7
-   },
-   "tested_at": "2026-12-10T12:21:09Z",
-   "stage": "rejected",
-   "status": "failed pre-forward tests",
-   "dsr": 0.0,
-   "trials_at_test": 256800,
-   "luck_flag": false
-  },
-  "auto181813_intraday_core_overlay_30m": {
-   "history": [
-    {
-     "at": "2026-12-10T12:21:09Z",
-     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
-    }
-   ],
-   "meta": {
-    "name": "auto181813_intraday_core_overlay_30m",
-    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: 1h -> 30m bars.",
-    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
-    "symbols": [
-     "TQQQ"
-    ],
-    "rebalance": "daily",
-    "params": {
-     "signal": "orb",
-     "signal_params": {
-      "range_minutes": 15
-     },
-     "core": 1.25,
-     "tilt": 0.315,
-     "trend_days": 226,
-     "long_only": true
-    },
-    "timeframe": "30m"
-   },
-   "reasons": [
-    "Backtest: max drawdown 47.4% > 20%",
-    "Backtest: 25 trades < 100",
-    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
-    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
-    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
-    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
-   ],
-   "tests": {
-    "backtest": false,
-    "monte_carlo": false,
-    "black_day": false,
-    "market": true
-   },
-   "backtest": {
-    "total_return": 43.442056289724015,
-    "cagr": 0.46055620593521596,
-    "sharpe": 1.03737022339906,
-    "sortino": 1.1678815186255602,
-    "max_drawdown": -0.4735280107020535,
-    "volatility": 0.47615735714324214,
-    "best_day": 0.14170446275030946,
-    "worst_day": -0.1928284663954618,
-    "days": 2524,
-    "skew": -0.627323464769359,
-    "kurtosis": 6.798695603322641,
-    "years": 10.02,
-    "trades": 25,
-    "win_rate": 0.56,
-    "avg_trade": 0.25179782138480156,
-    "profit_factor": 15.948349947240528,
-    "avg_hold_days": 78.50152,
-    "timeframe": "30m",
-    "bars": 32806,
-    "bar_sharpe": 1.0566917196738195,
-    "sharpe_2x_costs": 1.0335976978791583,
-    "cost_bps_one_way": 3.65,
-    "annual_cost_drag": 0.0018221077654516638,
-    "trades_per_day": 0.009904912836767036,
-    "data_from": "2016-11-23"
-   },
-   "market": {
-    "benchmark": "SPY",
-    "total_return": 43.442056289724015,
-    "start": "2016-11-23",
-    "end": "2026-12-09",
-    "available": true,
-    "bench_total_return": 2.847393545898475,
-    "excess_total_return": 40.59466274382554,
-    "cagr": 0.46055620593521596,
-    "bench_cagr": 0.14399446924581238,
-    "excess_cagr": 0.31656173668940357,
-    "beats": true
-   },
-   "monte_carlo": {
-    "profitable_pct": 0.991,
-    "within_dd_pct": 0.0,
-    "passed": false
-   },
-   "black_day": {
-    "passed": false,
-    "events_covered": 7
-   },
-   "tested_at": "2026-12-10T12:21:09Z",
-   "stage": "rejected",
-   "status": "failed pre-forward tests",
-   "dsr": 0.0,
-   "trials_at_test": 256800,
-   "luck_flag": false
-  },
-  "auto182015_intraday_core_overlay_30m": {
-   "history": [
-    {
-     "at": "2026-12-10T12:21:09Z",
-     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
-    }
-   ],
-   "meta": {
-    "name": "auto182015_intraday_core_overlay_30m",
-    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: 1h -> 30m bars; tilt 0.252 -> 0.378.",
-    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
-    "symbols": [
-     "TQQQ"
-    ],
-    "rebalance": "daily",
-    "params": {
-     "signal": "orb",
-     "signal_params": {
-      "range_minutes": 15
-     },
-     "core": 2.0,
-     "tilt": 0.378,
-     "trend_days": 226,
-     "long_only": true
-    },
-    "timeframe": "30m"
-   },
-   "reasons": [
-    "Backtest: max drawdown 47.4% > 20%",
-    "Backtest: 25 trades < 100",
-    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
-    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
-    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
-    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
-   ],
-   "tests": {
-    "backtest": false,
-    "monte_carlo": false,
-    "black_day": false,
-    "market": true
-   },
-   "backtest": {
-    "total_return": 43.442056289724015,
-    "cagr": 0.46055620593521596,
-    "sharpe": 1.03737022339906,
-    "sortino": 1.1678815186255602,
-    "max_drawdown": -0.4735280107020535,
-    "volatility": 0.47615735714324214,
-    "best_day": 0.14170446275030946,
-    "worst_day": -0.1928284663954618,
-    "days": 2524,
-    "skew": -0.627323464769359,
-    "kurtosis": 6.798695603322641,
-    "years": 10.02,
-    "trades": 25,
-    "win_rate": 0.56,
-    "avg_trade": 0.25179782138480156,
-    "profit_factor": 15.948349947240528,
-    "avg_hold_days": 78.50152,
-    "timeframe": "30m",
-    "bars": 32806,
-    "bar_sharpe": 1.0566917196738195,
-    "sharpe_2x_costs": 1.0335976978791583,
-    "cost_bps_one_way": 3.65,
-    "annual_cost_drag": 0.0018221077654516638,
-    "trades_per_day": 0.009904912836767036,
-    "data_from": "2016-11-23"
-   },
-   "market": {
-    "benchmark": "SPY",
-    "total_return": 43.442056289724015,
-    "start": "2016-11-23",
-    "end": "2026-12-09",
-    "available": true,
-    "bench_total_return": 2.847393545898475,
-    "excess_total_return": 40.59466274382554,
-    "cagr": 0.46055620593521596,
-    "bench_cagr": 0.14399446924581238,
-    "excess_cagr": 0.31656173668940357,
-    "beats": true
-   },
-   "monte_carlo": {
-    "profitable_pct": 0.991,
-    "within_dd_pct": 0.0,
-    "passed": false
-   },
-   "black_day": {
-    "passed": false,
-    "events_covered": 7
-   },
-   "tested_at": "2026-12-10T12:21:09Z",
-   "stage": "rejected",
-   "status": "failed pre-forward tests",
-   "dsr": 0.0,
-   "trials_at_test": 256800,
-   "luck_flag": false
-  },
   "mix181583_correl_lead_l": {
    "history": [
     {
@@ -81922,297 +81049,6 @@
    "status": "failed pre-forward tests",
    "dsr": 0.0,
    "trials_at_test": 256800,
-   "luck_flag": false
-  },
-  "auto182074_intraday_core_overlay_30m": {
-   "history": [
-    {
-     "at": "2026-12-10T12:42:13Z",
-     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
-    }
-   ],
-   "meta": {
-    "name": "auto182074_intraday_core_overlay_30m",
-    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: 30m -> 1h bars; tilt 0.1764 -> 0.2646; 1h -> 30m bars.",
-    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
-    "symbols": [
-     "TQQQ"
-    ],
-    "rebalance": "daily",
-    "params": {
-     "signal": "orb",
-     "signal_params": {
-      "range_minutes": 15
-     },
-     "core": 1.0,
-     "tilt": 0.2646,
-     "trend_days": 226,
-     "long_only": true
-    },
-    "timeframe": "30m"
-   },
-   "reasons": [
-    "Backtest: max drawdown 47.4% > 20%",
-    "Backtest: 25 trades < 100",
-    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
-    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
-    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
-    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
-   ],
-   "tests": {
-    "backtest": false,
-    "monte_carlo": false,
-    "black_day": false,
-    "market": true
-   },
-   "backtest": {
-    "total_return": 43.442056289724015,
-    "cagr": 0.46055620593521596,
-    "sharpe": 1.03737022339906,
-    "sortino": 1.1678815186255602,
-    "max_drawdown": -0.4735280107020535,
-    "volatility": 0.47615735714324214,
-    "best_day": 0.14170446275030946,
-    "worst_day": -0.1928284663954618,
-    "days": 2524,
-    "skew": -0.627323464769359,
-    "kurtosis": 6.798695603322641,
-    "years": 10.02,
-    "trades": 25,
-    "win_rate": 0.56,
-    "avg_trade": 0.25179782138480156,
-    "profit_factor": 15.948349947240528,
-    "avg_hold_days": 78.50152,
-    "timeframe": "30m",
-    "bars": 32806,
-    "bar_sharpe": 1.0566917196738195,
-    "sharpe_2x_costs": 1.0335976978791583,
-    "cost_bps_one_way": 3.65,
-    "annual_cost_drag": 0.0018221077654516638,
-    "trades_per_day": 0.009904912836767036,
-    "data_from": "2016-11-23"
-   },
-   "market": {
-    "benchmark": "SPY",
-    "total_return": 43.442056289724015,
-    "start": "2016-11-23",
-    "end": "2026-12-09",
-    "available": true,
-    "bench_total_return": 2.847393545898475,
-    "excess_total_return": 40.59466274382554,
-    "cagr": 0.46055620593521596,
-    "bench_cagr": 0.14399446924581238,
-    "excess_cagr": 0.31656173668940357,
-    "beats": true
-   },
-   "monte_carlo": {
-    "profitable_pct": 0.991,
-    "within_dd_pct": 0.0,
-    "passed": false
-   },
-   "black_day": {
-    "passed": false,
-    "events_covered": 7
-   },
-   "tested_at": "2026-12-10T12:42:13Z",
-   "stage": "rejected",
-   "status": "failed pre-forward tests",
-   "dsr": 0.0,
-   "trials_at_test": 258800,
-   "luck_flag": false
-  },
-  "auto182109_intraday_core_overlay_30m": {
-   "history": [
-    {
-     "at": "2026-12-10T12:42:13Z",
-     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
-    }
-   ],
-   "meta": {
-    "name": "auto182109_intraday_core_overlay_30m",
-    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: tilt 0.126 -> 0.252; tilt 0.252 -> 0.315.",
-    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
-    "symbols": [
-     "TQQQ"
-    ],
-    "rebalance": "daily",
-    "params": {
-     "signal": "orb",
-     "signal_params": {
-      "range_minutes": 15
-     },
-     "core": 1.5,
-     "tilt": 0.315,
-     "trend_days": 226,
-     "long_only": true
-    },
-    "timeframe": "30m"
-   },
-   "reasons": [
-    "Backtest: max drawdown 47.4% > 20%",
-    "Backtest: 25 trades < 100",
-    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
-    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
-    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
-    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
-   ],
-   "tests": {
-    "backtest": false,
-    "monte_carlo": false,
-    "black_day": false,
-    "market": true
-   },
-   "backtest": {
-    "total_return": 43.442056289724015,
-    "cagr": 0.46055620593521596,
-    "sharpe": 1.03737022339906,
-    "sortino": 1.1678815186255602,
-    "max_drawdown": -0.4735280107020535,
-    "volatility": 0.47615735714324214,
-    "best_day": 0.14170446275030946,
-    "worst_day": -0.1928284663954618,
-    "days": 2524,
-    "skew": -0.627323464769359,
-    "kurtosis": 6.798695603322641,
-    "years": 10.02,
-    "trades": 25,
-    "win_rate": 0.56,
-    "avg_trade": 0.25179782138480156,
-    "profit_factor": 15.948349947240528,
-    "avg_hold_days": 78.50152,
-    "timeframe": "30m",
-    "bars": 32806,
-    "bar_sharpe": 1.0566917196738195,
-    "sharpe_2x_costs": 1.0335976978791583,
-    "cost_bps_one_way": 3.65,
-    "annual_cost_drag": 0.0018221077654516638,
-    "trades_per_day": 0.009904912836767036,
-    "data_from": "2016-11-23"
-   },
-   "market": {
-    "benchmark": "SPY",
-    "total_return": 43.442056289724015,
-    "start": "2016-11-23",
-    "end": "2026-12-09",
-    "available": true,
-    "bench_total_return": 2.847393545898475,
-    "excess_total_return": 40.59466274382554,
-    "cagr": 0.46055620593521596,
-    "bench_cagr": 0.14399446924581238,
-    "excess_cagr": 0.31656173668940357,
-    "beats": true
-   },
-   "monte_carlo": {
-    "profitable_pct": 0.991,
-    "within_dd_pct": 0.0,
-    "passed": false
-   },
-   "black_day": {
-    "passed": false,
-    "events_covered": 7
-   },
-   "tested_at": "2026-12-10T12:42:13Z",
-   "stage": "rejected",
-   "status": "failed pre-forward tests",
-   "dsr": 0.0,
-   "trials_at_test": 258800,
-   "luck_flag": false
-  },
-  "auto182361_intraday_core_overlay_30m": {
-   "history": [
-    {
-     "at": "2026-12-10T12:42:13Z",
-     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
-    }
-   ],
-   "meta": {
-    "name": "auto182361_intraday_core_overlay_30m",
-    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: tilt 0.126 -> 0.063.",
-    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
-    "symbols": [
-     "TQQQ"
-    ],
-    "rebalance": "daily",
-    "params": {
-     "signal": "orb",
-     "signal_params": {
-      "range_minutes": 15
-     },
-     "core": 1.5,
-     "tilt": 0.063,
-     "trend_days": 226,
-     "long_only": true
-    },
-    "timeframe": "30m"
-   },
-   "reasons": [
-    "Backtest: max drawdown 47.4% > 20%",
-    "Backtest: 25 trades < 100",
-    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
-    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
-    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
-    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
-   ],
-   "tests": {
-    "backtest": false,
-    "monte_carlo": false,
-    "black_day": false,
-    "market": true
-   },
-   "backtest": {
-    "total_return": 43.442056289724015,
-    "cagr": 0.46055620593521596,
-    "sharpe": 1.03737022339906,
-    "sortino": 1.1678815186255602,
-    "max_drawdown": -0.4735280107020535,
-    "volatility": 0.47615735714324214,
-    "best_day": 0.14170446275030946,
-    "worst_day": -0.1928284663954618,
-    "days": 2524,
-    "skew": -0.627323464769359,
-    "kurtosis": 6.798695603322641,
-    "years": 10.02,
-    "trades": 25,
-    "win_rate": 0.56,
-    "avg_trade": 0.25179782138480156,
-    "profit_factor": 15.948349947240528,
-    "avg_hold_days": 78.50152,
-    "timeframe": "30m",
-    "bars": 32806,
-    "bar_sharpe": 1.0566917196738195,
-    "sharpe_2x_costs": 1.0335976978791583,
-    "cost_bps_one_way": 3.65,
-    "annual_cost_drag": 0.0018221077654516638,
-    "trades_per_day": 0.009904912836767036,
-    "data_from": "2016-11-23"
-   },
-   "market": {
-    "benchmark": "SPY",
-    "total_return": 43.442056289724015,
-    "start": "2016-11-23",
-    "end": "2026-12-09",
-    "available": true,
-    "bench_total_return": 2.847393545898475,
-    "excess_total_return": 40.59466274382554,
-    "cagr": 0.46055620593521596,
-    "bench_cagr": 0.14399446924581238,
-    "excess_cagr": 0.31656173668940357,
-    "beats": true
-   },
-   "monte_carlo": {
-    "profitable_pct": 0.991,
-    "within_dd_pct": 0.0,
-    "passed": false
-   },
-   "black_day": {
-    "passed": false,
-    "events_covered": 7
-   },
-   "tested_at": "2026-12-10T12:42:13Z",
-   "stage": "rejected",
-   "status": "failed pre-forward tests",
-   "dsr": 0.0,
-   "trials_at_test": 258800,
    "luck_flag": false
   },
   "mix183104_ibs_re_lead_l": {
@@ -86072,7 +84908,7 @@
      "ann_return": 0.05762278684755666
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -86312,7 +85148,7 @@
      "ann_return": 0.05764896450422785
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -86551,7 +85387,7 @@
      "ann_return": 0.05545142167382783
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -86787,7 +85623,7 @@
      "ann_return": 0.00813035633792278
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -87048,7 +85884,7 @@
      "ann_return": 0.11563889230538303
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -87281,7 +86117,7 @@
      "ann_return": 0.03512484856566184
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -87492,7 +86328,7 @@
      "ann_return": 0.06660712660878211
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -87720,7 +86556,7 @@
      "ann_return": -0.010277592576118369
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -87941,7 +86777,7 @@
      "ann_return": 0.07317288180677535
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -88175,7 +87011,7 @@
      "ann_return": 0.039007383851652026
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -113510,7 +112346,7 @@
      "ann_return": 0.07495761746156376
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -113700,7 +112536,7 @@
      "ann_return": 0.06793611112836792
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -113891,7 +112727,7 @@
      "ann_return": 0.07280039254388054
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -114081,7 +112917,7 @@
      "ann_return": 0.07348548654828543
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -114271,7 +113107,7 @@
      "ann_return": 0.044347719474156715
     }
    },
-   "tested_at": "2026-12-11T00:28:28Z",
+   "tested_at": "2026-12-11T00:53:31Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -117766,104 +116602,6 @@
    "trials_at_test": 292731,
    "luck_flag": false
   },
-  "auto226419_intraday_core_overlay_15m": {
-   "history": [
-    {
-     "at": "2026-12-11T00:06:05Z",
-     "event": "rejected: Backtest: Sharpe 0.98 < 1.0; Backtest: max drawdown 47.5% > 20%; Backtest: 21 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.6% over the event (> 15%); Black day: COVID crash: lost 20.2% in one day (> 5%); Black day: COVID crash: lost 37.9% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 31.3% over the event (> 15"
-    }
-   ],
-   "meta": {
-    "name": "auto226419_intraday_core_overlay_15m",
-    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of SPY, 200-day trend filter, orb tilt 20% on 5m bars | variation: tilt 0.4961 -> 0.9922.",
-    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
-    "symbols": [
-     "TQQQ"
-    ],
-    "rebalance": "daily",
-    "params": {
-     "signal": "orb",
-     "signal_params": {
-      "range_minutes": 5
-     },
-     "core": 1.4,
-     "tilt": 0.9922,
-     "trend_days": 235,
-     "long_only": true
-    },
-    "timeframe": "15m"
-   },
-   "reasons": [
-    "Backtest: Sharpe 0.98 < 1.0",
-    "Backtest: max drawdown 47.5% > 20%",
-    "Backtest: 21 trades < 100",
-    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
-    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
-    "Black day: Volmageddon: lost 24.6% over the event (> 15%)"
-   ],
-   "tests": {
-    "backtest": false,
-    "monte_carlo": false,
-    "black_day": false,
-    "market": true
-   },
-   "backtest": {
-    "total_return": 33.172086948480526,
-    "cagr": 0.42433116589011344,
-    "sharpe": 0.9834479857073857,
-    "sortino": 1.1060839319949964,
-    "max_drawdown": -0.47546936736282064,
-    "volatility": 0.4773058648489978,
-    "best_day": 0.14143790694746494,
-    "worst_day": -0.20220487965789247,
-    "days": 2516,
-    "skew": -0.6386140966896812,
-    "kurtosis": 6.937638416285181,
-    "years": 9.98,
-    "trades": 21,
-    "win_rate": 0.5714285714285714,
-    "avg_trade": 0.27823782294332156,
-    "profit_factor": 15.958168704434557,
-    "avg_hold_days": 93.35533333333333,
-    "timeframe": "15m",
-    "bars": 65402,
-    "bar_sharpe": 0.9925971900908056,
-    "sharpe_2x_costs": 0.9802445556927817,
-    "cost_bps_one_way": 3.65,
-    "annual_cost_drag": 0.0015354372019077901,
-    "trades_per_day": 0.008346581875993641,
-    "data_from": "2016-12-07",
-    "looks_ahead": false
-   },
-   "market": {
-    "benchmark": "SPY",
-    "total_return": 33.172086948480526,
-    "start": "2016-12-07",
-    "end": "2026-12-10",
-    "available": true,
-    "bench_total_return": 2.7157191233836815,
-    "excess_total_return": 30.456367825096844,
-    "cagr": 0.42433116589011344,
-    "bench_cagr": 0.14049901520557428,
-    "excess_cagr": 0.28383215068453915,
-    "beats": true
-   },
-   "monte_carlo": {
-    "profitable_pct": 0.993,
-    "within_dd_pct": 0.0,
-    "passed": false
-   },
-   "black_day": {
-    "passed": false,
-    "events_covered": 7
-   },
-   "tested_at": "2026-12-11T00:06:05Z",
-   "stage": "rejected",
-   "status": "failed pre-forward tests",
-   "dsr": 0.0,
-   "trials_at_test": 292731,
-   "luck_flag": false
-  },
   "auto226432_intraday_core_overlay_15m": {
    "history": [
     {
@@ -118158,104 +116896,6 @@
    "trials_at_test": 292731,
    "luck_flag": false
   },
-  "auto226475_intraday_core_overlay_15m": {
-   "history": [
-    {
-     "at": "2026-12-11T00:06:05Z",
-     "event": "rejected: Backtest: Sharpe 0.98 < 1.0; Backtest: max drawdown 47.5% > 20%; Backtest: 21 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.6% over the event (> 15%); Black day: COVID crash: lost 20.2% in one day (> 5%); Black day: COVID crash: lost 37.9% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 31.3% over the event (> 15"
-    }
-   ],
-   "meta": {
-    "name": "auto226475_intraday_core_overlay_15m",
-    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of SPY, 200-day trend filter, orb tilt 20% on 5m bars | variation: tilt 1.4175 -> 2.835; core 1.05 -> 1.3125.",
-    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
-    "symbols": [
-     "TQQQ"
-    ],
-    "rebalance": "daily",
-    "params": {
-     "signal": "orb",
-     "signal_params": {
-      "range_minutes": 5
-     },
-     "core": 1.3125,
-     "tilt": 2.835,
-     "trend_days": 235,
-     "long_only": true
-    },
-    "timeframe": "15m"
-   },
-   "reasons": [
-    "Backtest: Sharpe 0.98 < 1.0",
-    "Backtest: max drawdown 47.5% > 20%",
-    "Backtest: 21 trades < 100",
-    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
-    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
-    "Black day: Volmageddon: lost 24.6% over the event (> 15%)"
-   ],
-   "tests": {
-    "backtest": false,
-    "monte_carlo": false,
-    "black_day": false,
-    "market": true
-   },
-   "backtest": {
-    "total_return": 33.172086948480526,
-    "cagr": 0.42433116589011344,
-    "sharpe": 0.9834479857073857,
-    "sortino": 1.1060839319949964,
-    "max_drawdown": -0.47546936736282064,
-    "volatility": 0.4773058648489978,
-    "best_day": 0.14143790694746494,
-    "worst_day": -0.20220487965789247,
-    "days": 2516,
-    "skew": -0.6386140966896812,
-    "kurtosis": 6.937638416285181,
-    "years": 9.98,
-    "trades": 21,
-    "win_rate": 0.5714285714285714,
-    "avg_trade": 0.27823782294332156,
-    "profit_factor": 15.958168704434557,
-    "avg_hold_days": 93.35533333333333,
-    "timeframe": "15m",
-    "bars": 65402,
-    "bar_sharpe": 0.9925971900908056,
-    "sharpe_2x_costs": 0.9802445556927817,
-    "cost_bps_one_way": 3.65,
-    "annual_cost_drag": 0.0015354372019077901,
-    "trades_per_day": 0.008346581875993641,
-    "data_from": "2016-12-07",
-    "looks_ahead": false
-   },
-   "market": {
-    "benchmark": "SPY",
-    "total_return": 33.172086948480526,
-    "start": "2016-12-07",
-    "end": "2026-12-10",
-    "available": true,
-    "bench_total_return": 2.7157191233836815,
-    "excess_total_return": 30.456367825096844,
-    "cagr": 0.42433116589011344,
-    "bench_cagr": 0.14049901520557428,
-    "excess_cagr": 0.28383215068453915,
-    "beats": true
-   },
-   "monte_carlo": {
-    "profitable_pct": 0.993,
-    "within_dd_pct": 0.0,
-    "passed": false
-   },
-   "black_day": {
-    "passed": false,
-    "events_covered": 7
-   },
-   "tested_at": "2026-12-11T00:06:05Z",
-   "stage": "rejected",
-   "status": "failed pre-forward tests",
-   "dsr": 0.0,
-   "trials_at_test": 292731,
-   "luck_flag": false
-  },
   "auto226476_intraday_core_overlay_15m": {
    "history": [
     {
@@ -118340,104 +116980,6 @@
    },
    "monte_carlo": {
     "profitable_pct": 0.991,
-    "within_dd_pct": 0.0,
-    "passed": false
-   },
-   "black_day": {
-    "passed": false,
-    "events_covered": 7
-   },
-   "tested_at": "2026-12-11T00:06:05Z",
-   "stage": "rejected",
-   "status": "failed pre-forward tests",
-   "dsr": 0.0,
-   "trials_at_test": 292731,
-   "luck_flag": false
-  },
-  "auto226483_intraday_core_overlay_15m": {
-   "history": [
-    {
-     "at": "2026-12-11T00:06:05Z",
-     "event": "rejected: Backtest: Sharpe 0.98 < 1.0; Backtest: max drawdown 47.5% > 20%; Backtest: 21 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.6% over the event (> 15%); Black day: COVID crash: lost 20.2% in one day (> 5%); Black day: COVID crash: lost 37.9% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 31.3% over the event (> 15"
-    }
-   ],
-   "meta": {
-    "name": "auto226483_intraday_core_overlay_15m",
-    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of SPY, 200-day trend filter, orb tilt 20% on 5m bars | variation: core 2.8 -> 5.6; 1m -> 5m bars; 5m -> 15m bars.",
-    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
-    "symbols": [
-     "TQQQ"
-    ],
-    "rebalance": "daily",
-    "params": {
-     "signal": "orb",
-     "signal_params": {
-      "range_minutes": 5
-     },
-     "core": 5.6,
-     "tilt": 0.3543,
-     "trend_days": 235,
-     "long_only": true
-    },
-    "timeframe": "15m"
-   },
-   "reasons": [
-    "Backtest: Sharpe 0.98 < 1.0",
-    "Backtest: max drawdown 47.5% > 20%",
-    "Backtest: 21 trades < 100",
-    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
-    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
-    "Black day: Volmageddon: lost 24.6% over the event (> 15%)"
-   ],
-   "tests": {
-    "backtest": false,
-    "monte_carlo": false,
-    "black_day": false,
-    "market": true
-   },
-   "backtest": {
-    "total_return": 33.172086948480526,
-    "cagr": 0.42433116589011344,
-    "sharpe": 0.9834479857073857,
-    "sortino": 1.1060839319949964,
-    "max_drawdown": -0.47546936736282064,
-    "volatility": 0.4773058648489978,
-    "best_day": 0.14143790694746494,
-    "worst_day": -0.20220487965789247,
-    "days": 2516,
-    "skew": -0.6386140966896812,
-    "kurtosis": 6.937638416285181,
-    "years": 9.98,
-    "trades": 21,
-    "win_rate": 0.5714285714285714,
-    "avg_trade": 0.27823782294332156,
-    "profit_factor": 15.958168704434557,
-    "avg_hold_days": 93.35533333333333,
-    "timeframe": "15m",
-    "bars": 65402,
-    "bar_sharpe": 0.9925971900908056,
-    "sharpe_2x_costs": 0.9802445556927817,
-    "cost_bps_one_way": 3.65,
-    "annual_cost_drag": 0.0015354372019077901,
-    "trades_per_day": 0.008346581875993641,
-    "data_from": "2016-12-07",
-    "looks_ahead": false
-   },
-   "market": {
-    "benchmark": "SPY",
-    "total_return": 33.172086948480526,
-    "start": "2016-12-07",
-    "end": "2026-12-10",
-    "available": true,
-    "bench_total_return": 2.7157191233836815,
-    "excess_total_return": 30.456367825096844,
-    "cagr": 0.42433116589011344,
-    "bench_cagr": 0.14049901520557428,
-    "excess_cagr": 0.28383215068453915,
-    "beats": true
-   },
-   "monte_carlo": {
-    "profitable_pct": 0.993,
     "within_dd_pct": 0.0,
     "passed": false
    },
@@ -122078,104 +120620,6 @@
    "trials_at_test": 292731,
    "luck_flag": false
   },
-  "auto227664_intraday_core_overlay_15m": {
-   "history": [
-    {
-     "at": "2026-12-11T00:06:05Z",
-     "event": "rejected: Backtest: Sharpe 0.98 < 1.0; Backtest: max drawdown 47.5% > 20%; Backtest: 21 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.6% over the event (> 15%); Black day: COVID crash: lost 20.2% in one day (> 5%); Black day: COVID crash: lost 37.9% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 31.3% over the event (> 15"
-    }
-   ],
-   "meta": {
-    "name": "auto227664_intraday_core_overlay_15m",
-    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of SPY, 200-day trend filter, orb tilt 20% on 5m bars | variation: core 15.625 -> 12.5.",
-    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
-    "symbols": [
-     "TQQQ"
-    ],
-    "rebalance": "daily",
-    "params": {
-     "signal": "orb",
-     "signal_params": {
-      "range_minutes": 5
-     },
-     "core": 12.5,
-     "tilt": 1.4175,
-     "trend_days": 235,
-     "long_only": true
-    },
-    "timeframe": "15m"
-   },
-   "reasons": [
-    "Backtest: Sharpe 0.98 < 1.0",
-    "Backtest: max drawdown 47.5% > 20%",
-    "Backtest: 21 trades < 100",
-    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
-    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
-    "Black day: Volmageddon: lost 24.6% over the event (> 15%)"
-   ],
-   "tests": {
-    "backtest": false,
-    "monte_carlo": false,
-    "black_day": false,
-    "market": true
-   },
-   "backtest": {
-    "total_return": 33.172086948480526,
-    "cagr": 0.42433116589011344,
-    "sharpe": 0.9834479857073857,
-    "sortino": 1.1060839319949964,
-    "max_drawdown": -0.47546936736282064,
-    "volatility": 0.4773058648489978,
-    "best_day": 0.14143790694746494,
-    "worst_day": -0.20220487965789247,
-    "days": 2516,
-    "skew": -0.6386140966896812,
-    "kurtosis": 6.937638416285181,
-    "years": 9.98,
-    "trades": 21,
-    "win_rate": 0.5714285714285714,
-    "avg_trade": 0.27823782294332156,
-    "profit_factor": 15.958168704434557,
-    "avg_hold_days": 93.35533333333333,
-    "timeframe": "15m",
-    "bars": 65402,
-    "bar_sharpe": 0.9925971900908056,
-    "sharpe_2x_costs": 0.9802445556927817,
-    "cost_bps_one_way": 3.65,
-    "annual_cost_drag": 0.0015354372019077901,
-    "trades_per_day": 0.008346581875993641,
-    "data_from": "2016-12-07",
-    "looks_ahead": false
-   },
-   "market": {
-    "benchmark": "SPY",
-    "total_return": 33.172086948480526,
-    "start": "2016-12-07",
-    "end": "2026-12-10",
-    "available": true,
-    "bench_total_return": 2.7157191233836815,
-    "excess_total_return": 30.456367825096844,
-    "cagr": 0.42433116589011344,
-    "bench_cagr": 0.14049901520557428,
-    "excess_cagr": 0.28383215068453915,
-    "beats": true
-   },
-   "monte_carlo": {
-    "profitable_pct": 0.993,
-    "within_dd_pct": 0.0,
-    "passed": false
-   },
-   "black_day": {
-    "passed": false,
-    "events_covered": 7
-   },
-   "tested_at": "2026-12-11T00:06:05Z",
-   "stage": "rejected",
-   "status": "failed pre-forward tests",
-   "dsr": 0.0,
-   "trials_at_test": 292731,
-   "luck_flag": false
-  },
   "auto227687_intraday_core_overlay_15m": {
    "history": [
     {
@@ -123058,104 +121502,6 @@
    "trials_at_test": 292731,
    "luck_flag": false
   },
-  "auto227825_intraday_core_overlay_15m": {
-   "history": [
-    {
-     "at": "2026-12-11T00:06:05Z",
-     "event": "rejected: Backtest: Sharpe 0.98 < 1.0; Backtest: max drawdown 47.5% > 20%; Backtest: 21 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.6% over the event (> 15%); Black day: COVID crash: lost 20.2% in one day (> 5%); Black day: COVID crash: lost 37.9% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 31.3% over the event (> 15"
-    }
-   ],
-   "meta": {
-    "name": "auto227825_intraday_core_overlay_15m",
-    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of SPY, 200-day trend filter, orb tilt 20% on 5m bars | variation: tilt 1.4175 -> 1.134.",
-    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
-    "symbols": [
-     "TQQQ"
-    ],
-    "rebalance": "daily",
-    "params": {
-     "signal": "orb",
-     "signal_params": {
-      "range_minutes": 5
-     },
-     "core": 15.625,
-     "tilt": 1.134,
-     "trend_days": 235,
-     "long_only": true
-    },
-    "timeframe": "15m"
-   },
-   "reasons": [
-    "Backtest: Sharpe 0.98 < 1.0",
-    "Backtest: max drawdown 47.5% > 20%",
-    "Backtest: 21 trades < 100",
-    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
-    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
-    "Black day: Volmageddon: lost 24.6% over the event (> 15%)"
-   ],
-   "tests": {
-    "backtest": false,
-    "monte_carlo": false,
-    "black_day": false,
-    "market": true
-   },
-   "backtest": {
-    "total_return": 33.172086948480526,
-    "cagr": 0.42433116589011344,
-    "sharpe": 0.9834479857073857,
-    "sortino": 1.1060839319949964,
-    "max_drawdown": -0.47546936736282064,
-    "volatility": 0.4773058648489978,
-    "best_day": 0.14143790694746494,
-    "worst_day": -0.20220487965789247,
-    "days": 2516,
-    "skew": -0.6386140966896812,
-    "kurtosis": 6.937638416285181,
-    "years": 9.98,
-    "trades": 21,
-    "win_rate": 0.5714285714285714,
-    "avg_trade": 0.27823782294332156,
-    "profit_factor": 15.958168704434557,
-    "avg_hold_days": 93.35533333333333,
-    "timeframe": "15m",
-    "bars": 65402,
-    "bar_sharpe": 0.9925971900908056,
-    "sharpe_2x_costs": 0.9802445556927817,
-    "cost_bps_one_way": 3.65,
-    "annual_cost_drag": 0.0015354372019077901,
-    "trades_per_day": 0.008346581875993641,
-    "data_from": "2016-12-07",
-    "looks_ahead": false
-   },
-   "market": {
-    "benchmark": "SPY",
-    "total_return": 33.172086948480526,
-    "start": "2016-12-07",
-    "end": "2026-12-10",
-    "available": true,
-    "bench_total_return": 2.7157191233836815,
-    "excess_total_return": 30.456367825096844,
-    "cagr": 0.42433116589011344,
-    "bench_cagr": 0.14049901520557428,
-    "excess_cagr": 0.28383215068453915,
-    "beats": true
-   },
-   "monte_carlo": {
-    "profitable_pct": 0.993,
-    "within_dd_pct": 0.0,
-    "passed": false
-   },
-   "black_day": {
-    "passed": false,
-    "events_covered": 7
-   },
-   "tested_at": "2026-12-11T00:06:05Z",
-   "stage": "rejected",
-   "status": "failed pre-forward tests",
-   "dsr": 0.0,
-   "trials_at_test": 292731,
-   "luck_flag": false
-  },
   "auto227831_intraday_core_overlay_15m": {
    "history": [
     {
@@ -123632,104 +121978,6 @@
    },
    "monte_carlo": {
     "profitable_pct": 0.991,
-    "within_dd_pct": 0.0,
-    "passed": false
-   },
-   "black_day": {
-    "passed": false,
-    "events_covered": 7
-   },
-   "tested_at": "2026-12-11T00:06:05Z",
-   "stage": "rejected",
-   "status": "failed pre-forward tests",
-   "dsr": 0.0,
-   "trials_at_test": 292731,
-   "luck_flag": false
-  },
-  "auto227874_intraday_core_overlay_15m": {
-   "history": [
-    {
-     "at": "2026-12-11T00:06:05Z",
-     "event": "rejected: Backtest: Sharpe 0.98 < 1.0; Backtest: max drawdown 47.5% > 20%; Backtest: 21 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.6% over the event (> 15%); Black day: COVID crash: lost 20.2% in one day (> 5%); Black day: COVID crash: lost 37.9% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 31.3% over the event (> 15"
-    }
-   ],
-   "meta": {
-    "name": "auto227874_intraday_core_overlay_15m",
-    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of SPY, 200-day trend filter, orb tilt 20% on 5m bars | variation: tilt 0.4445 -> 0.3556.",
-    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
-    "symbols": [
-     "TQQQ"
-    ],
-    "rebalance": "daily",
-    "params": {
-     "signal": "orb",
-     "signal_params": {
-      "range_minutes": 5
-     },
-     "core": 2.0,
-     "tilt": 0.3556,
-     "trend_days": 235,
-     "long_only": true
-    },
-    "timeframe": "15m"
-   },
-   "reasons": [
-    "Backtest: Sharpe 0.98 < 1.0",
-    "Backtest: max drawdown 47.5% > 20%",
-    "Backtest: 21 trades < 100",
-    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
-    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
-    "Black day: Volmageddon: lost 24.6% over the event (> 15%)"
-   ],
-   "tests": {
-    "backtest": false,
-    "monte_carlo": false,
-    "black_day": false,
-    "market": true
-   },
-   "backtest": {
-    "total_return": 33.172086948480526,
-    "cagr": 0.42433116589011344,
-    "sharpe": 0.9834479857073857,
-    "sortino": 1.1060839319949964,
-    "max_drawdown": -0.47546936736282064,
-    "volatility": 0.4773058648489978,
-    "best_day": 0.14143790694746494,
-    "worst_day": -0.20220487965789247,
-    "days": 2516,
-    "skew": -0.6386140966896812,
-    "kurtosis": 6.937638416285181,
-    "years": 9.98,
-    "trades": 21,
-    "win_rate": 0.5714285714285714,
-    "avg_trade": 0.27823782294332156,
-    "profit_factor": 15.958168704434557,
-    "avg_hold_days": 93.35533333333333,
-    "timeframe": "15m",
-    "bars": 65402,
-    "bar_sharpe": 0.9925971900908056,
-    "sharpe_2x_costs": 0.9802445556927817,
-    "cost_bps_one_way": 3.65,
-    "annual_cost_drag": 0.0015354372019077901,
-    "trades_per_day": 0.008346581875993641,
-    "data_from": "2016-12-07",
-    "looks_ahead": false
-   },
-   "market": {
-    "benchmark": "SPY",
-    "total_return": 33.172086948480526,
-    "start": "2016-12-07",
-    "end": "2026-12-10",
-    "available": true,
-    "bench_total_return": 2.7157191233836815,
-    "excess_total_return": 30.456367825096844,
-    "cagr": 0.42433116589011344,
-    "bench_cagr": 0.14049901520557428,
-    "excess_cagr": 0.28383215068453915,
-    "beats": true
-   },
-   "monte_carlo": {
-    "profitable_pct": 0.993,
     "within_dd_pct": 0.0,
     "passed": false
    },
@@ -126488,104 +124736,6 @@
    "trials_at_test": 294731,
    "luck_flag": false
   },
-  "auto227923_intraday_core_overlay_15m": {
-   "history": [
-    {
-     "at": "2026-12-11T00:28:28Z",
-     "event": "rejected: Backtest: Sharpe 0.98 < 1.0; Backtest: max drawdown 47.5% > 20%; Backtest: 21 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.6% over the event (> 15%); Black day: COVID crash: lost 20.2% in one day (> 5%); Black day: COVID crash: lost 37.9% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 31.3% over the event (> 15"
-    }
-   ],
-   "meta": {
-    "name": "auto227923_intraday_core_overlay_15m",
-    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of SPY, 200-day trend filter, orb tilt 20% on 5m bars | variation: tilt 0.6945 -> 0.8681.",
-    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
-    "symbols": [
-     "TQQQ"
-    ],
-    "rebalance": "daily",
-    "params": {
-     "signal": "orb",
-     "signal_params": {
-      "range_minutes": 5
-     },
-     "core": 2.8,
-     "tilt": 0.8681,
-     "trend_days": 235,
-     "long_only": true
-    },
-    "timeframe": "15m"
-   },
-   "reasons": [
-    "Backtest: Sharpe 0.98 < 1.0",
-    "Backtest: max drawdown 47.5% > 20%",
-    "Backtest: 21 trades < 100",
-    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
-    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
-    "Black day: Volmageddon: lost 24.6% over the event (> 15%)"
-   ],
-   "tests": {
-    "backtest": false,
-    "monte_carlo": false,
-    "black_day": false,
-    "market": true
-   },
-   "backtest": {
-    "total_return": 33.172086948480526,
-    "cagr": 0.42433116589011344,
-    "sharpe": 0.9834479857073857,
-    "sortino": 1.1060839319949964,
-    "max_drawdown": -0.47546936736282064,
-    "volatility": 0.4773058648489978,
-    "best_day": 0.14143790694746494,
-    "worst_day": -0.20220487965789247,
-    "days": 2516,
-    "skew": -0.6386140966896812,
-    "kurtosis": 6.937638416285181,
-    "years": 9.98,
-    "trades": 21,
-    "win_rate": 0.5714285714285714,
-    "avg_trade": 0.27823782294332156,
-    "profit_factor": 15.958168704434557,
-    "avg_hold_days": 93.35533333333333,
-    "timeframe": "15m",
-    "bars": 65402,
-    "bar_sharpe": 0.9925971900908056,
-    "sharpe_2x_costs": 0.9802445556927817,
-    "cost_bps_one_way": 3.65,
-    "annual_cost_drag": 0.0015354372019077901,
-    "trades_per_day": 0.008346581875993641,
-    "data_from": "2016-12-07",
-    "looks_ahead": false
-   },
-   "market": {
-    "benchmark": "SPY",
-    "total_return": 33.172086948480526,
-    "start": "2016-12-07",
-    "end": "2026-12-10",
-    "available": true,
-    "bench_total_return": 2.7157191233836815,
-    "excess_total_return": 30.456367825096844,
-    "cagr": 0.42433116589011344,
-    "bench_cagr": 0.14049901520557428,
-    "excess_cagr": 0.28383215068453915,
-    "beats": true
-   },
-   "monte_carlo": {
-    "profitable_pct": 0.993,
-    "within_dd_pct": 0.0,
-    "passed": false
-   },
-   "black_day": {
-    "passed": false,
-    "events_covered": 7
-   },
-   "tested_at": "2026-12-11T00:28:28Z",
-   "stage": "rejected",
-   "status": "failed pre-forward tests",
-   "dsr": 0.0,
-   "trials_at_test": 294731,
-   "luck_flag": false
-  },
   "auto227927_intraday_core_overlay_15m": {
    "history": [
     {
@@ -127552,104 +125702,6 @@
    },
    "monte_carlo": {
     "profitable_pct": 0.991,
-    "within_dd_pct": 0.0,
-    "passed": false
-   },
-   "black_day": {
-    "passed": false,
-    "events_covered": 7
-   },
-   "tested_at": "2026-12-11T00:28:28Z",
-   "stage": "rejected",
-   "status": "failed pre-forward tests",
-   "dsr": 0.0,
-   "trials_at_test": 294731,
-   "luck_flag": false
-  },
-  "auto228018_intraday_core_overlay_15m": {
-   "history": [
-    {
-     "at": "2026-12-11T00:28:28Z",
-     "event": "rejected: Backtest: Sharpe 0.98 < 1.0; Backtest: max drawdown 47.5% > 20%; Backtest: 21 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.6% over the event (> 15%); Black day: COVID crash: lost 20.2% in one day (> 5%); Black day: COVID crash: lost 37.9% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 31.3% over the event (> 15"
-    }
-   ],
-   "meta": {
-    "name": "auto228018_intraday_core_overlay_15m",
-    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of SPY, 200-day trend filter, orb tilt 20% on 5m bars | variation: 1m -> 15m bars; 15m -> 1m bars; 1m -> 15m bars.",
-    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
-    "symbols": [
-     "TQQQ"
-    ],
-    "rebalance": "daily",
-    "params": {
-     "signal": "orb",
-     "signal_params": {
-      "range_minutes": 5
-     },
-     "core": 3.5,
-     "tilt": 1.0417,
-     "trend_days": 235,
-     "long_only": true
-    },
-    "timeframe": "15m"
-   },
-   "reasons": [
-    "Backtest: Sharpe 0.98 < 1.0",
-    "Backtest: max drawdown 47.5% > 20%",
-    "Backtest: 21 trades < 100",
-    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
-    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
-    "Black day: Volmageddon: lost 24.6% over the event (> 15%)"
-   ],
-   "tests": {
-    "backtest": false,
-    "monte_carlo": false,
-    "black_day": false,
-    "market": true
-   },
-   "backtest": {
-    "total_return": 33.172086948480526,
-    "cagr": 0.42433116589011344,
-    "sharpe": 0.9834479857073857,
-    "sortino": 1.1060839319949964,
-    "max_drawdown": -0.47546936736282064,
-    "volatility": 0.4773058648489978,
-    "best_day": 0.14143790694746494,
-    "worst_day": -0.20220487965789247,
-    "days": 2516,
-    "skew": -0.6386140966896812,
-    "kurtosis": 6.937638416285181,
-    "years": 9.98,
-    "trades": 21,
-    "win_rate": 0.5714285714285714,
-    "avg_trade": 0.27823782294332156,
-    "profit_factor": 15.958168704434557,
-    "avg_hold_days": 93.35533333333333,
-    "timeframe": "15m",
-    "bars": 65402,
-    "bar_sharpe": 0.9925971900908056,
-    "sharpe_2x_costs": 0.9802445556927817,
-    "cost_bps_one_way": 3.65,
-    "annual_cost_drag": 0.0015354372019077901,
-    "trades_per_day": 0.008346581875993641,
-    "data_from": "2016-12-07",
-    "looks_ahead": false
-   },
-   "market": {
-    "benchmark": "SPY",
-    "total_return": 33.172086948480526,
-    "start": "2016-12-07",
-    "end": "2026-12-10",
-    "available": true,
-    "bench_total_return": 2.7157191233836815,
-    "excess_total_return": 30.456367825096844,
-    "cagr": 0.42433116589011344,
-    "bench_cagr": 0.14049901520557428,
-    "excess_cagr": 0.28383215068453915,
-    "beats": true
-   },
-   "monte_carlo": {
-    "profitable_pct": 0.993,
     "within_dd_pct": 0.0,
     "passed": false
    },
@@ -133309,22 +131361,1970 @@
    "dsr": 0.0,
    "trials_at_test": 294731,
    "luck_flag": false
+  },
+  "auto228811_intraday_core_overlay_30m": {
+   "history": [
+    {
+     "at": "2026-12-11T00:53:31Z",
+     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
+    }
+   ],
+   "meta": {
+    "name": "auto228811_intraday_core_overlay_30m",
+    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: tilt 0.315 -> 0.2205; tilt 0.2205 -> 0.3307.",
+    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
+    "symbols": [
+     "TQQQ"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "signal": "orb",
+     "signal_params": {
+      "range_minutes": 15
+     },
+     "core": 2.3438,
+     "tilt": 0.3307,
+     "trend_days": 226,
+     "long_only": true
+    },
+    "timeframe": "30m"
+   },
+   "reasons": [
+    "Backtest: max drawdown 47.4% > 20%",
+    "Backtest: 25 trades < 100",
+    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
+    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
+    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
+    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false,
+    "market": true
+   },
+   "backtest": {
+    "total_return": 43.442056289724015,
+    "cagr": 0.46033709999659744,
+    "sharpe": 1.037163987218323,
+    "sortino": 1.167418991291451,
+    "max_drawdown": -0.4735280107020535,
+    "volatility": 0.4760634245842707,
+    "best_day": 0.14170446275030946,
+    "worst_day": -0.1928284663954618,
+    "days": 2525,
+    "skew": -0.6273683763906118,
+    "kurtosis": 6.801298624194617,
+    "years": 10.02,
+    "trades": 25,
+    "win_rate": 0.56,
+    "avg_trade": 0.25179782138480156,
+    "profit_factor": 15.948349947240528,
+    "avg_hold_days": 78.50152,
+    "timeframe": "30m",
+    "bars": 32819,
+    "bar_sharpe": 1.0564823498626918,
+    "sharpe_2x_costs": 1.0333922180486117,
+    "cost_bps_one_way": 3.65,
+    "annual_cost_drag": 0.0018213861386138612,
+    "trades_per_day": 0.009900990099009901,
+    "data_from": "2016-11-23",
+    "looks_ahead": false
+   },
+   "market": {
+    "benchmark": "SPY",
+    "total_return": 43.442056289724015,
+    "start": "2016-11-23",
+    "end": "2026-12-10",
+    "available": true,
+    "bench_total_return": 2.734585005258278,
+    "excess_total_return": 40.70747128446574,
+    "cagr": 0.46033709999659744,
+    "bench_cagr": 0.1405410466146213,
+    "excess_cagr": 0.31979605338197614,
+    "beats": true
+   },
+   "monte_carlo": {
+    "profitable_pct": 0.993,
+    "within_dd_pct": 0.0,
+    "passed": false
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 7
+   },
+   "tested_at": "2026-12-11T00:53:31Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0,
+   "trials_at_test": 296731,
+   "luck_flag": false
+  },
+  "auto228814_intraday_core_overlay_30m": {
+   "history": [
+    {
+     "at": "2026-12-11T00:53:31Z",
+     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
+    }
+   ],
+   "meta": {
+    "name": "auto228814_intraday_core_overlay_30m",
+    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: TQQQ -> QQQ; tilt 0.2362 -> 0.4724; QQQ -> TQQQ.",
+    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
+    "symbols": [
+     "TQQQ"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "signal": "orb",
+     "signal_params": {
+      "range_minutes": 15
+     },
+     "core": 1.0,
+     "tilt": 0.4724,
+     "trend_days": 226,
+     "long_only": true
+    },
+    "timeframe": "30m"
+   },
+   "reasons": [
+    "Backtest: max drawdown 47.4% > 20%",
+    "Backtest: 25 trades < 100",
+    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
+    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
+    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
+    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false,
+    "market": true
+   },
+   "backtest": {
+    "total_return": 43.442056289724015,
+    "cagr": 0.46033709999659744,
+    "sharpe": 1.037163987218323,
+    "sortino": 1.167418991291451,
+    "max_drawdown": -0.4735280107020535,
+    "volatility": 0.4760634245842707,
+    "best_day": 0.14170446275030946,
+    "worst_day": -0.1928284663954618,
+    "days": 2525,
+    "skew": -0.6273683763906118,
+    "kurtosis": 6.801298624194617,
+    "years": 10.02,
+    "trades": 25,
+    "win_rate": 0.56,
+    "avg_trade": 0.25179782138480156,
+    "profit_factor": 15.948349947240528,
+    "avg_hold_days": 78.50152,
+    "timeframe": "30m",
+    "bars": 32819,
+    "bar_sharpe": 1.0564823498626918,
+    "sharpe_2x_costs": 1.0333922180486117,
+    "cost_bps_one_way": 3.65,
+    "annual_cost_drag": 0.0018213861386138612,
+    "trades_per_day": 0.009900990099009901,
+    "data_from": "2016-11-23",
+    "looks_ahead": false
+   },
+   "market": {
+    "benchmark": "SPY",
+    "total_return": 43.442056289724015,
+    "start": "2016-11-23",
+    "end": "2026-12-10",
+    "available": true,
+    "bench_total_return": 2.734585005258278,
+    "excess_total_return": 40.70747128446574,
+    "cagr": 0.46033709999659744,
+    "bench_cagr": 0.1405410466146213,
+    "excess_cagr": 0.31979605338197614,
+    "beats": true
+   },
+   "monte_carlo": {
+    "profitable_pct": 0.993,
+    "within_dd_pct": 0.0,
+    "passed": false
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 7
+   },
+   "tested_at": "2026-12-11T00:53:31Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0,
+   "trials_at_test": 296731,
+   "luck_flag": false
+  },
+  "auto228821_intraday_core_overlay_30m": {
+   "history": [
+    {
+     "at": "2026-12-11T00:53:31Z",
+     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
+    }
+   ],
+   "meta": {
+    "name": "auto228821_intraday_core_overlay_30m",
+    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: core 1.0 -> 2.0.",
+    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
+    "symbols": [
+     "TQQQ"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "signal": "orb",
+     "signal_params": {
+      "range_minutes": 15
+     },
+     "core": 2.0,
+     "tilt": 0.2835,
+     "trend_days": 226,
+     "long_only": true
+    },
+    "timeframe": "30m"
+   },
+   "reasons": [
+    "Backtest: max drawdown 47.4% > 20%",
+    "Backtest: 25 trades < 100",
+    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
+    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
+    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
+    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false,
+    "market": true
+   },
+   "backtest": {
+    "total_return": 43.442056289724015,
+    "cagr": 0.46033709999659744,
+    "sharpe": 1.037163987218323,
+    "sortino": 1.167418991291451,
+    "max_drawdown": -0.4735280107020535,
+    "volatility": 0.4760634245842707,
+    "best_day": 0.14170446275030946,
+    "worst_day": -0.1928284663954618,
+    "days": 2525,
+    "skew": -0.6273683763906118,
+    "kurtosis": 6.801298624194617,
+    "years": 10.02,
+    "trades": 25,
+    "win_rate": 0.56,
+    "avg_trade": 0.25179782138480156,
+    "profit_factor": 15.948349947240528,
+    "avg_hold_days": 78.50152,
+    "timeframe": "30m",
+    "bars": 32819,
+    "bar_sharpe": 1.0564823498626918,
+    "sharpe_2x_costs": 1.0333922180486117,
+    "cost_bps_one_way": 3.65,
+    "annual_cost_drag": 0.0018213861386138612,
+    "trades_per_day": 0.009900990099009901,
+    "data_from": "2016-11-23",
+    "looks_ahead": false
+   },
+   "market": {
+    "benchmark": "SPY",
+    "total_return": 43.442056289724015,
+    "start": "2016-11-23",
+    "end": "2026-12-10",
+    "available": true,
+    "bench_total_return": 2.734585005258278,
+    "excess_total_return": 40.70747128446574,
+    "cagr": 0.46033709999659744,
+    "bench_cagr": 0.1405410466146213,
+    "excess_cagr": 0.31979605338197614,
+    "beats": true
+   },
+   "monte_carlo": {
+    "profitable_pct": 0.993,
+    "within_dd_pct": 0.0,
+    "passed": false
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 7
+   },
+   "tested_at": "2026-12-11T00:53:31Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0,
+   "trials_at_test": 296731,
+   "luck_flag": false
+  },
+  "auto228822_intraday_core_overlay_30m": {
+   "history": [
+    {
+     "at": "2026-12-11T00:53:31Z",
+     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
+    }
+   ],
+   "meta": {
+    "name": "auto228822_intraday_core_overlay_30m",
+    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: core 1.0 -> 2.0.",
+    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
+    "symbols": [
+     "TQQQ"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "signal": "orb",
+     "signal_params": {
+      "range_minutes": 15
+     },
+     "core": 2.0,
+     "tilt": 0.1575,
+     "trend_days": 226,
+     "long_only": true
+    },
+    "timeframe": "30m"
+   },
+   "reasons": [
+    "Backtest: max drawdown 47.4% > 20%",
+    "Backtest: 25 trades < 100",
+    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
+    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
+    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
+    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false,
+    "market": true
+   },
+   "backtest": {
+    "total_return": 43.442056289724015,
+    "cagr": 0.46033709999659744,
+    "sharpe": 1.037163987218323,
+    "sortino": 1.167418991291451,
+    "max_drawdown": -0.4735280107020535,
+    "volatility": 0.4760634245842707,
+    "best_day": 0.14170446275030946,
+    "worst_day": -0.1928284663954618,
+    "days": 2525,
+    "skew": -0.6273683763906118,
+    "kurtosis": 6.801298624194617,
+    "years": 10.02,
+    "trades": 25,
+    "win_rate": 0.56,
+    "avg_trade": 0.25179782138480156,
+    "profit_factor": 15.948349947240528,
+    "avg_hold_days": 78.50152,
+    "timeframe": "30m",
+    "bars": 32819,
+    "bar_sharpe": 1.0564823498626918,
+    "sharpe_2x_costs": 1.0333922180486117,
+    "cost_bps_one_way": 3.65,
+    "annual_cost_drag": 0.0018213861386138612,
+    "trades_per_day": 0.009900990099009901,
+    "data_from": "2016-11-23",
+    "looks_ahead": false
+   },
+   "market": {
+    "benchmark": "SPY",
+    "total_return": 43.442056289724015,
+    "start": "2016-11-23",
+    "end": "2026-12-10",
+    "available": true,
+    "bench_total_return": 2.734585005258278,
+    "excess_total_return": 40.70747128446574,
+    "cagr": 0.46033709999659744,
+    "bench_cagr": 0.1405410466146213,
+    "excess_cagr": 0.31979605338197614,
+    "beats": true
+   },
+   "monte_carlo": {
+    "profitable_pct": 0.993,
+    "within_dd_pct": 0.0,
+    "passed": false
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 7
+   },
+   "tested_at": "2026-12-11T00:53:31Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0,
+   "trials_at_test": 296731,
+   "luck_flag": false
+  },
+  "auto228825_intraday_core_overlay_30m": {
+   "history": [
+    {
+     "at": "2026-12-11T00:53:31Z",
+     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
+    }
+   ],
+   "meta": {
+    "name": "auto228825_intraday_core_overlay_30m",
+    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: 1h -> 30m bars.",
+    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
+    "symbols": [
+     "TQQQ"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "signal": "orb",
+     "signal_params": {
+      "range_minutes": 15
+     },
+     "core": 1.3125,
+     "tilt": 0.0756,
+     "trend_days": 226,
+     "long_only": true
+    },
+    "timeframe": "30m"
+   },
+   "reasons": [
+    "Backtest: max drawdown 47.4% > 20%",
+    "Backtest: 25 trades < 100",
+    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
+    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
+    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
+    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false,
+    "market": true
+   },
+   "backtest": {
+    "total_return": 43.442056289724015,
+    "cagr": 0.46033709999659744,
+    "sharpe": 1.037163987218323,
+    "sortino": 1.167418991291451,
+    "max_drawdown": -0.4735280107020535,
+    "volatility": 0.4760634245842707,
+    "best_day": 0.14170446275030946,
+    "worst_day": -0.1928284663954618,
+    "days": 2525,
+    "skew": -0.6273683763906118,
+    "kurtosis": 6.801298624194617,
+    "years": 10.02,
+    "trades": 25,
+    "win_rate": 0.56,
+    "avg_trade": 0.25179782138480156,
+    "profit_factor": 15.948349947240528,
+    "avg_hold_days": 78.50152,
+    "timeframe": "30m",
+    "bars": 32819,
+    "bar_sharpe": 1.0564823498626918,
+    "sharpe_2x_costs": 1.0333922180486117,
+    "cost_bps_one_way": 3.65,
+    "annual_cost_drag": 0.0018213861386138612,
+    "trades_per_day": 0.009900990099009901,
+    "data_from": "2016-11-23",
+    "looks_ahead": false
+   },
+   "market": {
+    "benchmark": "SPY",
+    "total_return": 43.442056289724015,
+    "start": "2016-11-23",
+    "end": "2026-12-10",
+    "available": true,
+    "bench_total_return": 2.734585005258278,
+    "excess_total_return": 40.70747128446574,
+    "cagr": 0.46033709999659744,
+    "bench_cagr": 0.1405410466146213,
+    "excess_cagr": 0.31979605338197614,
+    "beats": true
+   },
+   "monte_carlo": {
+    "profitable_pct": 0.993,
+    "within_dd_pct": 0.0,
+    "passed": false
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 7
+   },
+   "tested_at": "2026-12-11T00:53:31Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0,
+   "trials_at_test": 296731,
+   "luck_flag": false
+  },
+  "auto228841_intraday_core_overlay_30m": {
+   "history": [
+    {
+     "at": "2026-12-11T00:53:31Z",
+     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
+    }
+   ],
+   "meta": {
+    "name": "auto228841_intraday_core_overlay_30m",
+    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: tilt 0.3528 -> 0.5292.",
+    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
+    "symbols": [
+     "TQQQ"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "signal": "orb",
+     "signal_params": {
+      "range_minutes": 15
+     },
+     "core": 1.5,
+     "tilt": 0.5292,
+     "trend_days": 226,
+     "long_only": true
+    },
+    "timeframe": "30m"
+   },
+   "reasons": [
+    "Backtest: max drawdown 47.4% > 20%",
+    "Backtest: 25 trades < 100",
+    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
+    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
+    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
+    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false,
+    "market": true
+   },
+   "backtest": {
+    "total_return": 43.442056289724015,
+    "cagr": 0.46033709999659744,
+    "sharpe": 1.037163987218323,
+    "sortino": 1.167418991291451,
+    "max_drawdown": -0.4735280107020535,
+    "volatility": 0.4760634245842707,
+    "best_day": 0.14170446275030946,
+    "worst_day": -0.1928284663954618,
+    "days": 2525,
+    "skew": -0.6273683763906118,
+    "kurtosis": 6.801298624194617,
+    "years": 10.02,
+    "trades": 25,
+    "win_rate": 0.56,
+    "avg_trade": 0.25179782138480156,
+    "profit_factor": 15.948349947240528,
+    "avg_hold_days": 78.50152,
+    "timeframe": "30m",
+    "bars": 32819,
+    "bar_sharpe": 1.0564823498626918,
+    "sharpe_2x_costs": 1.0333922180486117,
+    "cost_bps_one_way": 3.65,
+    "annual_cost_drag": 0.0018213861386138612,
+    "trades_per_day": 0.009900990099009901,
+    "data_from": "2016-11-23",
+    "looks_ahead": false
+   },
+   "market": {
+    "benchmark": "SPY",
+    "total_return": 43.442056289724015,
+    "start": "2016-11-23",
+    "end": "2026-12-10",
+    "available": true,
+    "bench_total_return": 2.734585005258278,
+    "excess_total_return": 40.70747128446574,
+    "cagr": 0.46033709999659744,
+    "bench_cagr": 0.1405410466146213,
+    "excess_cagr": 0.31979605338197614,
+    "beats": true
+   },
+   "monte_carlo": {
+    "profitable_pct": 0.993,
+    "within_dd_pct": 0.0,
+    "passed": false
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 7
+   },
+   "tested_at": "2026-12-11T00:53:31Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0,
+   "trials_at_test": 296731,
+   "luck_flag": false
+  },
+  "auto228848_intraday_core_overlay_30m": {
+   "history": [
+    {
+     "at": "2026-12-11T00:53:31Z",
+     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
+    }
+   ],
+   "meta": {
+    "name": "auto228848_intraday_core_overlay_30m",
+    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: 1h -> 30m bars; tilt 0.2363 -> 0.4726.",
+    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
+    "symbols": [
+     "TQQQ"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "signal": "orb",
+     "signal_params": {
+      "range_minutes": 15
+     },
+     "core": 3.125,
+     "tilt": 0.4726,
+     "trend_days": 226,
+     "long_only": true
+    },
+    "timeframe": "30m"
+   },
+   "reasons": [
+    "Backtest: max drawdown 47.4% > 20%",
+    "Backtest: 25 trades < 100",
+    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
+    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
+    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
+    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false,
+    "market": true
+   },
+   "backtest": {
+    "total_return": 43.442056289724015,
+    "cagr": 0.46033709999659744,
+    "sharpe": 1.037163987218323,
+    "sortino": 1.167418991291451,
+    "max_drawdown": -0.4735280107020535,
+    "volatility": 0.4760634245842707,
+    "best_day": 0.14170446275030946,
+    "worst_day": -0.1928284663954618,
+    "days": 2525,
+    "skew": -0.6273683763906118,
+    "kurtosis": 6.801298624194617,
+    "years": 10.02,
+    "trades": 25,
+    "win_rate": 0.56,
+    "avg_trade": 0.25179782138480156,
+    "profit_factor": 15.948349947240528,
+    "avg_hold_days": 78.50152,
+    "timeframe": "30m",
+    "bars": 32819,
+    "bar_sharpe": 1.0564823498626918,
+    "sharpe_2x_costs": 1.0333922180486117,
+    "cost_bps_one_way": 3.65,
+    "annual_cost_drag": 0.0018213861386138612,
+    "trades_per_day": 0.009900990099009901,
+    "data_from": "2016-11-23",
+    "looks_ahead": false
+   },
+   "market": {
+    "benchmark": "SPY",
+    "total_return": 43.442056289724015,
+    "start": "2016-11-23",
+    "end": "2026-12-10",
+    "available": true,
+    "bench_total_return": 2.734585005258278,
+    "excess_total_return": 40.70747128446574,
+    "cagr": 0.46033709999659744,
+    "bench_cagr": 0.1405410466146213,
+    "excess_cagr": 0.31979605338197614,
+    "beats": true
+   },
+   "monte_carlo": {
+    "profitable_pct": 0.993,
+    "within_dd_pct": 0.0,
+    "passed": false
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 7
+   },
+   "tested_at": "2026-12-11T00:53:31Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0,
+   "trials_at_test": 296731,
+   "luck_flag": false
+  },
+  "auto228872_intraday_core_overlay_30m": {
+   "history": [
+    {
+     "at": "2026-12-11T00:53:31Z",
+     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
+    }
+   ],
+   "meta": {
+    "name": "auto228872_intraday_core_overlay_30m",
+    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: tilt 0.3528 -> 0.5292.",
+    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
+    "symbols": [
+     "TQQQ"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "signal": "orb",
+     "signal_params": {
+      "range_minutes": 15
+     },
+     "core": 4.0,
+     "tilt": 0.5292,
+     "trend_days": 226,
+     "long_only": true
+    },
+    "timeframe": "30m"
+   },
+   "reasons": [
+    "Backtest: max drawdown 47.4% > 20%",
+    "Backtest: 25 trades < 100",
+    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
+    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
+    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
+    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false,
+    "market": true
+   },
+   "backtest": {
+    "total_return": 43.442056289724015,
+    "cagr": 0.46033709999659744,
+    "sharpe": 1.037163987218323,
+    "sortino": 1.167418991291451,
+    "max_drawdown": -0.4735280107020535,
+    "volatility": 0.4760634245842707,
+    "best_day": 0.14170446275030946,
+    "worst_day": -0.1928284663954618,
+    "days": 2525,
+    "skew": -0.6273683763906118,
+    "kurtosis": 6.801298624194617,
+    "years": 10.02,
+    "trades": 25,
+    "win_rate": 0.56,
+    "avg_trade": 0.25179782138480156,
+    "profit_factor": 15.948349947240528,
+    "avg_hold_days": 78.50152,
+    "timeframe": "30m",
+    "bars": 32819,
+    "bar_sharpe": 1.0564823498626918,
+    "sharpe_2x_costs": 1.0333922180486117,
+    "cost_bps_one_way": 3.65,
+    "annual_cost_drag": 0.0018213861386138612,
+    "trades_per_day": 0.009900990099009901,
+    "data_from": "2016-11-23",
+    "looks_ahead": false
+   },
+   "market": {
+    "benchmark": "SPY",
+    "total_return": 43.442056289724015,
+    "start": "2016-11-23",
+    "end": "2026-12-10",
+    "available": true,
+    "bench_total_return": 2.734585005258278,
+    "excess_total_return": 40.70747128446574,
+    "cagr": 0.46033709999659744,
+    "bench_cagr": 0.1405410466146213,
+    "excess_cagr": 0.31979605338197614,
+    "beats": true
+   },
+   "monte_carlo": {
+    "profitable_pct": 0.993,
+    "within_dd_pct": 0.0,
+    "passed": false
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 7
+   },
+   "tested_at": "2026-12-11T00:53:31Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0,
+   "trials_at_test": 296731,
+   "luck_flag": false
+  },
+  "auto228876_intraday_core_overlay_30m": {
+   "history": [
+    {
+     "at": "2026-12-11T00:53:31Z",
+     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
+    }
+   ],
+   "meta": {
+    "name": "auto228876_intraday_core_overlay_30m",
+    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: tilt 0.252 -> 0.126.",
+    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
+    "symbols": [
+     "TQQQ"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "signal": "orb",
+     "signal_params": {
+      "range_minutes": 15
+     },
+     "core": 2.0,
+     "tilt": 0.126,
+     "trend_days": 226,
+     "long_only": true
+    },
+    "timeframe": "30m"
+   },
+   "reasons": [
+    "Backtest: max drawdown 47.4% > 20%",
+    "Backtest: 25 trades < 100",
+    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
+    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
+    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
+    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false,
+    "market": true
+   },
+   "backtest": {
+    "total_return": 43.442056289724015,
+    "cagr": 0.46033709999659744,
+    "sharpe": 1.037163987218323,
+    "sortino": 1.167418991291451,
+    "max_drawdown": -0.4735280107020535,
+    "volatility": 0.4760634245842707,
+    "best_day": 0.14170446275030946,
+    "worst_day": -0.1928284663954618,
+    "days": 2525,
+    "skew": -0.6273683763906118,
+    "kurtosis": 6.801298624194617,
+    "years": 10.02,
+    "trades": 25,
+    "win_rate": 0.56,
+    "avg_trade": 0.25179782138480156,
+    "profit_factor": 15.948349947240528,
+    "avg_hold_days": 78.50152,
+    "timeframe": "30m",
+    "bars": 32819,
+    "bar_sharpe": 1.0564823498626918,
+    "sharpe_2x_costs": 1.0333922180486117,
+    "cost_bps_one_way": 3.65,
+    "annual_cost_drag": 0.0018213861386138612,
+    "trades_per_day": 0.009900990099009901,
+    "data_from": "2016-11-23",
+    "looks_ahead": false
+   },
+   "market": {
+    "benchmark": "SPY",
+    "total_return": 43.442056289724015,
+    "start": "2016-11-23",
+    "end": "2026-12-10",
+    "available": true,
+    "bench_total_return": 2.734585005258278,
+    "excess_total_return": 40.70747128446574,
+    "cagr": 0.46033709999659744,
+    "bench_cagr": 0.1405410466146213,
+    "excess_cagr": 0.31979605338197614,
+    "beats": true
+   },
+   "monte_carlo": {
+    "profitable_pct": 0.993,
+    "within_dd_pct": 0.0,
+    "passed": false
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 7
+   },
+   "tested_at": "2026-12-11T00:53:31Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0,
+   "trials_at_test": 296731,
+   "luck_flag": false
+  },
+  "auto228886_intraday_core_overlay_30m": {
+   "history": [
+    {
+     "at": "2026-12-11T00:53:31Z",
+     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
+    }
+   ],
+   "meta": {
+    "name": "auto228886_intraday_core_overlay_30m",
+    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: tilt 0.0706 -> 0.0494; core 2.25 -> 1.8; tilt 0.0494 -> 0.0346.",
+    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
+    "symbols": [
+     "TQQQ"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "signal": "orb",
+     "signal_params": {
+      "range_minutes": 15
+     },
+     "core": 1.8,
+     "tilt": 0.0346,
+     "trend_days": 226,
+     "long_only": true
+    },
+    "timeframe": "30m"
+   },
+   "reasons": [
+    "Backtest: max drawdown 47.4% > 20%",
+    "Backtest: 25 trades < 100",
+    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
+    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
+    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
+    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false,
+    "market": true
+   },
+   "backtest": {
+    "total_return": 43.442056289724015,
+    "cagr": 0.46033709999659744,
+    "sharpe": 1.037163987218323,
+    "sortino": 1.167418991291451,
+    "max_drawdown": -0.4735280107020535,
+    "volatility": 0.4760634245842707,
+    "best_day": 0.14170446275030946,
+    "worst_day": -0.1928284663954618,
+    "days": 2525,
+    "skew": -0.6273683763906118,
+    "kurtosis": 6.801298624194617,
+    "years": 10.02,
+    "trades": 25,
+    "win_rate": 0.56,
+    "avg_trade": 0.25179782138480156,
+    "profit_factor": 15.948349947240528,
+    "avg_hold_days": 78.50152,
+    "timeframe": "30m",
+    "bars": 32819,
+    "bar_sharpe": 1.0564823498626918,
+    "sharpe_2x_costs": 1.0333922180486117,
+    "cost_bps_one_way": 3.65,
+    "annual_cost_drag": 0.0018213861386138612,
+    "trades_per_day": 0.009900990099009901,
+    "data_from": "2016-11-23",
+    "looks_ahead": false
+   },
+   "market": {
+    "benchmark": "SPY",
+    "total_return": 43.442056289724015,
+    "start": "2016-11-23",
+    "end": "2026-12-10",
+    "available": true,
+    "bench_total_return": 2.734585005258278,
+    "excess_total_return": 40.70747128446574,
+    "cagr": 0.46033709999659744,
+    "bench_cagr": 0.1405410466146213,
+    "excess_cagr": 0.31979605338197614,
+    "beats": true
+   },
+   "monte_carlo": {
+    "profitable_pct": 0.993,
+    "within_dd_pct": 0.0,
+    "passed": false
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 7
+   },
+   "tested_at": "2026-12-11T00:53:31Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0,
+   "trials_at_test": 296731,
+   "luck_flag": false
+  },
+  "auto228902_intraday_core_overlay_30m": {
+   "history": [
+    {
+     "at": "2026-12-11T00:53:31Z",
+     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
+    }
+   ],
+   "meta": {
+    "name": "auto228902_intraday_core_overlay_30m",
+    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: tilt 0.2258 -> 0.4516.",
+    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
+    "symbols": [
+     "TQQQ"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "signal": "orb",
+     "signal_params": {
+      "range_minutes": 15
+     },
+     "core": 6.0,
+     "tilt": 0.4516,
+     "trend_days": 226,
+     "long_only": true
+    },
+    "timeframe": "30m"
+   },
+   "reasons": [
+    "Backtest: max drawdown 47.4% > 20%",
+    "Backtest: 25 trades < 100",
+    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
+    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
+    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
+    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false,
+    "market": true
+   },
+   "backtest": {
+    "total_return": 43.442056289724015,
+    "cagr": 0.46033709999659744,
+    "sharpe": 1.037163987218323,
+    "sortino": 1.167418991291451,
+    "max_drawdown": -0.4735280107020535,
+    "volatility": 0.4760634245842707,
+    "best_day": 0.14170446275030946,
+    "worst_day": -0.1928284663954618,
+    "days": 2525,
+    "skew": -0.6273683763906118,
+    "kurtosis": 6.801298624194617,
+    "years": 10.02,
+    "trades": 25,
+    "win_rate": 0.56,
+    "avg_trade": 0.25179782138480156,
+    "profit_factor": 15.948349947240528,
+    "avg_hold_days": 78.50152,
+    "timeframe": "30m",
+    "bars": 32819,
+    "bar_sharpe": 1.0564823498626918,
+    "sharpe_2x_costs": 1.0333922180486117,
+    "cost_bps_one_way": 3.65,
+    "annual_cost_drag": 0.0018213861386138612,
+    "trades_per_day": 0.009900990099009901,
+    "data_from": "2016-11-23",
+    "looks_ahead": false
+   },
+   "market": {
+    "benchmark": "SPY",
+    "total_return": 43.442056289724015,
+    "start": "2016-11-23",
+    "end": "2026-12-10",
+    "available": true,
+    "bench_total_return": 2.734585005258278,
+    "excess_total_return": 40.70747128446574,
+    "cagr": 0.46033709999659744,
+    "bench_cagr": 0.1405410466146213,
+    "excess_cagr": 0.31979605338197614,
+    "beats": true
+   },
+   "monte_carlo": {
+    "profitable_pct": 0.993,
+    "within_dd_pct": 0.0,
+    "passed": false
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 7
+   },
+   "tested_at": "2026-12-11T00:53:31Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0,
+   "trials_at_test": 296731,
+   "luck_flag": false
+  },
+  "auto228907_intraday_core_overlay_30m": {
+   "history": [
+    {
+     "at": "2026-12-11T00:53:31Z",
+     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
+    }
+   ],
+   "meta": {
+    "name": "auto228907_intraday_core_overlay_30m",
+    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: tilt 0.0529 -> 0.0661.",
+    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
+    "symbols": [
+     "TQQQ"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "signal": "orb",
+     "signal_params": {
+      "range_minutes": 15
+     },
+     "core": 3.125,
+     "tilt": 0.0661,
+     "trend_days": 226,
+     "long_only": true
+    },
+    "timeframe": "30m"
+   },
+   "reasons": [
+    "Backtest: max drawdown 47.4% > 20%",
+    "Backtest: 25 trades < 100",
+    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
+    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
+    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
+    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false,
+    "market": true
+   },
+   "backtest": {
+    "total_return": 43.442056289724015,
+    "cagr": 0.46033709999659744,
+    "sharpe": 1.037163987218323,
+    "sortino": 1.167418991291451,
+    "max_drawdown": -0.4735280107020535,
+    "volatility": 0.4760634245842707,
+    "best_day": 0.14170446275030946,
+    "worst_day": -0.1928284663954618,
+    "days": 2525,
+    "skew": -0.6273683763906118,
+    "kurtosis": 6.801298624194617,
+    "years": 10.02,
+    "trades": 25,
+    "win_rate": 0.56,
+    "avg_trade": 0.25179782138480156,
+    "profit_factor": 15.948349947240528,
+    "avg_hold_days": 78.50152,
+    "timeframe": "30m",
+    "bars": 32819,
+    "bar_sharpe": 1.0564823498626918,
+    "sharpe_2x_costs": 1.0333922180486117,
+    "cost_bps_one_way": 3.65,
+    "annual_cost_drag": 0.0018213861386138612,
+    "trades_per_day": 0.009900990099009901,
+    "data_from": "2016-11-23",
+    "looks_ahead": false
+   },
+   "market": {
+    "benchmark": "SPY",
+    "total_return": 43.442056289724015,
+    "start": "2016-11-23",
+    "end": "2026-12-10",
+    "available": true,
+    "bench_total_return": 2.734585005258278,
+    "excess_total_return": 40.70747128446574,
+    "cagr": 0.46033709999659744,
+    "bench_cagr": 0.1405410466146213,
+    "excess_cagr": 0.31979605338197614,
+    "beats": true
+   },
+   "monte_carlo": {
+    "profitable_pct": 0.993,
+    "within_dd_pct": 0.0,
+    "passed": false
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 7
+   },
+   "tested_at": "2026-12-11T00:53:31Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0,
+   "trials_at_test": 296731,
+   "luck_flag": false
+  },
+  "auto229466_intraday_core_overlay_15m": {
+   "history": [
+    {
+     "at": "2026-12-11T00:53:31Z",
+     "event": "rejected: Backtest: Sharpe 0.99 < 1.0; Backtest: max drawdown 47.5% > 20%; Backtest: 23 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.6% over the event (> 15%); Black day: COVID crash: lost 20.2% in one day (> 5%); Black day: COVID crash: lost 37.9% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 19.2% over the event (> 15"
+    }
+   ],
+   "meta": {
+    "name": "auto229466_intraday_core_overlay_15m",
+    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of SPY, 200-day trend filter, orb tilt 20% on 5m bars | variation: core 2.205 -> 1.1025.",
+    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
+    "symbols": [
+     "TQQQ"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "signal": "orb",
+     "signal_params": {
+      "range_minutes": 5
+     },
+     "core": 1.1025,
+     "tilt": 0.252,
+     "trend_days": 218,
+     "long_only": true
+    },
+    "timeframe": "15m"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.99 < 1.0",
+    "Backtest: max drawdown 47.5% > 20%",
+    "Backtest: 23 trades < 100",
+    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
+    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
+    "Black day: Volmageddon: lost 24.6% over the event (> 15%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false,
+    "market": true
+   },
+   "backtest": {
+    "total_return": 34.26053079315403,
+    "cagr": 0.42539350843655344,
+    "sharpe": 0.9882444309943134,
+    "sortino": 1.1082455795981598,
+    "max_drawdown": -0.47546936736282086,
+    "volatility": 0.47429183774991956,
+    "best_day": 0.14143790694746494,
+    "worst_day": -0.20220487965789247,
+    "days": 2533,
+    "skew": -0.650628266376263,
+    "kurtosis": 7.002059098346586,
+    "years": 10.05,
+    "trades": 23,
+    "win_rate": 0.5217391304347826,
+    "avg_trade": 0.2547608258401525,
+    "profit_factor": 14.50106160402568,
+    "avg_hold_days": 85.52847826086956,
+    "timeframe": "15m",
+    "bars": 65836,
+    "bar_sharpe": 0.99667299092895,
+    "sharpe_2x_costs": 0.9847485165338986,
+    "cost_bps_one_way": 3.65,
+    "annual_cost_drag": 0.0016703829451243585,
+    "trades_per_day": 0.009080142123963679,
+    "data_from": "2016-11-11",
+    "looks_ahead": false
+   },
+   "market": {
+    "benchmark": "SPY",
+    "total_return": 34.26053079315403,
+    "start": "2016-11-11",
+    "end": "2026-12-10",
+    "available": true,
+    "bench_total_return": 2.7975980640597182,
+    "excess_total_return": 31.462932729094312,
+    "cagr": 0.42539350843655344,
+    "bench_cagr": 0.14196680783101678,
+    "excess_cagr": 0.28342670060553665,
+    "beats": true
+   },
+   "monte_carlo": {
+    "profitable_pct": 0.991,
+    "within_dd_pct": 0.0,
+    "passed": false
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 7
+   },
+   "tested_at": "2026-12-11T00:53:31Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0,
+   "trials_at_test": 296731,
+   "luck_flag": false
+  },
+  "auto229470_intraday_core_overlay_15m": {
+   "history": [
+    {
+     "at": "2026-12-11T00:53:31Z",
+     "event": "rejected: Backtest: Sharpe 0.99 < 1.0; Backtest: max drawdown 47.5% > 20%; Backtest: 23 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.6% over the event (> 15%); Black day: COVID crash: lost 20.2% in one day (> 5%); Black day: COVID crash: lost 37.9% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 19.2% over the event (> 15"
+    }
+   ],
+   "meta": {
+    "name": "auto229470_intraday_core_overlay_15m",
+    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of SPY, 200-day trend filter, orb tilt 20% on 5m bars | variation: core 8.4376 -> 16.8752.",
+    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
+    "symbols": [
+     "TQQQ"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "signal": "orb",
+     "signal_params": {
+      "range_minutes": 5
+     },
+     "core": 16.8752,
+     "tilt": 0.448,
+     "trend_days": 218,
+     "long_only": true
+    },
+    "timeframe": "15m"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.99 < 1.0",
+    "Backtest: max drawdown 47.5% > 20%",
+    "Backtest: 23 trades < 100",
+    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
+    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
+    "Black day: Volmageddon: lost 24.6% over the event (> 15%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false,
+    "market": true
+   },
+   "backtest": {
+    "total_return": 34.26053079315403,
+    "cagr": 0.42539350843655344,
+    "sharpe": 0.9882444309943134,
+    "sortino": 1.1082455795981598,
+    "max_drawdown": -0.47546936736282086,
+    "volatility": 0.47429183774991956,
+    "best_day": 0.14143790694746494,
+    "worst_day": -0.20220487965789247,
+    "days": 2533,
+    "skew": -0.650628266376263,
+    "kurtosis": 7.002059098346586,
+    "years": 10.05,
+    "trades": 23,
+    "win_rate": 0.5217391304347826,
+    "avg_trade": 0.2547608258401525,
+    "profit_factor": 14.50106160402568,
+    "avg_hold_days": 85.52847826086956,
+    "timeframe": "15m",
+    "bars": 65836,
+    "bar_sharpe": 0.99667299092895,
+    "sharpe_2x_costs": 0.9847485165338986,
+    "cost_bps_one_way": 3.65,
+    "annual_cost_drag": 0.0016703829451243585,
+    "trades_per_day": 0.009080142123963679,
+    "data_from": "2016-11-11",
+    "looks_ahead": false
+   },
+   "market": {
+    "benchmark": "SPY",
+    "total_return": 34.26053079315403,
+    "start": "2016-11-11",
+    "end": "2026-12-10",
+    "available": true,
+    "bench_total_return": 2.7975980640597182,
+    "excess_total_return": 31.462932729094312,
+    "cagr": 0.42539350843655344,
+    "bench_cagr": 0.14196680783101678,
+    "excess_cagr": 0.28342670060553665,
+    "beats": true
+   },
+   "monte_carlo": {
+    "profitable_pct": 0.991,
+    "within_dd_pct": 0.0,
+    "passed": false
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 7
+   },
+   "tested_at": "2026-12-11T00:53:31Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0,
+   "trials_at_test": 296731,
+   "luck_flag": false
+  },
+  "auto229499_intraday_core_overlay_15m": {
+   "history": [
+    {
+     "at": "2026-12-11T00:53:31Z",
+     "event": "rejected: Backtest: Sharpe 0.99 < 1.0; Backtest: max drawdown 47.5% > 20%; Backtest: 23 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.6% over the event (> 15%); Black day: COVID crash: lost 20.2% in one day (> 5%); Black day: COVID crash: lost 37.9% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 19.2% over the event (> 15"
+    }
+   ],
+   "meta": {
+    "name": "auto229499_intraday_core_overlay_15m",
+    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of SPY, 200-day trend filter, orb tilt 20% on 5m bars | variation: tilt 0.07 -> 0.14.",
+    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
+    "symbols": [
+     "TQQQ"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "signal": "orb",
+     "signal_params": {
+      "range_minutes": 5
+     },
+     "core": 1.7578,
+     "tilt": 0.14,
+     "trend_days": 218,
+     "long_only": true
+    },
+    "timeframe": "15m"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.99 < 1.0",
+    "Backtest: max drawdown 47.5% > 20%",
+    "Backtest: 23 trades < 100",
+    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
+    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
+    "Black day: Volmageddon: lost 24.6% over the event (> 15%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false,
+    "market": true
+   },
+   "backtest": {
+    "total_return": 34.26053079315403,
+    "cagr": 0.42539350843655344,
+    "sharpe": 0.9882444309943134,
+    "sortino": 1.1082455795981598,
+    "max_drawdown": -0.47546936736282086,
+    "volatility": 0.47429183774991956,
+    "best_day": 0.14143790694746494,
+    "worst_day": -0.20220487965789247,
+    "days": 2533,
+    "skew": -0.650628266376263,
+    "kurtosis": 7.002059098346586,
+    "years": 10.05,
+    "trades": 23,
+    "win_rate": 0.5217391304347826,
+    "avg_trade": 0.2547608258401525,
+    "profit_factor": 14.50106160402568,
+    "avg_hold_days": 85.52847826086956,
+    "timeframe": "15m",
+    "bars": 65836,
+    "bar_sharpe": 0.99667299092895,
+    "sharpe_2x_costs": 0.9847485165338986,
+    "cost_bps_one_way": 3.65,
+    "annual_cost_drag": 0.0016703829451243585,
+    "trades_per_day": 0.009080142123963679,
+    "data_from": "2016-11-11",
+    "looks_ahead": false
+   },
+   "market": {
+    "benchmark": "SPY",
+    "total_return": 34.26053079315403,
+    "start": "2016-11-11",
+    "end": "2026-12-10",
+    "available": true,
+    "bench_total_return": 2.7975980640597182,
+    "excess_total_return": 31.462932729094312,
+    "cagr": 0.42539350843655344,
+    "bench_cagr": 0.14196680783101678,
+    "excess_cagr": 0.28342670060553665,
+    "beats": true
+   },
+   "monte_carlo": {
+    "profitable_pct": 0.991,
+    "within_dd_pct": 0.0,
+    "passed": false
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 7
+   },
+   "tested_at": "2026-12-11T00:53:31Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0,
+   "trials_at_test": 296731,
+   "luck_flag": false
+  },
+  "auto229502_intraday_core_overlay_15m": {
+   "history": [
+    {
+     "at": "2026-12-11T00:53:31Z",
+     "event": "rejected: Backtest: Sharpe 0.99 < 1.0; Backtest: max drawdown 47.5% > 20%; Backtest: 23 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.6% over the event (> 15%); Black day: COVID crash: lost 20.2% in one day (> 5%); Black day: COVID crash: lost 37.9% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 19.2% over the event (> 15"
+    }
+   ],
+   "meta": {
+    "name": "auto229502_intraday_core_overlay_15m",
+    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of SPY, 200-day trend filter, orb tilt 20% on 5m bars | variation: 5m -> 15m bars; tilt 2.016 -> 3.024.",
+    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
+    "symbols": [
+     "TQQQ"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "signal": "orb",
+     "signal_params": {
+      "range_minutes": 5
+     },
+     "core": 4.4299,
+     "tilt": 3.024,
+     "trend_days": 218,
+     "long_only": true
+    },
+    "timeframe": "15m"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.99 < 1.0",
+    "Backtest: max drawdown 47.5% > 20%",
+    "Backtest: 23 trades < 100",
+    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
+    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
+    "Black day: Volmageddon: lost 24.6% over the event (> 15%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false,
+    "market": true
+   },
+   "backtest": {
+    "total_return": 34.26053079315403,
+    "cagr": 0.42539350843655344,
+    "sharpe": 0.9882444309943134,
+    "sortino": 1.1082455795981598,
+    "max_drawdown": -0.47546936736282086,
+    "volatility": 0.47429183774991956,
+    "best_day": 0.14143790694746494,
+    "worst_day": -0.20220487965789247,
+    "days": 2533,
+    "skew": -0.650628266376263,
+    "kurtosis": 7.002059098346586,
+    "years": 10.05,
+    "trades": 23,
+    "win_rate": 0.5217391304347826,
+    "avg_trade": 0.2547608258401525,
+    "profit_factor": 14.50106160402568,
+    "avg_hold_days": 85.52847826086956,
+    "timeframe": "15m",
+    "bars": 65836,
+    "bar_sharpe": 0.99667299092895,
+    "sharpe_2x_costs": 0.9847485165338986,
+    "cost_bps_one_way": 3.65,
+    "annual_cost_drag": 0.0016703829451243585,
+    "trades_per_day": 0.009080142123963679,
+    "data_from": "2016-11-11",
+    "looks_ahead": false
+   },
+   "market": {
+    "benchmark": "SPY",
+    "total_return": 34.26053079315403,
+    "start": "2016-11-11",
+    "end": "2026-12-10",
+    "available": true,
+    "bench_total_return": 2.7975980640597182,
+    "excess_total_return": 31.462932729094312,
+    "cagr": 0.42539350843655344,
+    "bench_cagr": 0.14196680783101678,
+    "excess_cagr": 0.28342670060553665,
+    "beats": true
+   },
+   "monte_carlo": {
+    "profitable_pct": 0.991,
+    "within_dd_pct": 0.0,
+    "passed": false
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 7
+   },
+   "tested_at": "2026-12-11T00:53:31Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0,
+   "trials_at_test": 296731,
+   "luck_flag": false
+  },
+  "auto229504_intraday_core_overlay_15m": {
+   "history": [
+    {
+     "at": "2026-12-11T00:53:31Z",
+     "event": "rejected: Backtest: Sharpe 0.99 < 1.0; Backtest: max drawdown 47.5% > 20%; Backtest: 23 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.6% over the event (> 15%); Black day: COVID crash: lost 20.2% in one day (> 5%); Black day: COVID crash: lost 37.9% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 19.2% over the event (> 15"
+    }
+   ],
+   "meta": {
+    "name": "auto229504_intraday_core_overlay_15m",
+    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of SPY, 200-day trend filter, orb tilt 20% on 5m bars | variation: tilt 1.4112 -> 1.764.",
+    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
+    "symbols": [
+     "TQQQ"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "signal": "orb",
+     "signal_params": {
+      "range_minutes": 5
+     },
+     "core": 7.0878,
+     "tilt": 1.764,
+     "trend_days": 218,
+     "long_only": true
+    },
+    "timeframe": "15m"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.99 < 1.0",
+    "Backtest: max drawdown 47.5% > 20%",
+    "Backtest: 23 trades < 100",
+    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
+    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
+    "Black day: Volmageddon: lost 24.6% over the event (> 15%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false,
+    "market": true
+   },
+   "backtest": {
+    "total_return": 34.26053079315403,
+    "cagr": 0.42539350843655344,
+    "sharpe": 0.9882444309943134,
+    "sortino": 1.1082455795981598,
+    "max_drawdown": -0.47546936736282086,
+    "volatility": 0.47429183774991956,
+    "best_day": 0.14143790694746494,
+    "worst_day": -0.20220487965789247,
+    "days": 2533,
+    "skew": -0.650628266376263,
+    "kurtosis": 7.002059098346586,
+    "years": 10.05,
+    "trades": 23,
+    "win_rate": 0.5217391304347826,
+    "avg_trade": 0.2547608258401525,
+    "profit_factor": 14.50106160402568,
+    "avg_hold_days": 85.52847826086956,
+    "timeframe": "15m",
+    "bars": 65836,
+    "bar_sharpe": 0.99667299092895,
+    "sharpe_2x_costs": 0.9847485165338986,
+    "cost_bps_one_way": 3.65,
+    "annual_cost_drag": 0.0016703829451243585,
+    "trades_per_day": 0.009080142123963679,
+    "data_from": "2016-11-11",
+    "looks_ahead": false
+   },
+   "market": {
+    "benchmark": "SPY",
+    "total_return": 34.26053079315403,
+    "start": "2016-11-11",
+    "end": "2026-12-10",
+    "available": true,
+    "bench_total_return": 2.7975980640597182,
+    "excess_total_return": 31.462932729094312,
+    "cagr": 0.42539350843655344,
+    "bench_cagr": 0.14196680783101678,
+    "excess_cagr": 0.28342670060553665,
+    "beats": true
+   },
+   "monte_carlo": {
+    "profitable_pct": 0.991,
+    "within_dd_pct": 0.0,
+    "passed": false
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 7
+   },
+   "tested_at": "2026-12-11T00:53:31Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0,
+   "trials_at_test": 296731,
+   "luck_flag": false
+  },
+  "auto229509_intraday_core_overlay_15m": {
+   "history": [
+    {
+     "at": "2026-12-11T00:53:31Z",
+     "event": "rejected: Backtest: Sharpe 0.99 < 1.0; Backtest: max drawdown 47.5% > 20%; Backtest: 23 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.6% over the event (> 15%); Black day: COVID crash: lost 20.2% in one day (> 5%); Black day: COVID crash: lost 37.9% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 19.2% over the event (> 15"
+    }
+   ],
+   "meta": {
+    "name": "auto229509_intraday_core_overlay_15m",
+    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of SPY, 200-day trend filter, orb tilt 20% on 5m bars | variation: core 12.6564 -> 8.8595; core 8.8595 -> 4.4298; tilt 0.5018 -> 0.3513.",
+    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
+    "symbols": [
+     "TQQQ"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "signal": "orb",
+     "signal_params": {
+      "range_minutes": 5
+     },
+     "core": 4.4298,
+     "tilt": 0.3513,
+     "trend_days": 218,
+     "long_only": true
+    },
+    "timeframe": "15m"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.99 < 1.0",
+    "Backtest: max drawdown 47.5% > 20%",
+    "Backtest: 23 trades < 100",
+    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
+    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
+    "Black day: Volmageddon: lost 24.6% over the event (> 15%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false,
+    "market": true
+   },
+   "backtest": {
+    "total_return": 34.26053079315403,
+    "cagr": 0.42539350843655344,
+    "sharpe": 0.9882444309943134,
+    "sortino": 1.1082455795981598,
+    "max_drawdown": -0.47546936736282086,
+    "volatility": 0.47429183774991956,
+    "best_day": 0.14143790694746494,
+    "worst_day": -0.20220487965789247,
+    "days": 2533,
+    "skew": -0.650628266376263,
+    "kurtosis": 7.002059098346586,
+    "years": 10.05,
+    "trades": 23,
+    "win_rate": 0.5217391304347826,
+    "avg_trade": 0.2547608258401525,
+    "profit_factor": 14.50106160402568,
+    "avg_hold_days": 85.52847826086956,
+    "timeframe": "15m",
+    "bars": 65836,
+    "bar_sharpe": 0.99667299092895,
+    "sharpe_2x_costs": 0.9847485165338986,
+    "cost_bps_one_way": 3.65,
+    "annual_cost_drag": 0.0016703829451243585,
+    "trades_per_day": 0.009080142123963679,
+    "data_from": "2016-11-11",
+    "looks_ahead": false
+   },
+   "market": {
+    "benchmark": "SPY",
+    "total_return": 34.26053079315403,
+    "start": "2016-11-11",
+    "end": "2026-12-10",
+    "available": true,
+    "bench_total_return": 2.7975980640597182,
+    "excess_total_return": 31.462932729094312,
+    "cagr": 0.42539350843655344,
+    "bench_cagr": 0.14196680783101678,
+    "excess_cagr": 0.28342670060553665,
+    "beats": true
+   },
+   "monte_carlo": {
+    "profitable_pct": 0.991,
+    "within_dd_pct": 0.0,
+    "passed": false
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 7
+   },
+   "tested_at": "2026-12-11T00:53:31Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0,
+   "trials_at_test": 296731,
+   "luck_flag": false
+  },
+  "auto229565_intraday_core_overlay_15m": {
+   "history": [
+    {
+     "at": "2026-12-11T00:53:31Z",
+     "event": "rejected: Backtest: Sharpe 0.99 < 1.0; Backtest: max drawdown 47.5% > 20%; Backtest: 23 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.6% over the event (> 15%); Black day: COVID crash: lost 20.2% in one day (> 5%); Black day: COVID crash: lost 37.9% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 19.2% over the event (> 15"
+    }
+   ],
+   "meta": {
+    "name": "auto229565_intraday_core_overlay_15m",
+    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of SPY, 200-day trend filter, orb tilt 20% on 5m bars | variation: trend_days 218 -> 174; trend_days 174 -> 218; tilt 0.0717 -> 0.0358.",
+    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
+    "symbols": [
+     "TQQQ"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "signal": "orb",
+     "signal_params": {
+      "range_minutes": 5
+     },
+     "core": 2.1168,
+     "tilt": 0.0358,
+     "trend_days": 218,
+     "long_only": true
+    },
+    "timeframe": "15m"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.99 < 1.0",
+    "Backtest: max drawdown 47.5% > 20%",
+    "Backtest: 23 trades < 100",
+    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
+    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
+    "Black day: Volmageddon: lost 24.6% over the event (> 15%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false,
+    "market": true
+   },
+   "backtest": {
+    "total_return": 34.26053079315403,
+    "cagr": 0.42539350843655344,
+    "sharpe": 0.9882444309943134,
+    "sortino": 1.1082455795981598,
+    "max_drawdown": -0.47546936736282086,
+    "volatility": 0.47429183774991956,
+    "best_day": 0.14143790694746494,
+    "worst_day": -0.20220487965789247,
+    "days": 2533,
+    "skew": -0.650628266376263,
+    "kurtosis": 7.002059098346586,
+    "years": 10.05,
+    "trades": 23,
+    "win_rate": 0.5217391304347826,
+    "avg_trade": 0.2547608258401525,
+    "profit_factor": 14.50106160402568,
+    "avg_hold_days": 85.52847826086956,
+    "timeframe": "15m",
+    "bars": 65836,
+    "bar_sharpe": 0.99667299092895,
+    "sharpe_2x_costs": 0.9847485165338986,
+    "cost_bps_one_way": 3.65,
+    "annual_cost_drag": 0.0016703829451243585,
+    "trades_per_day": 0.009080142123963679,
+    "data_from": "2016-11-11",
+    "looks_ahead": false
+   },
+   "market": {
+    "benchmark": "SPY",
+    "total_return": 34.26053079315403,
+    "start": "2016-11-11",
+    "end": "2026-12-10",
+    "available": true,
+    "bench_total_return": 2.7975980640597182,
+    "excess_total_return": 31.462932729094312,
+    "cagr": 0.42539350843655344,
+    "bench_cagr": 0.14196680783101678,
+    "excess_cagr": 0.28342670060553665,
+    "beats": true
+   },
+   "monte_carlo": {
+    "profitable_pct": 0.991,
+    "within_dd_pct": 0.0,
+    "passed": false
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 7
+   },
+   "tested_at": "2026-12-11T00:53:31Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0,
+   "trials_at_test": 296731,
+   "luck_flag": false
+  },
+  "auto229568_intraday_core_overlay_15m": {
+   "history": [
+    {
+     "at": "2026-12-11T00:53:31Z",
+     "event": "rejected: Backtest: Sharpe 0.99 < 1.0; Backtest: max drawdown 47.5% > 20%; Backtest: 23 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.6% over the event (> 15%); Black day: COVID crash: lost 20.2% in one day (> 5%); Black day: COVID crash: lost 37.9% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 19.2% over the event (> 15"
+    }
+   ],
+   "meta": {
+    "name": "auto229568_intraday_core_overlay_15m",
+    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of SPY, 200-day trend filter, orb tilt 20% on 5m bars | variation: core 5.625 -> 3.9375.",
+    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
+    "symbols": [
+     "TQQQ"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "signal": "orb",
+     "signal_params": {
+      "range_minutes": 5
+     },
+     "core": 3.9375,
+     "tilt": 0.0269,
+     "trend_days": 218,
+     "long_only": true
+    },
+    "timeframe": "15m"
+   },
+   "reasons": [
+    "Backtest: Sharpe 0.99 < 1.0",
+    "Backtest: max drawdown 47.5% > 20%",
+    "Backtest: 23 trades < 100",
+    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
+    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
+    "Black day: Volmageddon: lost 24.6% over the event (> 15%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false,
+    "market": true
+   },
+   "backtest": {
+    "total_return": 34.26053079315403,
+    "cagr": 0.42539350843655344,
+    "sharpe": 0.9882444309943134,
+    "sortino": 1.1082455795981598,
+    "max_drawdown": -0.47546936736282086,
+    "volatility": 0.47429183774991956,
+    "best_day": 0.14143790694746494,
+    "worst_day": -0.20220487965789247,
+    "days": 2533,
+    "skew": -0.650628266376263,
+    "kurtosis": 7.002059098346586,
+    "years": 10.05,
+    "trades": 23,
+    "win_rate": 0.5217391304347826,
+    "avg_trade": 0.2547608258401525,
+    "profit_factor": 14.50106160402568,
+    "avg_hold_days": 85.52847826086956,
+    "timeframe": "15m",
+    "bars": 65836,
+    "bar_sharpe": 0.99667299092895,
+    "sharpe_2x_costs": 0.9847485165338986,
+    "cost_bps_one_way": 3.65,
+    "annual_cost_drag": 0.0016703829451243585,
+    "trades_per_day": 0.009080142123963679,
+    "data_from": "2016-11-11",
+    "looks_ahead": false
+   },
+   "market": {
+    "benchmark": "SPY",
+    "total_return": 34.26053079315403,
+    "start": "2016-11-11",
+    "end": "2026-12-10",
+    "available": true,
+    "bench_total_return": 2.7975980640597182,
+    "excess_total_return": 31.462932729094312,
+    "cagr": 0.42539350843655344,
+    "bench_cagr": 0.14196680783101678,
+    "excess_cagr": 0.28342670060553665,
+    "beats": true
+   },
+   "monte_carlo": {
+    "profitable_pct": 0.991,
+    "within_dd_pct": 0.0,
+    "passed": false
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 7
+   },
+   "tested_at": "2026-12-11T00:53:31Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0,
+   "trials_at_test": 296731,
+   "luck_flag": false
   }
  },
- "updated": "2026-12-11T00:28:35Z",
+ "updated": "2026-12-11T00:53:38Z",
  "runs": [
-  {
-   "at": "2026-12-08T03:13:52Z",
-   "queued": 28,
-   "tested": 100,
-   "promoted": 0,
-   "rejected": 20,
-   "approved": 0,
-   "rundowns": 0,
-   "checkpoints": 0,
-   "luck_flags": 99,
-   "trials": 1699
-  },
   {
    "at": "2026-12-08T03:16:52Z",
    "queued": 39,
@@ -135180,12 +135180,34 @@
    "random_blends": 150,
    "archived": 2000,
    "storage_pct": 96.6
+  },
+  {
+   "at": "2026-12-11T00:53:38Z",
+   "queued": 2000,
+   "tested": 2046,
+   "promoted": 0,
+   "rejected": 2000,
+   "approved": 0,
+   "rundowns": 0,
+   "laptop_tested": 0,
+   "laptop_passes_to_retest": 0,
+   "fan_backfill": 0,
+   "pulled_market": 0,
+   "checkpoints": 0,
+   "luck_flags": 81,
+   "trials": 296731,
+   "minutes": 7.9,
+   "autogen": 1333,
+   "ideaspace": 0,
+   "random_blends": 150,
+   "archived": 2000,
+   "storage_pct": 97.8
   }
  ],
  "multiple_testing": {
-  "trials": 294731,
-  "archived_trials": 160275,
-  "sharpe_needed_to_beat_luck": 6.44,
+  "trials": 296731,
+  "archived_trials": 162275,
+  "sharpe_needed_to_beat_luck": 6.42,
   "threshold": 0.95,
   "flagged": [
    "lap_0656f15fd776_blend",
@@ -135274,7 +135296,7 @@
  "backlog": {
   "rejected": 723,
   "duplicate name, skipped": 112,
-  "queued": 40971,
+  "queued": 40550,
   "forward testing": 36,
   "passed tests, waiting for a slot": 46,
   "testing": 24
@@ -135809,50 +135831,50 @@
  "storage": {
   "mode": "tight",
   "level": "critical",
-  "pct": 96.6,
+  "pct": 97.8,
   "worst": "file_mb",
   "limits": {
    "repo_mb": {
-    "used": 404.8,
+    "used": 450.6,
     "limit": 2000,
-    "pct": 20.2
+    "pct": 22.5
    },
    "live_mb": {
-    "used": 346.9,
+    "used": 349.4,
     "limit": 600,
-    "pct": 57.8
+    "pct": 58.2
    },
    "file_mb": {
-    "used": 96.6,
+    "used": 97.8,
     "limit": 100,
-    "pct": 96.6,
+    "pct": 97.8,
     "file": "research/log.jsonl"
    },
    "archive_mb": {
-    "used": 139.5,
+    "used": 141.0,
     "limit": 600,
-    "pct": 23.2
+    "pct": 23.5
    }
   },
   "pruned_last_run": {
    "stripped": 0,
    "files": 0
   },
-  "checked": "2026-12-11T00:29:30Z",
+  "checked": "2026-12-11T00:54:34Z",
   "pruned_total": 0,
   "alerted": "2026-12-11:critical"
  },
  "archive": {
-  "count": 162275,
-  "sr_sum": 4359.910911009531,
-  "sr_sumsq": 2301.7463560508095,
-  "files": 76,
+  "count": 164275,
+  "sr_sum": 4460.0652282983465,
+  "sr_sumsq": 2307.2057149522616,
+  "files": 77,
   "by_bucket": {
-   "daily": 86984,
-   "minute": 51173,
-   "hourly": 51372
+   "daily": 87651,
+   "minute": 51839,
+   "hourly": 52039
   },
-  "last_file": "state/archive/20261211T002931Z.jsonl.gz"
+  "last_file": "state/archive/20261211T005435Z.jsonl.gz"
  },
  "retests": {
   "momentum_last_lookahead": {
