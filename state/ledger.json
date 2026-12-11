@@ -1,3 +1,669 @@
 {
- "sleeves": {}
+ "sleeves": {
+  "evo29956_mix16964_ibs_re_lead_l_relati": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 50818.82465733642,
+   "positions": {
+    "QQQ": 18.0,
+    "EFA": 153.0,
+    "XLK": 145.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99985.2500723755
+    }
+   ]
+  },
+  "evo38602_mix30083_ratio__wf_mod_lead_l_ibs_re": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 73666.54201391144,
+   "positions": {
+    "IEF": 224.0,
+    "XLK": 37.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99992.1023319046
+    }
+   ]
+  },
+  "evo38608_mix30134_lead_l_correl_ibs_re": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 59935.42478392334,
+   "positions": {
+    "QQQ": 48.0,
+    "SMH": 22.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99987.98423216553
+    }
+   ]
+  },
+  "evo39466_mix30104_ibs_re_lead_l_breadt_breadt": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 54880.67284358902,
+   "positions": {
+    "GLD": 13.0,
+    "QQQ": 13.0,
+    "IEF": 137.0,
+    "XLK": 127.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99986.46826137466
+    }
+   ]
+  },
+  "lap_02a549403088_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 186.12447976379394,
+   "positions": {
+    "QQQ": 28.0,
+    "IEF": 892.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99970.06481789856
+    }
+   ]
+  },
+  "lap_0656f15fd776_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 33670.04692338867,
+   "positions": {
+    "QQQ": 52.0,
+    "GLD": 97.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99980.10698198242
+    }
+   ]
+  },
+  "lap_0dd48d99114b_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 720.4694962394715,
+   "positions": {
+    "IEF": 833.0,
+    "QQQ": 17.0,
+    "TLT": 58.0,
+    "XLK": 46.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99970.22507332687
+    }
+   ]
+  },
+  "lap_0ef3a0a3e46a_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 66709.05068363648,
+   "positions": {
+    "QQQ": 13.0,
+    "IEF": 272.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99990.01571049195
+    }
+   ]
+  },
+  "lap_3090fcfbd552_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 52595.80839824219,
+   "positions": {
+    "QQQ": 23.0,
+    "SMH": 16.0,
+    "TLT": 316.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99985.7830076172
+    }
+   ]
+  },
+  "lap_3158d13e8877_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 25064.49128426056,
+   "positions": {
+    "GLD": 40.0,
+    "QQQ": 21.0,
+    "SPY": 35.0,
+    "IWD": 93.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99977.5260895584
+    }
+   ]
+  },
+  "lap_33270ad87b7b_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 100000.0,
+   "positions": {},
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 100000.0
+    }
+   ]
+  },
+  "lap_4b15d6c50c2e_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 11253.879845730591,
+   "positions": {
+    "QQQ": 35.0,
+    "SPY": 39.0,
+    "TLT": 474.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99973.38414870911
+    }
+   ]
+  },
+  "lap_53e09c8a9185_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 15149.397241033936,
+   "positions": {
+    "QQQ": 27.0,
+    "IEF": 736.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99974.55245343628
+    }
+   ]
+  },
+  "lap_685e16bd7b17_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 73413.43601455231,
+   "positions": {
+    "GLD": 26.0,
+    "XLK": 68.0,
+    "TLT": 87.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99992.0264228775
+    }
+   ]
+  },
+  "lap_69ab9478fbd9_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 231.6592161048889,
+   "positions": {
+    "QQQ": 74.0,
+    "IEF": 571.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99970.07847422257
+    }
+   ]
+  },
+  "lap_69ea156901d1_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 5721.166124196625,
+   "positions": {
+    "SHY": 532.0,
+    "TLT": 55.0,
+    "XLK": 43.0,
+    "IEF": 433.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99971.72483238754
+    }
+   ]
+  },
+  "lap_6f3dea533526_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 67373.42083334351,
+   "positions": {
+    "QQQ": 51.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99990.21496176148
+    }
+   ]
+  },
+  "lap_71f7518daa68_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 38114.79028584595,
+   "positions": {
+    "QQQ": 58.0,
+    "SMH": 23.0,
+    "GLD": 44.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99981.44000508424
+    }
+   ]
+  },
+  "lap_7c01f2ce0a4d_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 35377.88862052918,
+   "positions": {
+    "SPY": 39.0,
+    "IEF": 404.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99980.61918083191
+    }
+   ]
+  },
+  "lap_856bc8601c2e_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 277.0770655838013,
+   "positions": {
+    "GLD": 66.0,
+    "QQQ": 59.0,
+    "IEF": 430.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99970.09209549103
+    }
+   ]
+  },
+  "lap_9ecba1e585d7_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 25474.053187637328,
+   "positions": {
+    "QQQ": 23.0,
+    "GLD": 73.0,
+    "XLK": 160.0,
+    "TLT": 122.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99977.6489212799
+    }
+   ]
+  },
+  "lap_9fe6fe8b899d_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 50008.47910277557,
+   "positions": {
+    "SHY": 614.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99985.00704161834
+    }
+   ]
+  },
+  "lap_a35bd6c28e67_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 14282.948106601714,
+   "positions": {
+    "QQQ": 36.0,
+    "IEF": 355.0,
+    "TLT": 170.0,
+    "XLY": 70.0,
+    "XLV": 45.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99974.29259665299
+    }
+   ]
+  },
+  "lap_b8a86cc5ab07_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 27556.0696645813,
+   "positions": {
+    "QQQ": 69.0,
+    "XLE": 480.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99978.2733388977
+    }
+   ]
+  },
+  "lap_bcb5e0ac37e5_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 551.0547267852784,
+   "positions": {
+    "QQQ": 54.0,
+    "TLT": 131.0,
+    "IEF": 590.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99970.1742641388
+    }
+   ]
+  },
+  "lap_ccffc871cc58_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 73092.52004359817,
+   "positions": {
+    "IEF": 215.0,
+    "QLD": 104.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99991.93017695998
+    }
+   ]
+  },
+  "lap_d0b184431303_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 406.0197590072632,
+   "positions": {
+    "SPY": 72.0,
+    "TLT": 135.0,
+    "XLK": 242.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99970.1307666977
+    }
+   ]
+  },
+  "lap_d16014f54375_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 30856.3889159317,
+   "positions": {
+    "QQQ": 61.0,
+    "TLT": 147.0,
+    "XLK": 116.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99979.26313773346
+    }
+   ]
+  },
+  "lap_d351140657cd_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 13809.73932252884,
+   "positions": {
+    "IEF": 499.0,
+    "TLT": 64.0,
+    "SMH": 21.0,
+    "GLD": 54.0,
+    "XLK": 50.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99974.15067659378
+    }
+   ]
+  },
+  "lap_dc12d39ff102_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 52243.907296829224,
+   "positions": {
+    "GLD": 44.0,
+    "QQQ": 24.0,
+    "TLT": 85.0,
+    "XLK": 67.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99985.67746894836
+    }
+   ]
+  },
+  "lap_e22860d0243a_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 33717.82007061462,
+   "positions": {
+    "GLD": 97.0,
+    "TLT": 162.0,
+    "XLK": 128.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99980.1213096283
+    }
+   ]
+  },
+  "net13523_g_pb_iwm_20_0p08_200_x_lap_d0b184431303_blend": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 406.0197590072632,
+   "positions": {
+    "SPY": 72.0,
+    "TLT": 135.0,
+    "XLK": 242.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99970.1307666977
+    }
+   ]
+  },
+  "net38656_lap_d16014f54375_blend_x_sp2_breadth_regime_32695": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 37381.575163279726,
+   "positions": {
+    "GLD": 48.0,
+    "QQQ": 41.0,
+    "TLT": 98.0,
+    "XLK": 77.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99981.22010651702
+    }
+   ]
+  },
+  "net47748_mix43643_lead_l_wf_mod_s_x_sp4_ibs_reversion_43582": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 72856.77926811295,
+   "positions": {
+    "IEF": 67.0,
+    "QLD": 135.0,
+    "XLK": 75.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99991.85947593766
+    }
+   ]
+  },
+  "net53213_mix30195_ratio__ibs_re_x_sp5_amihud_regime_51121": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 43637.285435220336,
+   "positions": {
+    "UPRO": 55.0,
+    "GLD": 74.0,
+    "IEF": 273.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99983.09625675355
+    }
+   ]
+  },
+  "net53216_lap_33270ad87b7b_blend_x_sp5_amihud_regime_51059": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 88751.5461536377,
+   "positions": {
+    "GLD": 33.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99996.62647590332
+    }
+   ]
+  },
+  "net74931_evo59366_evo56959_mix553_x_ix60689_stock_bond_corr_": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 27198.285832691956,
+   "positions": {
+    "TLT": 552.0,
+    "XLK": 177.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99978.16603593902
+    }
+   ]
+  },
+  "net95281_lap_e3ca29fae245_blend_x_sp7_semivariance_regime_": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 16914.628136159514,
+   "positions": {
+    "SHY": 281.0,
+    "QQQ": 14.0,
+    "SMH": 19.0,
+    "TLT": 527.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99975.08186388169
+    }
+   ]
+  },
+  "net95282_lap_33270ad87b7b_blend_x_sp7_semivariance_regime_": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 78184.8167828125,
+   "positions": {
+    "GLD": 64.0
+   },
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 99993.4574078125
+    }
+   ]
+  },
+  "net97032_net74931_evo59366_evo569_x_sp8_breadth_regime_88760": {
+   "purpose": "forward_test",
+   "start_capital": 100000,
+   "cash": 100000.0,
+   "positions": {},
+   "opened": "2026-12-11",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "equity": 100000.0
+    }
+   ]
+  }
+ }
 }
