@@ -316,6 +316,12 @@ def run(retest_all: bool = False) -> dict:
     except Exception as exc:
         print(f"[storage] skipped: {exc}")
         summary["storage"] = {}
+    try:  # research/log.jsonl must stay under GitHub's 100 MB file limit or the results push is refused
+        rotated = archive.rotate_logs()
+        if rotated:
+            print(f"[archive] rotated logs: {rotated}")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[archive] log rotation skipped: {exc}")
     summary["archived"] = archive.run(pipe)
     pipe["backlog"] = backlog.sync(pipe)
     # minutes this run used (the continuous cycle keeps each UTC day inside research_queue.daily_minutes)

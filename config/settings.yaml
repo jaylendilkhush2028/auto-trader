@@ -123,6 +123,10 @@ archive:
   # duplicate checks still include every archived idea.
   keep_notable: 2000
   keep_per_bucket: 300
+  # research/log.jsonl rotation (GitHub refuses files over 100 MB): past log_max_mb, all but the newest
+  # log_keep_lines lines move to research/log_archive/<UTC time>-log.jsonl.gz
+  log_max_mb: 40
+  log_keep_lines: 5000
 
 storage:
   # Storage watch (autotrader/storage.py), every pipeline run. Limits in MB: GitHub repo with history (GitHub asks

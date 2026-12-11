@@ -74,6 +74,39 @@ def max_archived_id() -> int:
     return max((int(r[0]) for r in index_rows() if r and r[0].isdigit()), default=0)
 
 
+LOG_ARCHIVE_DIR = ROOT / "research" / "log_archive"
+ROTATED_LOGS = [ROOT / "research" / "log.jsonl"]
+
+
+def rotate_logs(max_mb: float | None = None, keep_lines: int | None = None) -> dict:
+    """Keep append-only research logs under GitHub's 100 MB file limit.
+
+    On 2026-12-11 research/log.jsonl reached 99 MiB and every pipeline push was refused (GH001), so a run's
+    results were lost. When a log passes `archive.log_max_mb`, every line but the newest `archive.log_keep_lines`
+    moves into research/log_archive/<UTC time>-<log name>.jsonl.gz (immutable, nothing is deleted). Readers only
+    use the newest lines (dashboard: last 100); duplicate checks use the backlog + backlog_archive.tsv, not this log.
+    """
+    cfg = settings().get("archive", {})
+    max_mb = cfg.get("log_max_mb", 40) if max_mb is None else max_mb
+    keep_lines = cfg.get("log_keep_lines", 5000) if keep_lines is None else keep_lines
+    out = {}
+    for path in ROTATED_LOGS:
+        if not path.exists() or path.stat().st_size <= max_mb * 1024 * 1024:
+            continue
+        lines = path.read_text().splitlines(keepends=True)
+        old, new = lines[:-keep_lines] if keep_lines else lines, lines[-keep_lines:] if keep_lines else []
+        if not old:
+            continue
+        LOG_ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        dest = LOG_ARCHIVE_DIR / f"{stamp}-{path.stem}.jsonl.gz"
+        with gzip.open(dest, "wt") as fh:
+            fh.writelines(old)
+        path.write_text("".join(new))
+        out[path.name] = {"moved": len(old), "kept": len(new), "file": str(dest.relative_to(ROOT))}
+    return out
+
+
 def run(pipe: dict) -> dict:
     """Archive rejected backlog ideas that are not worth keeping live. Returns what was archived."""
     from .evolve import signature
