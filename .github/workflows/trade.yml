@@ -15,6 +15,10 @@ on:
         description: "Trade now even if not near the close (or already traded today)"
         type: boolean
         default: false
+      wait:
+        description: "Started early by the pipeline: sleep until 15:18 ET, then trade only if not traded yet today"
+        type: boolean
+        default: false
 permissions:
   contents: write
   actions: write    # to start the dashboard publish after a real trading run
@@ -24,7 +28,7 @@ concurrency:
 jobs:
   trade:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 100   # a `wait` run sleeps up to 75 min before the window
     env:
       DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -37,8 +41,15 @@ jobs:
       DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
     steps:
       - uses: actions/checkout@v5
+      - name: Wait for the window (pipeline started this run early)
+        if: inputs.wait
+        run: |
+          s=$(python3 autotrader/trade_gate.py --wait-seconds); echo "sleeping ${s}s"; sleep "$s"
+          git fetch -q origin main && git checkout -q -f origin/main   # latest account.json: traded already?
       - name: Gate (in the window, not traded yet today?)
         id: gate
+        env:
+          TRADE_GATE_EVENT: ${{ inputs.wait && 'schedule' || '' }}
         run: python3 autotrader/trade_gate.py >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v6
         if: steps.gate.outputs.run == 'true'

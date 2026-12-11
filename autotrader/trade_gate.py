@@ -12,6 +12,12 @@ Manual runs (workflow_dispatch) always pass. Prints `run=true|false` for $GITHUB
 happened that day): the pipeline and the watchdog run it after every run and dispatch trade.yml when it exits
 0, i.e. when a scheduled firing would have gone through right now (weekday, 15:15-15:57 ET, not traded yet).
 
+`--soon` (2026-12-11: no trading run on 12-09 or 12-10 because GitHub skipped every scheduled firing and no
+pipeline run happened to end inside the 42-minute window) exits 0 during the hour before the window on a
+weekday that hasn't traded yet. The pipeline then dispatches trade.yml with `wait: true`; that run sleeps until
+the window opens (`--wait-seconds` prints how long), pulls the latest main, and passes the same check a
+scheduled firing would, so several waiting runs still trade only once.
+
 Run it by path (`python autotrader/trade_gate.py`), so it doesn't need the package's dependencies.
 """
 from __future__ import annotations
@@ -48,13 +54,43 @@ def decide(now_utc: datetime, event: str, last_traded: str | None) -> tuple[bool
     return True, f"in the window (New York time {ny:%H:%M}), not traded yet today"
 
 
+def soon(now_utc: datetime, last_traded: str | None, lead_min: int = 60) -> tuple[bool, str]:
+    """True during the `lead_min` minutes before the window opens, on a weekday not traded yet."""
+    ny = now_utc.astimezone(NY)
+    if ny.weekday() >= 5:
+        return False, f"weekend in New York ({ny:%a %H:%M})"
+    if last_traded == ny.date().isoformat():
+        return False, f"already traded today ({last_traded})"
+    opens = ny.replace(hour=15, minute=OPEN_MIN, second=0, microsecond=0)
+    left = (opens - ny).total_seconds() / 60
+    if 0 < left <= lead_min:
+        return True, f"window opens in {left:.0f} min (New York time {ny:%H:%M})"
+    return False, f"not within {lead_min} min before the window (New York time {ny:%H:%M})"
+
+
+def wait_seconds(now_utc: datetime, extra_min: int = 3) -> int:
+    """Seconds until `extra_min` minutes after the window opens today (0 if already past)."""
+    ny = now_utc.astimezone(NY)
+    target = ny.replace(hour=15, minute=OPEN_MIN + extra_min, second=0, microsecond=0)
+    return max(0, int((target - ny).total_seconds()))
+
+
 def main() -> int:
+    now = datetime.now(tz=ZoneInfo("UTC"))
+    if "--wait-seconds" in sys.argv[1:]:
+        print(min(wait_seconds(now), 75 * 60))
+        return 0
+    if "--soon" in sys.argv[1:]:
+        acct = Path(os.environ.get("TRADE_GATE_ACCOUNT") or ACCOUNT)
+        ok, why = soon(now, traded_day(acct))
+        print(f"trade soon: {why}", file=sys.stderr)
+        return 0 if ok else 1
     if "--due" in sys.argv[1:]:
         acct = Path(os.environ.get("TRADE_GATE_ACCOUNT") or ACCOUNT)   # the pipeline passes main's latest copy
         ok, why = decide(datetime.now(tz=ZoneInfo("UTC")), "schedule", traded_day(acct))
         print(f"trade due: {why}", file=sys.stderr)
         return 0 if ok else 1
-    ok, why = decide(datetime.now(tz=ZoneInfo("UTC")), os.environ.get("GITHUB_EVENT_NAME", "workflow_dispatch"),
+    ok, why = decide(now, os.environ.get("TRADE_GATE_EVENT") or os.environ.get("GITHUB_EVENT_NAME", "workflow_dispatch"),
                      traded_day())
     print(f"trade gate: {why}", file=sys.stderr)
     print(f"run={'true' if ok else 'false'}")

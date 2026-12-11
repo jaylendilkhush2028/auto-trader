@@ -56,3 +56,19 @@ def test_due_flag_uses_schedule_rules(tmp_path, monkeypatch):
     r = subprocess.run([sys.executable, str(gate), "--due"], env={"TRADE_GATE_ACCOUNT": str(acct), "PATH": ""},
                        capture_output=True, text=True)
     assert r.returncode in (0, 1) and "trade due:" in r.stderr and r.stdout == ""
+
+
+def test_soon_only_in_the_hour_before_the_window():
+    from zoneinfo import ZoneInfo
+    tg = trade_gate
+    ny = ZoneInfo("America/New_York")
+    thu = datetime(2026, 12, 10, 14, 30, tzinfo=ny)
+    assert tg.soon(thu, None)[0]
+    assert not tg.soon(thu.replace(hour=13, minute=30), None)[0]     # too early
+    assert not tg.soon(thu.replace(hour=15, minute=20), None)[0]     # already in the window (--due handles it)
+    assert not tg.soon(thu, "2026-12-10")[0]                         # traded today
+    assert not tg.soon(datetime(2026, 12, 12, 14, 30, tzinfo=ny), None)[0]   # Saturday
+    assert tg.wait_seconds(thu) == 48 * 60                           # until 15:18 ET
+    assert tg.wait_seconds(thu.replace(hour=15, minute=40)) == 0
+    ok, _ = tg.decide(thu.replace(hour=15, minute=18), "schedule", None)
+    assert ok

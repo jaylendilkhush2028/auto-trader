@@ -1468,3 +1468,90 @@ NEW_CATEGORIES["momentum_panic_states"] = {
               "Moments' (JFE 2015)",
     "url": "https://doi.org/10.1016/j.jfineco.2015.12.002"}
 SAMPLERS["panic_state_momentum"] = _sample_panic_state_momentum
+
+
+# ---------------------------------------------------------------- sprint 20 (2026-12-11): housing leads the cycle
+
+HOUSING_SIGNALS = ["ITB", "XHB"]                      # homebuilder ETFs (2006+)
+HOUSING_BASES = ["SPY", "IWM", "cash"]                # relative to the market, small caps, or on its own
+HOUSING_RISK_ON = ["SPY", "QQQ", "IWM", "XLY", "XLF", "XLK", "SSO", "QLD"]
+HOUSING_RISK_OFF = ["IEF", "SHY", "TLT", "GLD", "XLP", "XLU", "cash"]
+
+
+def housing_health(d, signal: str, base: str, mode: str, n: int, thr: float) -> pd.Series:
+    """1.0 while homebuilders look healthy at today's close, 0.0 when they roll over, NaN until enough history.
+    The line is the homebuilder ETF itself (base "cash") or its ratio to `base`. mode "ma": line above its n-day
+    average (thr = required margin, e.g. -0.02 tolerates 2% below); "ret": the line's n-day return above thr;
+    "high": the line less than thr below its n-day high (thr = allowed drawdown from that high, e.g. 0.15)."""
+    s = d.close[signal]
+    line = s if base == "cash" else s / d.close[base]
+    n = int(n)
+    if mode == "ma":
+        ref = _sma(line, n)
+        ok = (line / ref - 1.0) > float(thr)
+    elif mode == "ret":
+        ref = line.shift(n)
+        ok = (line / ref - 1.0) > float(thr)
+    else:  # "high"
+        ref = line.rolling(n, min_periods=n).max()
+        ok = (line / ref - 1.0) > -abs(float(thr))
+    return ok.astype(float).where(ref.notna() & line.notna())
+
+
+@family
+def housing_lead_regime(d, signal="ITB", base="SPY", mode="ma", n=126, thr=0.0, confirm=1, risk_on="SPY",
+                        risk_off="IEF", trend=0, freq="W"):
+    """Leamer, 'Housing IS the Business Cycle': residential investment turns down well before recessions, and
+    homebuilder stocks price that turn early. Hold `risk_on` while homebuilders are healthy (`housing_health`)
+    for `confirm` closes in a row; when they roll over, hold `risk_off` ("cash" = flat). trend > 0 keeps
+    risk_on anyway while it is above its own trend-day average (only exit when both housing and price weaken)."""
+    h = housing_health(d, signal, base, mode, n, thr)
+    ok = h.notna()
+    k = max(1, int(confirm))
+    bad = (h == 0.0).astype(float)
+    good = (h == 1.0).astype(float)
+    # switch only after `confirm` closes in a row agree; in between keep the previous state (no look-ahead)
+    sig = pd.Series(np.nan, index=h.index)
+    sig[good.rolling(k, min_periods=k).sum() >= k] = 1.0
+    sig[bad.rolling(k, min_periods=k).sum() >= k] = 0.0
+    on = sig.ffill()
+    if trend:
+        c = d.close[risk_on]
+        on = on.where(~(c >= _sma(c, int(trend))), 1.0)
+    on = on.where(ok, 0.0).fillna(0.0)
+    w = pd.DataFrame(0.0, index=d.close.index, columns=d.close.columns)
+    w[risk_on] = on.values
+    if risk_off != "cash" and risk_off in w.columns and risk_off != risk_on:
+        w[risk_off] = np.where(ok, 1.0 - on.values, 0.0)
+    return _rebalance(w, freq) if freq != "D" else w
+
+
+def _sample_housing_lead_regime(rng: random.Random) -> dict:
+    signal, base = rng.choice(HOUSING_SIGNALS), rng.choice(HOUSING_BASES)
+    mode = rng.choice(["ma", "ret", "high"])
+    on = rng.choice(HOUSING_RISK_ON)
+    off = rng.choice([x for x in HOUSING_RISK_OFF if x != on])
+    thr = {"ma": [-0.03, -0.01, 0.0, 0.01], "ret": [-0.1, -0.05, 0.0, 0.03],
+           "high": [0.1, 0.15, 0.2, 0.3]}[mode]
+    params = {"signal": signal, "base": base, "mode": mode,
+              "n": rng.choice([21, 42, 63, 126, 189, 252]), "thr": rng.choice(thr),
+              "confirm": rng.choice([1, 3, 5, 10]), "risk_on": on, "risk_off": off,
+              "trend": rng.choice([0, 0, 100, 200]), "freq": rng.choice(["D", "W", "W", "M"])}
+    overlays = ["vol_target"] if rng.random() < 0.2 else []
+    members = [signal] + ([base] if base != "cash" else [])
+    return _idea("housing_lead_regime", sorted(set(members)), on, off, params, overlays)
+
+
+NEW_CATEGORIES["housing_leads_the_cycle"] = {
+    "families": ["housing_lead_regime"], "sprint": 20, "added": "2026-12-11",
+    "summary": "Watch homebuilder stocks (ITB or XHB), on their own or against SPY or small caps. While they hold "
+               "up (above their 1-12 month average, positive return, or near their high), hold stocks, tech, "
+               "small caps, consumer, financials or 2x ETFs; once they roll over, wait in Treasuries, gold, "
+               "staples, utilities or cash.",
+    "why": "housing is the most interest-rate-sensitive part of the economy and turns down first: residential "
+           "investment led 8 of 10 US recessions by several quarters, and homebuilder stocks price that turn "
+           "(they peaked in 2005, two years before the 2007 market top), so their weakness is an early, "
+           "economically grounded warning that a slower price trend on the index itself misses",
+    "source": "Leamer, 'Housing IS the Business Cycle' (NBER w13428, Jackson Hole 2007)",
+    "url": "https://www.nber.org/papers/w13428"}
+SAMPLERS["housing_lead_regime"] = _sample_housing_lead_regime

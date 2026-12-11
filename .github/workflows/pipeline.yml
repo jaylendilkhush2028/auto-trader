@@ -78,7 +78,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           git fetch -q origin main && git show origin/main:state/account.json > "$RUNNER_TEMP/account.json" || cp state/account.json "$RUNNER_TEMP/account.json"
-          if TRADE_GATE_ACCOUNT="$RUNNER_TEMP/account.json" python3 autotrader/trade_gate.py --due; then gh workflow run trade.yml --ref main -R "${{ github.repository }}"; fi
+          if TRADE_GATE_ACCOUNT="$RUNNER_TEMP/account.json" python3 autotrader/trade_gate.py --due; then gh workflow run trade.yml --ref main -R "${{ github.repository }}"
+          elif TRADE_GATE_ACCOUNT="$RUNNER_TEMP/account.json" python3 autotrader/trade_gate.py --soon && [ -z "$(gh run list -w trade.yml -R "${{ github.repository }}" -s in_progress -L 1 --json databaseId -q '.[].databaseId' 2>/dev/null)" ]; then
+            gh workflow run trade.yml --ref main -R "${{ github.repository }}" -f wait=true; fi
       - name: Start the next batch right away (continuous cycle)
         # also after a failure: GitHub's cron (pipeline + watchdog) is unreliable here, so a red run used to stop
         # testing and the trading-run backup trigger until someone pushed (2026-12-10: 19:30Z to 21:24Z, and
