@@ -12861,7 +12861,7 @@
      "ann_return": 0.018547287799631926
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -14987,7 +14987,7 @@
      "ann_return": 0.19199735069300006
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -15165,7 +15165,7 @@
      "ann_return": 0.05033588781522515
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -15792,7 +15792,7 @@
      "ann_return": 0.04985494653003955
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -16141,7 +16141,7 @@
      "ann_return": 0.09287945805958162
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -17041,7 +17041,7 @@
      "ann_return": -0.020210562455477633
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -17196,7 +17196,7 @@
      "ann_return": 0.12251208616232112
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -17396,7 +17396,7 @@
      "ann_return": 0.10246720499337501
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -17550,7 +17550,7 @@
      "ann_return": 0.025565570677953772
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -17711,7 +17711,7 @@
      "ann_return": 0.08244177618628688
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -17894,7 +17894,7 @@
      "ann_return": 0.06249223499857659
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -21303,7 +21303,7 @@
      "ann_return": -0.032799507817030636
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -21700,7 +21700,7 @@
      "ann_return": -0.0028248718422650247
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -22271,7 +22271,7 @@
      "ann_return": 0.14386580031133628
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -22448,7 +22448,7 @@
      "ann_return": 0.03821256379862661
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -22625,7 +22625,7 @@
      "ann_return": 0.040327283833726496
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -22828,7 +22828,7 @@
      "ann_return": 0.010052716175077638
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -23030,7 +23030,7 @@
      "ann_return": 0.139702776543025
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -24589,7 +24589,7 @@
      "ann_return": -0.029694160633162003
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -26494,7 +26494,7 @@
      "ann_return": 0.07853278777966338
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -27971,7 +27971,7 @@
      "ann_return": 0.07197873096847879
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -50794,7 +50794,7 @@
      "ann_return": 0.22851967610373228
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -52541,7 +52541,7 @@
      "ann_return": 0.12181682436568102
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -67721,7 +67721,7 @@
      "ann_return": 0.05832616694953879
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -67957,7 +67957,7 @@
      "ann_return": 0.04138077366022861
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -68865,7 +68865,7 @@
      "ann_return": 0.05655969130710836
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -69113,7 +69113,7 @@
      "ann_return": 0.0444139120067335
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -72635,7 +72635,7 @@
      "ann_return": 0.05782205553428498
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -72872,7 +72872,7 @@
      "ann_return": 0.04914573666236774
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -73112,7 +73112,7 @@
      "ann_return": 0.0565861209564466
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -73376,7 +73376,7 @@
      "ann_return": 0.1471704919548811
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -84908,7 +84908,7 @@
      "ann_return": 0.05762278684755666
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -85148,7 +85148,7 @@
      "ann_return": 0.05764896450422785
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -85387,7 +85387,7 @@
      "ann_return": 0.05545142167382783
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -85623,7 +85623,7 @@
      "ann_return": 0.00813035633792278
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -85884,7 +85884,7 @@
      "ann_return": 0.11563889230538303
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -86117,7 +86117,7 @@
      "ann_return": 0.03512484856566184
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -86328,7 +86328,7 @@
      "ann_return": 0.06660712660878211
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -86556,7 +86556,7 @@
      "ann_return": -0.010277592576118369
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -86777,7 +86777,7 @@
      "ann_return": 0.07317288180677535
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -87011,7 +87011,7 @@
      "ann_return": 0.039007383851652026
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -112346,7 +112346,7 @@
      "ann_return": 0.07495761746156376
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -112536,7 +112536,7 @@
      "ann_return": 0.06793611112836792
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -112727,7 +112727,7 @@
      "ann_return": 0.07280039254388054
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -112917,7 +112917,7 @@
      "ann_return": 0.07348548654828543
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -113107,7 +113107,7 @@
      "ann_return": 0.044347719474156715
     }
    },
-   "tested_at": "2026-12-11T00:53:31Z",
+   "tested_at": "2026-12-11T01:22:19Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -133323,20 +133323,8 @@
    "luck_flag": false
   }
  },
- "updated": "2026-12-11T00:53:38Z",
+ "updated": "2026-12-11T01:22:27Z",
  "runs": [
-  {
-   "at": "2026-12-08T03:16:52Z",
-   "queued": 39,
-   "tested": 119,
-   "promoted": 0,
-   "rejected": 34,
-   "approved": 0,
-   "rundowns": 0,
-   "checkpoints": 0,
-   "luck_flags": 104,
-   "trials": 1738
-  },
   {
    "at": "2026-12-08T03:19:40Z",
    "queued": 46,
@@ -135202,12 +135190,34 @@
    "random_blends": 150,
    "archived": 2000,
    "storage_pct": 97.8
+  },
+  {
+   "at": "2026-12-11T01:22:27Z",
+   "queued": 2000,
+   "tested": 2046,
+   "promoted": 0,
+   "rejected": 2000,
+   "approved": 0,
+   "rundowns": 0,
+   "laptop_tested": 0,
+   "laptop_passes_to_retest": 0,
+   "fan_backfill": 0,
+   "pulled_market": 0,
+   "checkpoints": 0,
+   "luck_flags": 81,
+   "trials": 298731,
+   "minutes": 8.8,
+   "autogen": 1333,
+   "ideaspace": 0,
+   "random_blends": 150,
+   "archived": 2000,
+   "storage_pct": 99.0
   }
  ],
  "multiple_testing": {
-  "trials": 296731,
-  "archived_trials": 162275,
-  "sharpe_needed_to_beat_luck": 6.42,
+  "trials": 298731,
+  "archived_trials": 164275,
+  "sharpe_needed_to_beat_luck": 6.4,
   "threshold": 0.95,
   "flagged": [
    "lap_0656f15fd776_blend",
@@ -135296,7 +135306,7 @@
  "backlog": {
   "rejected": 723,
   "duplicate name, skipped": 112,
-  "queued": 40550,
+  "queued": 40133,
   "forward testing": 36,
   "passed tests, waiting for a slot": 46,
   "testing": 24
@@ -135831,7 +135841,7 @@
  "storage": {
   "mode": "tight",
   "level": "critical",
-  "pct": 97.8,
+  "pct": 99.0,
   "worst": "file_mb",
   "limits": {
    "repo_mb": {
@@ -135840,41 +135850,41 @@
     "pct": 22.5
    },
    "live_mb": {
-    "used": 349.4,
+    "used": 352.0,
     "limit": 600,
-    "pct": 58.2
+    "pct": 58.7
    },
    "file_mb": {
-    "used": 97.8,
+    "used": 99.0,
     "limit": 100,
-    "pct": 97.8,
+    "pct": 99.0,
     "file": "research/log.jsonl"
    },
    "archive_mb": {
-    "used": 141.0,
+    "used": 142.5,
     "limit": 600,
-    "pct": 23.5
+    "pct": 23.8
    }
   },
   "pruned_last_run": {
    "stripped": 0,
    "files": 0
   },
-  "checked": "2026-12-11T00:54:34Z",
+  "checked": "2026-12-11T01:23:41Z",
   "pruned_total": 0,
   "alerted": "2026-12-11:critical"
  },
  "archive": {
-  "count": 164275,
-  "sr_sum": 4460.0652282983465,
-  "sr_sumsq": 2307.2057149522616,
-  "files": 77,
+  "count": 166275,
+  "sr_sum": 4554.963105702894,
+  "sr_sumsq": 2312.145459430758,
+  "files": 78,
   "by_bucket": {
-   "daily": 87651,
-   "minute": 51839,
-   "hourly": 52039
+   "daily": 88318,
+   "minute": 52505,
+   "hourly": 52706
   },
-  "last_file": "state/archive/20261211T005435Z.jsonl.gz"
+  "last_file": "state/archive/20261211T012342Z.jsonl.gz"
  },
  "retests": {
   "momentum_last_lookahead": {
