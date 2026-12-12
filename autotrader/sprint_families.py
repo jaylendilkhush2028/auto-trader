@@ -1555,3 +1555,77 @@ NEW_CATEGORIES["housing_leads_the_cycle"] = {
     "source": "Leamer, 'Housing IS the Business Cycle' (NBER w13428, Jackson Hole 2007)",
     "url": "https://www.nber.org/papers/w13428"}
 SAMPLERS["housing_lead_regime"] = _sample_housing_lead_regime
+
+
+# --- Sprint 21: precious-metals fear gauge (gold vs silver) ----------------------------------------------------
+METAL_FEAR = ["GLD", "IAU"]                            # safe-haven gold
+METAL_INDUSTRIAL = ["SLV"]                             # silver: half industrial demand, cyclical
+METAL_RISK_ON = ["SPY", "QQQ", "IWM", "EFA", "EEM", "XLK", "XLY", "SSO", "QLD"]
+METAL_RISK_OFF = ["IEF", "SHY", "TLT", "GLD", "XLP", "XLU", "cash"]
+
+
+def metal_fear(d, fear: str, industrial: str, n: int) -> tuple:
+    """(level, change) of the gold-to-silver ratio at today's close: level = the ratio's percentile rank within
+    its last n closes (0..1), change = the ratio's n/4-day log change. NaN until enough history."""
+    ratio = np.log(d.close[fear] / d.close[industrial])
+    n = int(n)
+    level = ratio.rolling(n, min_periods=n).apply(lambda x: (x[:-1] < x[-1]).mean(), raw=True)
+    change = ratio - ratio.shift(max(5, n // 4))
+    return level, change
+
+
+@family
+def metal_fear_regime(d, fear="GLD", industrial="SLV", n=252, mode="contrarian", hi=0.8, lo=0.2, risk_on="SPY",
+                      risk_off="IEF", trend=0, freq="W"):
+    """Huang & Kilic (JFE 2019): the price of gold relative to an industrial precious metal measures tail-risk
+    fear and predicts stock returns. mode "contrarian" (the paper's sign): a ratio in the top `hi` of its n-day
+    range means fear is priced in -> hold risk_on; in the bottom `lo` (complacency) -> risk_off; between keep the
+    previous state. mode "trend": a rising ratio (fear building, n/4-day change > 0) -> risk_off, falling -> risk_on.
+    trend > 0 only lets risk_on be held while it is above its trend-day average."""
+    level, change = metal_fear(d, fear, industrial, n)
+    if mode == "trend":
+        ok = change.notna()
+        on = (change <= 0).astype(float).where(ok)
+    else:
+        ok = level.notna()
+        sig = pd.Series(np.nan, index=level.index)
+        sig[level >= float(hi)] = 1.0
+        sig[level <= float(lo)] = 0.0
+        on = sig.where(ok).ffill().fillna(1.0).where(ok)
+    if trend:
+        c = d.close[risk_on]
+        on = on.where(c >= _sma(c, int(trend)), 0.0)
+    on = on.where(ok, 0.0).fillna(0.0)
+    w = pd.DataFrame(0.0, index=d.close.index, columns=d.close.columns)
+    w[risk_on] = on.values
+    if risk_off != "cash" and risk_off in w.columns and risk_off != risk_on:
+        w[risk_off] = np.where(ok, 1.0 - on.values, 0.0)
+    return _rebalance(w, freq) if freq != "D" else w
+
+
+def _sample_metal_fear_regime(rng: random.Random) -> dict:
+    fear, ind = rng.choice(METAL_FEAR), rng.choice(METAL_INDUSTRIAL)
+    on = rng.choice(METAL_RISK_ON)
+    off = rng.choice([x for x in METAL_RISK_OFF if x != on and x != fear])
+    params = {"fear": fear, "industrial": ind, "n": rng.choice([63, 126, 252, 504, 756]),
+              "mode": rng.choice(["contrarian", "contrarian", "trend"]),
+              "hi": rng.choice([0.6, 0.7, 0.8, 0.9]), "lo": rng.choice([0.1, 0.2, 0.3, 0.4]),
+              "risk_on": on, "risk_off": off, "trend": rng.choice([0, 0, 100, 200]),
+              "freq": rng.choice(["D", "W", "W", "M"])}
+    overlays = ["vol_target"] if rng.random() < 0.2 else []
+    return _idea("metal_fear_regime", sorted({fear, ind}), on, off, params, overlays)
+
+
+NEW_CATEGORIES["precious_metals_fear_gauge"] = {
+    "families": ["metal_fear_regime"], "sprint": 21, "added": "2026-12-12",
+    "summary": "Track gold's price against silver (GLD or IAU vs SLV). When gold is unusually expensive versus "
+               "silver for the last 3 months to 3 years (fear is priced in), hold stocks, tech, small caps, "
+               "foreign or 2x ETFs; when it is unusually cheap (complacency), wait in Treasuries, staples, "
+               "utilities or cash. A trend variant steps aside while the ratio is rising.",
+    "why": "gold is a pure safe haven while silver is half an industrial metal, so their ratio reads how much "
+           "disaster risk investors are paying to avoid; Huang and Kilic show a high gold-to-platinum ratio "
+           "predicts higher stock returns (fear premium earned later), in and out of sample, beyond the usual "
+           "predictors, and silver is the liquid ETF stand-in for the industrial metal",
+    "source": "Huang & Kilic, 'Gold, platinum, and expected stock returns' (Journal of Financial Economics, 2019)",
+    "url": "https://doi.org/10.1016/j.jfineco.2018.11.004"}
+SAMPLERS["metal_fear_regime"] = _sample_metal_fear_regime

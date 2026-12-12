@@ -882,6 +882,10 @@ function allLoad() {
   if (ALL.loading && ALL.gen === gen) return ALL.loading;
   ALL.gen = gen;
   ALL.loading = load(SRC.replace(/dashboard\.json$/, "network_all.json")).then((d) => {
+    if (!d.parts) return d;   // big tables come in parts (Cloudflare 25 MiB per-file limit): join the columns back
+    return Promise.all(d.parts.map((p) => load(SRC.replace(/dashboard\.json$/, p)))).then((ps) => {
+      d.cols = {}; for (const p of ps) for (const [c, v] of Object.entries(p.cols)) d.cols[c] = d.cols[c] ? d.cols[c].concat(v) : v;
+      delete d.parts; return d; }); }).then((d) => {
     netAllPrep(d); ALL.at = new Map(d.cols.name.map((n, i) => [n, i]));
     const fresh = DATA.network && DATA.network.all_total !== ALL.n;
     if (DATA.network) DATA.network.all_total = ALL.n;

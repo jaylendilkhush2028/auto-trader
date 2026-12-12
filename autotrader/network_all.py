@@ -238,6 +238,35 @@ def table(rows: dict[str, dict], generated: str = "") -> dict:
                     "p / b = row index of the parent / blend partner (-1 none)."}
 
 
+PART_BYTES = 20 * 1024 * 1024   # Cloudflare Workers refuses any static asset over 25 MiB
+
+
+def write(folder: Path, allt: dict, max_bytes: int = PART_BYTES) -> list[str]:
+    """Write network_all.json. When the table is bigger than max_bytes, the rows go to network_all-<i>.json parts
+    (each {"cols": {...}} with a slice of every column, in order) and network_all.json keeps everything else plus
+    "parts": [file names]; app.js loads the parts and joins the columns back. Row indexes (p / b) stay global."""
+    for old in folder.glob("network_all-*.json"):
+        old.unlink()
+    text = json.dumps(allt, separators=(",", ":"))
+    if len(text.encode()) <= max_bytes:
+        (folder / "network_all.json").write_text(text)
+        return []
+    cols = allt.get("cols") or {}
+    n = len(cols.get("name") or [])
+    k = len(text.encode()) // max_bytes + 1
+    step = -(-n // k) if n else 1
+    parts = []
+    for i, a in enumerate(range(0, n, step)):
+        part = {"cols": {c: v[a:a + step] for c, v in cols.items()}}
+        name = f"network_all-{i}.json"
+        (folder / name).write_text(json.dumps(part, separators=(",", ":")))
+        parts.append(name)
+    head = {key: v for key, v in allt.items() if key != "cols"}
+    head["parts"] = parts
+    (folder / "network_all.json").write_text(json.dumps(head, separators=(",", ":")))
+    return parts
+
+
 SHARD = {"live": 60, "archive": 60, "laptop": 250}
 
 

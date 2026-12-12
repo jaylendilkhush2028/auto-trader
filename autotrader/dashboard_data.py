@@ -312,7 +312,7 @@ def site() -> str:
         from . import network_all
         allt = network_all.build(_network_nodes(data), data.get("generated", ""), details_dir=out / DETAILS_DIR,
                                  skip={x["name"] for x in data["strategies"]} | {r[0] for r in data["strategy_index"]["rows"]})
-        (out / "network_all.json").write_text(json.dumps(allt, separators=(",", ":")))
+        network_all.write(out, allt)   # split into parts past Cloudflare's 25 MiB per-file limit
         # the scatter draws these counts until someone asks for every dot (keeps the first page load light)
         have = {s["name"] for s in data["strategies"]} | {r[0] for r in data["strategy_index"]["rows"]}
         data["scatter_bins"] = network_all.scatter_bins(allt, have)
@@ -322,5 +322,5 @@ def site() -> str:
     except Exception as exc:  # noqa: BLE001  the extra view must never break the dashboard
         print(f"[dashboard] full map skipped: {exc}")
     (out / "dashboard.json").write_text(json.dumps(data, separators=(",", ":"), default=str))
-    (out / "_headers").write_text("/*\n  X-Robots-Tag: noindex\n/dashboard.json\n  Cache-Control: no-store\n/details/*\n  Cache-Control: no-cache\n/network_all.json\n  Cache-Control: no-cache\n")
+    (out / "_headers").write_text("/*\n  X-Robots-Tag: noindex\n/dashboard.json\n  Cache-Control: no-store\n/details/*\n  Cache-Control: no-cache\n/network_all.json\n  Cache-Control: no-cache\n/network_all-*\n  Cache-Control: no-cache\n")
     return str(out)
