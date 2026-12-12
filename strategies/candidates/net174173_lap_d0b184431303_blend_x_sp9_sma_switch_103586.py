@@ -1,0 +1,17 @@
+"""Backlog idea #174173 (blend). Generated from research/backlog.jsonl.
+
+Equal-risk blend of lap_d0b184431303_blend and sp9_sma_switch_103586 | network link: their monthly returns correlate +0.26, estimated blend Sharpe 1.88.
+Why it might work: two edges that rarely move together smooth each other's bad months.
+"""
+from autotrader.families import BacklogStrategy
+
+
+class Idea(BacklogStrategy):
+    backlog_id = 174173
+    family = "blend"
+    description = "Equal-risk blend of lap_d0b184431303_blend and sp9_sma_switch_103586 | network link: their monthly returns correlate +0.26, estimated blend Sharpe 1.88."
+    source = "Strategy network (low-correlation pairing); Markowitz (1952) diversification"
+    symbols = ["XLK", "TLT", "HYG", "SPY", "QQQ", "GLD"]
+    trade_symbols = ["XLK", "TLT", "SPY", "QQQ", "GLD"]
+    params = {'parts': [{'family': 'stock_bond_corr_regime', 'symbols': ['XLK', 'TLT'], 'params': {'eq': 'XLK', 'bond': 'TLT', 'n': 10, 'trend': 150}, 'overlays': [], 'trade_symbols': None}, {'family': 'lead_lag', 'symbols': ['HYG', 'SPY', 'TLT'], 'params': {'leader': 'HYG', 'n': 40, 'risk_on': ['SPY'], 'risk_off': ['TLT'], 'invert': False}, 'overlays': [], 'trade_symbols': ['SPY', 'TLT']}, {'family': 'ibs_reversion', 'symbols': ['XLK'], 'params': {'entry': 0.2, 'exit': 0.7, 'max_hold': 5, 'trend': 0}, 'overlays': [], 'trade_symbols': None}, {'family': 'sma_switch', 'symbols': ['QQQ', 'GLD', 'SPY'], 'params': {'on': 'QQQ', 'n': 750, 'risk_on': ['QQQ'], 'risk_off': ['GLD']}, 'overlays': ['atr_size', 'market_trend'], 'trade_symbols': ['QQQ', 'GLD']}], 'risk_parity': True}
+    overlays = []
