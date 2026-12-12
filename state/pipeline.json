@@ -12949,7 +12949,7 @@
      "ann_return": 0.02117093895879655
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -15155,7 +15155,7 @@
      "ann_return": 0.19743035832118946
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -15814,7 +15814,7 @@
      "ann_return": 0.052219875744559864
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -16171,7 +16171,7 @@
      "ann_return": 0.09809763239513362
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -17095,7 +17095,7 @@
      "ann_return": -0.018146310126965555
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -17250,7 +17250,7 @@
      "ann_return": 0.12510090125446335
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -17450,7 +17450,7 @@
      "ann_return": 0.09914384287376363
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -17604,7 +17604,7 @@
      "ann_return": -0.012802060270936912
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -17765,7 +17765,7 @@
      "ann_return": 0.08291175904967399
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -17948,7 +17948,7 @@
      "ann_return": 0.06750790383859284
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -21373,7 +21373,7 @@
      "ann_return": -0.03182075042970339
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -21778,7 +21778,7 @@
      "ann_return": -0.0008341042572850339
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -22357,7 +22357,7 @@
      "ann_return": 0.1687739836228306
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -22534,7 +22534,7 @@
      "ann_return": 0.03996742390702815
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -22711,7 +22711,7 @@
      "ann_return": 0.024074563195816537
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -22914,7 +22914,7 @@
      "ann_return": -0.011107031702459845
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -23116,7 +23116,7 @@
      "ann_return": 0.14065094407307377
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -24713,7 +24713,7 @@
      "ann_return": -0.02877508674434451
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -26618,7 +26618,7 @@
      "ann_return": 0.08058051413704492
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -28095,7 +28095,7 @@
      "ann_return": 0.07406228622635298
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -50918,7 +50918,7 @@
      "ann_return": 0.23070612689856151
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -52665,7 +52665,7 @@
      "ann_return": 0.1234410224446793
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -67845,7 +67845,7 @@
      "ann_return": 0.050338399738992595
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -68081,7 +68081,7 @@
      "ann_return": 0.03532862871662307
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -69013,7 +69013,7 @@
      "ann_return": 0.049202505700750826
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -69261,7 +69261,7 @@
      "ann_return": 0.02954308873305531
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -72783,7 +72783,7 @@
      "ann_return": 0.049741839102993665
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -73020,7 +73020,7 @@
      "ann_return": 0.04127327962084615
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -73260,7 +73260,7 @@
      "ann_return": 0.04936312563331956
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -85069,7 +85069,7 @@
      "ann_return": 0.04935080256804959
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -85309,7 +85309,7 @@
      "ann_return": 0.0495689837098492
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -85548,7 +85548,7 @@
      "ann_return": 0.046432304413648026
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -85784,7 +85784,7 @@
      "ann_return": 0.009918787399038896
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -86045,7 +86045,7 @@
      "ann_return": 0.1398169568980691
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -86278,7 +86278,7 @@
      "ann_return": 0.036969755622433174
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -86489,7 +86489,7 @@
      "ann_return": 0.0685475047004637
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -86717,7 +86717,7 @@
      "ann_return": -0.007884157133406818
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -86938,7 +86938,7 @@
      "ann_return": 0.07561032200327399
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -87172,7 +87172,7 @@
      "ann_return": 0.04111840353728143
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -112507,7 +112507,7 @@
      "ann_return": 0.07705019813776577
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -112697,7 +112697,7 @@
      "ann_return": 0.07004082460093355
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -112888,7 +112888,7 @@
      "ann_return": 0.0748919386839683
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -113078,7 +113078,7 @@
      "ann_return": 0.07558058611692837
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -113268,7 +113268,7 @@
      "ann_return": 0.04626400209863164
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -143332,7 +143332,7 @@
      "ann_return": -0.01037132956024401
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -143495,7 +143495,7 @@
      "ann_return": 0.004013362089817922
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -143706,7 +143706,7 @@
      "ann_return": 0.03406457796663733
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -143885,7 +143885,7 @@
      "ann_return": -0.01037132956024401
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -210829,7 +210829,7 @@
      "ann_return": 0.03580364103990095
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -211040,7 +211040,7 @@
      "ann_return": 0.032209056651676164
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -211282,7 +211282,7 @@
      "ann_return": -0.0016830981409066352
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -211504,7 +211504,7 @@
      "ann_return": 0.06457176833253506
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -211711,7 +211711,7 @@
      "ann_return": 3.1714846387779804e-05
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -211916,7 +211916,7 @@
      "ann_return": 0.07898418054646379
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -212099,7 +212099,7 @@
      "ann_return": -0.05298143499903102
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -224172,7 +224172,7 @@
      "ann_return": 0.05055621451845853
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -224376,7 +224376,7 @@
      "ann_return": 0.07477519616133035
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -228117,202 +228117,6 @@
      },
      "core": 1.26,
      "tilt": 0.1929,
-     "trend_days": 226,
-     "long_only": true
-    },
-    "timeframe": "30m"
-   },
-   "reasons": [
-    "Backtest: max drawdown 47.4% > 20%",
-    "Backtest: 25 trades < 100",
-    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
-    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
-    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
-    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
-   ],
-   "tests": {
-    "backtest": false,
-    "monte_carlo": false,
-    "black_day": false,
-    "market": true
-   },
-   "backtest": {
-    "total_return": 43.442056289724015,
-    "cagr": 0.46011820036877427,
-    "sharpe": 1.036957873992369,
-    "sortino": 1.1669568301705913,
-    "max_drawdown": -0.4735280107020535,
-    "volatility": 0.4759695475929585,
-    "best_day": 0.14170446275030946,
-    "worst_day": -0.1928284663954618,
-    "days": 2526,
-    "skew": -0.6274132950864765,
-    "kurtosis": 6.803901652681313,
-    "years": 10.02,
-    "trades": 25,
-    "win_rate": 0.56,
-    "avg_trade": 0.25179782138480156,
-    "profit_factor": 15.948349947240528,
-    "avg_hold_days": 78.50152,
-    "timeframe": "30m",
-    "bars": 32830,
-    "bar_sharpe": 1.0563052879631016,
-    "sharpe_2x_costs": 1.0331868607181403,
-    "cost_bps_one_way": 3.65,
-    "annual_cost_drag": 0.0018206650831353918,
-    "trades_per_day": 0.009897070467141725,
-    "data_from": "2016-11-23",
-    "looks_ahead": false
-   },
-   "market": {
-    "benchmark": "SPY",
-    "total_return": 43.442056289724015,
-    "start": "2016-11-23",
-    "end": "2026-12-11",
-    "available": true,
-    "bench_total_return": 2.734585005258278,
-    "excess_total_return": 40.70747128446574,
-    "cagr": 0.46011820036877427,
-    "bench_cagr": 0.14048167195803885,
-    "excess_cagr": 0.3196365284107354,
-    "beats": true
-   },
-   "monte_carlo": {
-    "profitable_pct": 0.995,
-    "within_dd_pct": 0.0,
-    "passed": false
-   },
-   "black_day": {
-    "passed": false,
-    "events_covered": 7
-   },
-   "tested_at": "2026-12-11T20:04:48Z",
-   "stage": "rejected",
-   "status": "failed pre-forward tests",
-   "dsr": 0.0,
-   "trials_at_test": 326731,
-   "luck_flag": false
-  },
-  "auto253833_intraday_core_overlay_30m": {
-   "history": [
-    {
-     "at": "2026-12-11T20:04:48Z",
-     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
-    }
-   ],
-   "meta": {
-    "name": "auto253833_intraday_core_overlay_30m",
-    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: 30m -> 1h bars; tilt 0.315 -> 0.252; 1h -> 30m bars.",
-    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
-    "symbols": [
-     "TQQQ"
-    ],
-    "rebalance": "daily",
-    "params": {
-     "signal": "orb",
-     "signal_params": {
-      "range_minutes": 15
-     },
-     "core": 2.625,
-     "tilt": 0.252,
-     "trend_days": 226,
-     "long_only": true
-    },
-    "timeframe": "30m"
-   },
-   "reasons": [
-    "Backtest: max drawdown 47.4% > 20%",
-    "Backtest: 25 trades < 100",
-    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
-    "Black day: Volmageddon: lost 12.4% in one day (> 5%)",
-    "Black day: Volmageddon: lost 24.5% over the event (> 15%)",
-    "Black day: COVID crash: lost 19.3% in one day (> 5%)"
-   ],
-   "tests": {
-    "backtest": false,
-    "monte_carlo": false,
-    "black_day": false,
-    "market": true
-   },
-   "backtest": {
-    "total_return": 43.442056289724015,
-    "cagr": 0.46011820036877427,
-    "sharpe": 1.036957873992369,
-    "sortino": 1.1669568301705913,
-    "max_drawdown": -0.4735280107020535,
-    "volatility": 0.4759695475929585,
-    "best_day": 0.14170446275030946,
-    "worst_day": -0.1928284663954618,
-    "days": 2526,
-    "skew": -0.6274132950864765,
-    "kurtosis": 6.803901652681313,
-    "years": 10.02,
-    "trades": 25,
-    "win_rate": 0.56,
-    "avg_trade": 0.25179782138480156,
-    "profit_factor": 15.948349947240528,
-    "avg_hold_days": 78.50152,
-    "timeframe": "30m",
-    "bars": 32830,
-    "bar_sharpe": 1.0563052879631016,
-    "sharpe_2x_costs": 1.0331868607181403,
-    "cost_bps_one_way": 3.65,
-    "annual_cost_drag": 0.0018206650831353918,
-    "trades_per_day": 0.009897070467141725,
-    "data_from": "2016-11-23",
-    "looks_ahead": false
-   },
-   "market": {
-    "benchmark": "SPY",
-    "total_return": 43.442056289724015,
-    "start": "2016-11-23",
-    "end": "2026-12-11",
-    "available": true,
-    "bench_total_return": 2.734585005258278,
-    "excess_total_return": 40.70747128446574,
-    "cagr": 0.46011820036877427,
-    "bench_cagr": 0.14048167195803885,
-    "excess_cagr": 0.3196365284107354,
-    "beats": true
-   },
-   "monte_carlo": {
-    "profitable_pct": 0.995,
-    "within_dd_pct": 0.0,
-    "passed": false
-   },
-   "black_day": {
-    "passed": false,
-    "events_covered": 7
-   },
-   "tested_at": "2026-12-11T20:04:48Z",
-   "stage": "rejected",
-   "status": "failed pre-forward tests",
-   "dsr": 0.0,
-   "trials_at_test": 326731,
-   "luck_flag": false
-  },
-  "auto253853_intraday_core_overlay_30m": {
-   "history": [
-    {
-     "at": "2026-12-11T20:04:48Z",
-     "event": "rejected: Backtest: max drawdown 47.4% > 20%; Backtest: 25 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Volmageddon: lost 12.4% in one day (> 5%); Black day: Volmageddon: lost 24.5% over the event (> 15%); Black day: COVID crash: lost 19.3% in one day (> 5%); Black day: COVID crash: lost 36.8% over the event (> 15%); Black day: 2022 bear market: lost 9.3% in one day (> 5%); Black day: 2022 bear market: lost 18.9% over the event (> 15%); Black day: Yen carry unwi"
-    }
-   ],
-   "meta": {
-    "name": "auto253853_intraday_core_overlay_30m",
-    "description": "Core + intraday tilt: hold a core position overnight (only above its 200-day average when the trend filter is on) and add to it during the day when a published intraday rule is long. Core 80% of QLD, 200-day trend filter, orb tilt 20% on 15m bars | variation: tilt 0.5645 -> 1.129.",
-    "source": "Faber, 'A Quantitative Approach to Tactical Asset Allocation' (2007); Zarattini, Aziz & Barbon (2024) noise area; Gao, Han, Li & Zhou (JFE 2018) intraday momentum; Zarattini & Aziz (2023) ORB / VWAP https://papers.ssrn.com/abstract=962461",
-    "symbols": [
-     "TQQQ"
-    ],
-    "rebalance": "daily",
-    "params": {
-     "signal": "orb",
-     "signal_params": {
-      "range_minutes": 15
-     },
-     "core": 1.0938,
-     "tilt": 1.129,
      "trend_days": 226,
      "long_only": true
     },
@@ -240135,7 +239939,7 @@
      "ann_return": 0.12273914431834099
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -240335,7 +240139,7 @@
      "ann_return": 0.11813477619467205
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -248688,7 +248492,7 @@
      "ann_return": 0.09746876374335539
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -248887,7 +248691,7 @@
      "ann_return": 0.12273914431834099
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -257186,7 +256990,7 @@
      "ann_return": 0.006210173484127117
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -257359,7 +257163,7 @@
      "ann_return": 0.019139945363208365
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -257569,7 +257373,7 @@
      "ann_return": 0.10004122678249865
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -257758,7 +257562,7 @@
      "ann_return": 0.07251248355234702
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -257962,7 +257766,7 @@
      "ann_return": 0.055190385967859135
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -258154,7 +257958,7 @@
      "ann_return": 0.0022258244830494116
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -258365,7 +258169,7 @@
      "ann_return": 0.09701519171585826
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -258555,7 +258359,7 @@
      "ann_return": 0.06682883027568733
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -258745,7 +258549,7 @@
      "ann_return": 0.07462008065395417
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -276415,7 +276219,7 @@
      "ann_return": 0.02557955561608341
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -276605,7 +276409,7 @@
      "ann_return": 0.07282660839559141
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -276798,7 +276602,7 @@
      "ann_return": 0.07686540423207942
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -276995,7 +276799,7 @@
      "ann_return": 0.041660959511833094
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -277185,7 +276989,7 @@
      "ann_return": 0.08669828634319267
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -277388,7 +277192,7 @@
      "ann_return": 0.1031793503237659
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -277591,7 +277395,7 @@
      "ann_return": 0.1340858955425534
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -284023,7 +283827,7 @@
      "ann_return": 0.03226266499655907
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -284229,7 +284033,7 @@
      "ann_return": 0.04776447522193724
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -284431,7 +284235,7 @@
      "ann_return": 0.12715357790675552
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -310071,7 +309875,7 @@
      "ann_return": 0.027981987730460317
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -310333,7 +310137,7 @@
      "ann_return": 0.07608887498759265
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -310594,7 +310398,7 @@
      "ann_return": 0.1398169568980691
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -314384,7 +314188,7 @@
      "ann_return": 0.018248631202717303
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -314568,7 +314372,7 @@
      "ann_return": 0.02850141969918174
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -314778,7 +314582,7 @@
      "ann_return": 0.03735410838679233
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -320070,7 +319874,7 @@
      "ann_return": -0.013743713776403826
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -320308,7 +320112,7 @@
      "ann_return": -0.03254673066905372
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -320520,7 +320324,7 @@
      "ann_return": -0.026656602142876018
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -328918,7 +328722,7 @@
      "ann_return": 0.03425234442952162
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -329159,7 +328963,7 @@
      "ann_return": 0.03812537700377458
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -329388,7 +329192,7 @@
      "ann_return": 0.04169996227419114
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -329596,7 +329400,7 @@
      "ann_return": 0.03243865466356434
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -329802,7 +329606,7 @@
      "ann_return": -6.384009277863713e-05
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -329982,7 +329786,7 @@
      "ann_return": -0.01037132956024401
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -330167,7 +329971,7 @@
      "ann_return": 0.18924427372698857
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting (a similar strategy is forward testing)",
    "dsr": 0.0,
@@ -330352,7 +330156,7 @@
      "ann_return": 0.10888287975789004
     }
    },
-   "tested_at": "2026-12-12T18:10:19Z",
+   "tested_at": "2026-12-12T18:37:16Z",
    "stage": "candidates",
    "status": "passed tests, waiting for a forward-test slot",
    "dsr": 0.0,
@@ -335861,32 +335665,304 @@
    "dsr": 0.0,
    "trials_at_test": 406731,
    "luck_flag": false
+  },
+  "mix322277_lead_l_ibs_re": {
+   "history": [
+    {
+     "at": "2026-12-12T18:37:16Z",
+     "event": "rejected: Backtest: max drawdown 45.8% > 20%; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Flash crash / China deval: lost 6.0% in one day (> 5%); Black day: Volmageddon: lost 6.2% in one day (> 5%); Black day: COVID crash: lost 15.0% in one day (> 5%); Black day: 2022 CPI shock: lost 8.3% in one day (> 5%); Black day: 2022 bear market: lost 7.8% in one day (> 5%); Black day: Tariff shock: lost 18.3% in one day (> 5%); Black day: Tariff shock: lost 26.7% over the event (> 15%"
+    }
+   ],
+   "meta": {
+    "name": "mix322277_lead_l_ibs_re",
+    "description": "Random equal-weight blend of 2 market-beating ideas: g_lead_hyg_63_tqqq_ief; sp10_ibs_reversion_115959.",
+    "source": "Random combination of tested backlog ideas (portfolio diversification, Markowitz 1952)",
+    "symbols": [
+     "HYG",
+     "TQQQ",
+     "IEF"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "parts": [
+      {
+       "family": "lead_lag",
+       "symbols": [
+        "HYG",
+        "TQQQ",
+        "IEF"
+       ],
+       "params": {
+        "leader": "HYG",
+        "n": 63,
+        "risk_on": [
+         "TQQQ"
+        ],
+        "risk_off": [
+         "IEF"
+        ],
+        "invert": false
+       },
+       "overlays": [],
+       "trade_symbols": [
+        "TQQQ",
+        "IEF"
+       ]
+      },
+      {
+       "family": "ibs_reversion",
+       "symbols": [
+        "TQQQ"
+       ],
+       "params": {
+        "entry": 0.144,
+        "exit": 0.875,
+        "max_hold": 10,
+        "trend": 0
+       },
+       "overlays": [],
+       "trade_symbols": null
+      }
+     ],
+     "risk_parity": false
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: max drawdown 45.8% > 20%",
+    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
+    "Black day: Flash crash / China deval: lost 6.0% in one day (> 5%)",
+    "Black day: Volmageddon: lost 6.2% in one day (> 5%)",
+    "Black day: COVID crash: lost 15.0% in one day (> 5%)",
+    "Black day: 2022 CPI shock: lost 8.3% in one day (> 5%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false,
+    "market": true
+   },
+   "backtest": {
+    "total_return": 521.5519070701557,
+    "cagr": 0.4475711525477384,
+    "sharpe": 1.2322912829129693,
+    "sortino": 1.5456857428888455,
+    "max_drawdown": -0.45769584032972843,
+    "volatility": 0.3501741845449613,
+    "best_day": 0.1746409016076395,
+    "worst_day": -0.18325146483626045,
+    "days": 4264,
+    "skew": -0.029798330783069503,
+    "kurtosis": 9.800263932689283,
+    "years": 16.92,
+    "trades": 259,
+    "win_rate": 0.5907335907335908,
+    "avg_trade": 0.043057344206186225,
+    "profit_factor": 3.2563677889586224,
+    "avg_hold_days": 18.28957528957529
+   },
+   "market": {
+    "benchmark": "SPY",
+    "total_return": 521.5519070701557,
+    "start": "2010-01-05",
+    "end": "2026-12-11",
+    "available": true,
+    "bench_total_return": 7.359589488904847,
+    "excess_total_return": 514.1923175812509,
+    "cagr": 0.4475711525477384,
+    "bench_cagr": 0.13370643456605902,
+    "excess_cagr": 0.31386471798167936,
+    "beats": true
+   },
+   "monte_carlo": {
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.0,
+    "passed": false
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 8
+   },
+   "tested_at": "2026-12-12T18:37:16Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0,
+   "trials_at_test": 408731,
+   "luck_flag": false
+  },
+  "mix322333_correl_sma_tr_ibs_re": {
+   "history": [
+    {
+     "at": "2026-12-12T18:37:16Z",
+     "event": "rejected: Backtest: max drawdown 39.5% > 20%; Backtest: 81 trades < 100; Monte Carlo: only 0% of simulations stayed within 20% drawdown; Black day: Flash crash / China deval: lost 11.2% in one day (> 5%); Black day: Flash crash / China deval: lost 19.4% over the event (> 15%); Black day: Volmageddon: lost 11.0% in one day (> 5%); Black day: Volmageddon: lost 19.4% over the event (> 15%); Black day: COVID crash: lost 15.3% in one day (> 5%); Black day: COVID crash: lost 21.3% over the event (> 15%); Black "
+    }
+   ],
+   "meta": {
+    "name": "mix322333_correl_sma_tr_ibs_re",
+    "description": "Random equal-weight blend of 3 market-beating ideas: sp14_correlation_regime_167345; g_sma_qld_200_w; sp10_ibs_reversion_115959.",
+    "source": "Random combination of tested backlog ideas (portfolio diversification, Markowitz 1952)",
+    "symbols": [
+     "XLK",
+     "XLF",
+     "XLE",
+     "XLV",
+     "XLY",
+     "XLP",
+     "XLI",
+     "XLU",
+     "XLB",
+     "SPY",
+     "IEF",
+     "UPRO",
+     "GLD",
+     "DIA",
+     "TQQQ",
+     "QLD"
+    ],
+    "rebalance": "daily",
+    "params": {
+     "parts": [
+      {
+       "family": "correlation_regime",
+       "symbols": [
+        "XLK",
+        "XLF",
+        "XLE",
+        "XLV",
+        "XLY",
+        "XLP",
+        "XLI",
+        "XLU",
+        "XLB",
+        "SPY",
+        "IEF",
+        "UPRO",
+        "GLD",
+        "DIA",
+        "TQQQ"
+       ],
+       "params": {
+        "members": [
+         "XLK",
+         "XLF",
+         "XLE",
+         "XLV",
+         "XLY",
+         "XLP",
+         "XLI",
+         "XLU",
+         "XLB"
+        ],
+        "risk_on": "TQQQ",
+        "risk_off": "GLD",
+        "n": 12,
+        "lookback": 126,
+        "q": 0.8,
+        "trend": 200,
+        "freq": "W"
+       },
+       "overlays": [],
+       "trade_symbols": [
+        "TQQQ",
+        "GLD"
+       ]
+      },
+      {
+       "family": "sma_trend",
+       "symbols": [
+        "QLD"
+       ],
+       "params": {
+        "n": 200,
+        "freq": "W"
+       },
+       "overlays": [],
+       "trade_symbols": null
+      },
+      {
+       "family": "ibs_reversion",
+       "symbols": [
+        "TQQQ"
+       ],
+       "params": {
+        "entry": 0.144,
+        "exit": 0.875,
+        "max_hold": 10,
+        "trend": 0
+       },
+       "overlays": [],
+       "trade_symbols": null
+      }
+     ],
+     "risk_parity": false
+    },
+    "timeframe": "1d"
+   },
+   "reasons": [
+    "Backtest: max drawdown 39.5% > 20%",
+    "Backtest: 81 trades < 100",
+    "Monte Carlo: only 0% of simulations stayed within 20% drawdown",
+    "Black day: Flash crash / China deval: lost 11.2% in one day (> 5%)",
+    "Black day: Flash crash / China deval: lost 19.4% over the event (> 15%)",
+    "Black day: Volmageddon: lost 11.0% in one day (> 5%)"
+   ],
+   "tests": {
+    "backtest": false,
+    "monte_carlo": false,
+    "black_day": false,
+    "market": true
+   },
+   "backtest": {
+    "total_return": 482.73346603150577,
+    "cagr": 0.4425932850946579,
+    "sharpe": 1.194962411393361,
+    "sortino": 1.574841283027469,
+    "max_drawdown": -0.3952873226397341,
+    "volatility": 0.3614964057743572,
+    "best_day": 0.243336104401042,
+    "worst_day": -0.1530561960153895,
+    "days": 4251,
+    "skew": 0.10435653356719685,
+    "kurtosis": 10.151935074384351,
+    "years": 16.87,
+    "trades": 81,
+    "win_rate": 0.6049382716049383,
+    "avg_trade": 0.23627394904965168,
+    "profit_factor": 9.16294858224569,
+    "avg_hold_days": 94.82716049382717
+   },
+   "market": {
+    "benchmark": "SPY",
+    "total_return": 482.73346603150577,
+    "start": "2010-01-25",
+    "end": "2026-12-11",
+    "available": true,
+    "bench_total_return": 7.674958590585057,
+    "excess_total_return": 475.0585074409207,
+    "cagr": 0.4425932850946579,
+    "bench_cagr": 0.1366340212015491,
+    "excess_cagr": 0.3059592638931088,
+    "beats": true
+   },
+   "monte_carlo": {
+    "profitable_pct": 1.0,
+    "within_dd_pct": 0.0,
+    "passed": false
+   },
+   "black_day": {
+    "passed": false,
+    "events_covered": 8
+   },
+   "tested_at": "2026-12-12T18:37:16Z",
+   "stage": "rejected",
+   "status": "failed pre-forward tests",
+   "dsr": 0.0,
+   "trials_at_test": 408731,
+   "luck_flag": false
   }
  },
- "updated": "2026-12-12T18:10:31Z",
+ "updated": "2026-12-12T18:37:22Z",
  "runs": [
-  {
-   "at": "2026-12-10T05:53:23Z",
-   "queued": 2000,
-   "tested": 2024,
-   "promoted": 0,
-   "rejected": 1999,
-   "approved": 0,
-   "rundowns": 0,
-   "laptop_tested": 0,
-   "laptop_passes_to_retest": 0,
-   "fan_backfill": 0,
-   "pulled_market": 0,
-   "checkpoints": 0,
-   "luck_flags": 57,
-   "trials": 228800,
-   "minutes": 6.0,
-   "autogen": 1233,
-   "ideaspace": 0,
-   "random_blends": 150,
-   "archived": 2020,
-   "storage_pct": 55.5
-  },
   {
    "at": "2026-12-10T06:22:26Z",
    "queued": 2000,
@@ -337851,12 +337927,34 @@
    "random_blends": 150,
    "archived": 2000,
    "storage_pct": 72.2
+  },
+  {
+   "at": "2026-12-12T18:37:22Z",
+   "queued": 2000,
+   "tested": 2097,
+   "promoted": 0,
+   "rejected": 2000,
+   "approved": 0,
+   "rundowns": 0,
+   "laptop_tested": 0,
+   "laptop_passes_to_retest": 0,
+   "fan_backfill": 0,
+   "pulled_market": 0,
+   "checkpoints": 0,
+   "luck_flags": 132,
+   "trials": 408731,
+   "minutes": 6.2,
+   "autogen": 1333,
+   "ideaspace": 0,
+   "random_blends": 150,
+   "archived": 2000,
+   "storage_pct": 72.6
   }
  ],
  "multiple_testing": {
-  "trials": 406731,
-  "archived_trials": 270623,
-  "sharpe_needed_to_beat_luck": 5.62,
+  "trials": 408731,
+  "archived_trials": 272623,
+  "sharpe_needed_to_beat_luck": 5.61,
   "threshold": 0.95,
   "flagged": [
    "lap_0656f15fd776_blend",
@@ -337996,7 +338094,7 @@
  "backlog": {
   "rejected": 2324,
   "duplicate name, skipped": 112,
-  "queued": 21278,
+  "queued": 20841,
   "forward testing": 36,
   "passed tests, waiting for a slot": 97,
   "testing": 24
@@ -338582,7 +338680,7 @@
  "storage": {
   "mode": "normal",
   "level": "ok",
-  "pct": 72.2,
+  "pct": 72.6,
   "worst": "live_mb",
   "limits": {
    "repo_mb": {
@@ -338591,41 +338689,41 @@
     "pct": 28.6
    },
    "live_mb": {
-    "used": 433.1,
+    "used": 435.5,
     "limit": 600,
-    "pct": 72.2
+    "pct": 72.6
    },
    "file_mb": {
-    "used": 31.1,
+    "used": 32.3,
     "limit": 100,
-    "pct": 31.1,
+    "pct": 32.3,
     "file": "research/log.jsonl"
    },
    "archive_mb": {
-    "used": 221.0,
+    "used": 222.4,
     "limit": 600,
-    "pct": 36.8
+    "pct": 37.1
    }
   },
   "pruned_last_run": {
    "stripped": 0,
    "files": 0
   },
-  "checked": "2026-12-12T18:11:59Z",
+  "checked": "2026-12-12T18:38:19Z",
   "pruned_total": 0,
   "alerted": "2026-12-11:critical"
  },
  "archive": {
-  "count": 272623,
-  "sr_sum": 9769.030967071834,
-  "sr_sumsq": 2603.165536780922,
-  "files": 132,
+  "count": 274623,
+  "sr_sum": 9864.440966963524,
+  "sr_sumsq": 2608.2260311658347,
+  "files": 133,
   "by_bucket": {
-   "daily": 123754,
-   "minute": 88269,
-   "hourly": 87854
+   "daily": 124419,
+   "minute": 88935,
+   "hourly": 88523
   },
-  "last_file": "state/archive/20261212T181201Z.jsonl.gz"
+  "last_file": "state/archive/20261212T183820Z.jsonl.gz"
  },
  "retests": {
   "momentum_last_lookahead": {
