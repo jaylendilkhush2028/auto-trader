@@ -1629,3 +1629,77 @@ NEW_CATEGORIES["precious_metals_fear_gauge"] = {
     "source": "Huang & Kilic, 'Gold, platinum, and expected stock returns' (Journal of Financial Economics, 2019)",
     "url": "https://doi.org/10.1016/j.jfineco.2018.11.004"}
 SAMPLERS["metal_fear_regime"] = _sample_metal_fear_regime
+
+
+# --- Sprint 22: defensive leadership (utilities / staples / Treasuries leading the market) -------------------
+DEF_LEADERS = ["XLU", "XLP", "TLT", "IEF", "GLD"]      # defensive, rate-sensitive leaders
+DEF_MARKETS = ["SPY", "IWM", "QQQ", "XLK"]             # what the leader is measured against
+DEF_RISK_ON = ["SPY", "QQQ", "IWM", "XLK", "XLY", "EFA", "SSO", "QLD", "UPRO"]
+DEF_RISK_OFF = ["IEF", "TLT", "SHY", "XLU", "XLP", "GLD", "cash"]
+
+
+def defensive_lead(d, leader: str, market: str, n: int, smooth: int) -> pd.Series:
+    """Leader's n-day return minus market's n-day return at today's close, averaged over the last `smooth`
+    days (> 0 = the defensive leader is outperforming). NaN until enough history."""
+    lc, mc = d.close[leader], d.close[market]
+    rel = (lc / lc.shift(int(n)) - 1.0) - (mc / mc.shift(int(n)) - 1.0)
+    s = max(1, int(smooth))
+    return rel.rolling(s, min_periods=s).mean() if s > 1 else rel
+
+
+@family
+def defensive_lead_regime(d, leader="XLU", market="SPY", n=20, smooth=1, margin=0.0, leader2="none",
+                          combine="any", risk_on="SPY", risk_off="IEF", trend=0, freq="W"):
+    """Gayed & Bilello (2014 Dow Award): when utilities beat the market over the last ~4 weeks, volatility and
+    crash risk rise next, so hold risk_off; otherwise hold risk_on (incl. 2x/3x). `leader` (and optional
+    `leader2`) is a defensive ETF; it 'leads' when its n-day return beats `market`'s by more than `margin`.
+    combine "any": either leader leading -> risk_off; "all": both must lead. trend > 0 only holds risk_on
+    while it is above its trend-day average."""
+    rel = defensive_lead(d, leader, market, n, smooth)
+    ok = rel.notna()
+    lead = rel > float(margin)
+    if leader2 != "none" and leader2 in d.close.columns and leader2 != leader:
+        rel2 = defensive_lead(d, leader2, market, n, smooth)
+        ok = ok & rel2.notna()
+        lead2 = rel2 > float(margin)
+        lead = (lead | lead2) if combine == "any" else (lead & lead2)
+    on = (~lead).astype(float)
+    if trend:
+        c = d.close[risk_on]
+        on = on.where(c >= _sma(c, int(trend)), 0.0)
+    on = on.where(ok, 0.0).fillna(0.0)
+    w = pd.DataFrame(0.0, index=d.close.index, columns=d.close.columns)
+    w[risk_on] = on.values
+    if risk_off != "cash" and risk_off in w.columns and risk_off != risk_on:
+        w[risk_off] = np.where(ok, 1.0 - on.values, 0.0)
+    return _rebalance(w, freq) if freq != "D" else w
+
+
+def _sample_defensive_lead_regime(rng: random.Random) -> dict:
+    leader, market = rng.choice(DEF_LEADERS), rng.choice(DEF_MARKETS)
+    leader2 = rng.choice(["none", "none"] + [x for x in DEF_LEADERS if x != leader])
+    on = rng.choice(DEF_RISK_ON)
+    off = rng.choice([x for x in DEF_RISK_OFF if x != on])
+    params = {"leader": leader, "market": market, "n": rng.choice([5, 10, 15, 20, 30, 40, 63, 126]),
+              "smooth": rng.choice([1, 1, 3, 5]), "margin": rng.choice([0.0, 0.0, 0.005, 0.01, 0.02]),
+              "leader2": leader2, "combine": rng.choice(["any", "all"]), "risk_on": on, "risk_off": off,
+              "trend": rng.choice([0, 0, 100, 200]), "freq": rng.choice(["D", "W", "W", "M"])}
+    members = [leader, market] + ([leader2] if leader2 != "none" else [])
+    overlays = ["vol_target"] if rng.random() < 0.2 else []
+    return _idea("defensive_lead_regime", sorted(set(members)), on, off, params, overlays)
+
+
+NEW_CATEGORIES["defensive_leadership"] = {
+    "families": ["defensive_lead_regime"], "sprint": 22, "added": "2026-12-13",
+    "summary": "Compare a defensive ETF (utilities XLU, staples XLP, Treasuries TLT/IEF or gold) with the market "
+               "(SPY, IWM, QQQ or XLK) over the last 1 to 26 weeks. While the defensive one is ahead, wait in "
+               "Treasuries, staples, utilities, gold or cash; while the market leads, hold stocks, tech, small "
+               "caps, foreign or 2x/3x ETFs. Variants need one or both of two defensive leaders.",
+    "why": "utilities are bond-like and rate-sensitive, so money rotating into them ahead of the market signals "
+           "falling rate expectations and rising caution among informed investors; Gayed and Bilello find "
+           "volatility and extreme down days cluster after utilities lead (1926-2013), and a weekly rotation "
+           "on that signal beat buy-and-hold with lower drawdowns",
+    "source": "Gayed & Bilello, 'An Intermarket Approach to Beta Rotation: The Strategy, Signal and Power of "
+              "Utilities' (2014 Charles H. Dow Award, CMT Association)",
+    "url": "https://content.cmtassociation.org/a/an-intermarket-approach-to-beta-rotation"}
+SAMPLERS["defensive_lead_regime"] = _sample_defensive_lead_regime
