@@ -202,6 +202,9 @@ forward_test:
   early_check_days: 3             # trading days
   review_days: 21                 # calendar days (3 weeks)
   duration_days: 60               # calendar days (2 months) until approved/rejected
+  # Everything was switched off 2026-12-13 to 2026-12-31 (Jaylen). Forward tests that started before this date
+  # start over on it with a fresh virtual account: full 3 weeks / 2 months, and the untracked weeks don't count.
+  restart_on: "2026-12-31"
   # Every forward-testing strategy runs in its OWN virtual paper account (Jaylen, 2026-12-07), priced
   # from real market data, whole-share fills, commission + slippage charged. No real orders by default.
   virtual_capital: 100000
