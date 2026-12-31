@@ -26,6 +26,12 @@ def open_sleeve(led: dict, name: str, capital: float, purpose: str) -> None:
                             "positions": {}, "opened": state.now()[:10], "history": []}
 
 
+def before_restart(day: str | None) -> bool:
+    """True if `day` is before `forward_test.restart_on` (the bot was off for weeks, so older tests start over)."""
+    cut = settings()["forward_test"].get("restart_on")
+    return bool(cut and day and str(day) < str(cut))
+
+
 def value(sleeve: dict, prices: dict[str, float]) -> float:
     return sleeve["cash"] + sum(q * prices.get(s, 0.0) for s, q in sleeve["positions"].items())
 

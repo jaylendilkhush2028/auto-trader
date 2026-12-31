@@ -84,6 +84,10 @@ def run(dry_run: bool = False, force: bool = False) -> dict:
     for gone in [n for n in led["sleeves"] if n not in stage_of]:
         led["sleeves"].pop(gone)
         log["notes"].append(f"closed virtual account of {gone} (no longer forward testing or approved)")
+    for n in [n for n, sl in led["sleeves"].items()
+              if stage_of[n] == "forward_test" and ledger.before_restart(sl.get("opened"))]:
+        led["sleeves"].pop(n)  # reopened below with fresh capital (forward_test.restart_on)
+        log["notes"].append(f"restarted virtual account of {n} after the pause")
     for n, sl in led["sleeves"].items():
         sl["purpose"] = stage_of[n]
     fcfg = cfg["forward_test"]

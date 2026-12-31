@@ -209,11 +209,14 @@ def run(retest_all: bool = False) -> dict:
     for _, strat in discover("forward_test"):
         rec = _record(pipe, strat.name)
         fw = rec.setdefault("forward", {"start": date.today().isoformat()})
+        fw = _restart_after_pause(rec)
         start = date.fromisoformat(fw["start"])
         fw["review"] = fw.get("review") or (start + timedelta(days=review_days)).isoformat()
         fw["end"] = (start + timedelta(days=fcfg["duration_days"])).isoformat()
         cps = fw.setdefault("checkpoints", {})
         sl = led["sleeves"].get(strat.name) or iled["sleeves"].get(strat.name)
+        if sl and ledger.before_restart(sl.get("opened")):
+            sl = None  # account from before the restart: the trading job replaces it on its next run
         fw["live"] = ledger.stats(sl) if sl else {"days": 0}
         today = date.today().isoformat()
 
@@ -458,6 +461,17 @@ def _short_intraday_history(out: dict) -> bool:
     short = any("years of history" in r for r in reasons)
     beats = (out.get("market") or {}).get("beats", True)  # over the short window it must still beat SPY
     return short and not has_alpaca_keys() and out.get("backtest", {}).get("total_return", 0) > 0 and beats
+
+
+def _restart_after_pause(rec: dict) -> dict:
+    """Start a forward test over if it began before `forward_test.restart_on` (once: its new start is that date)."""
+    fw = rec["forward"]
+    if ledger.before_restart(fw["start"]):
+        old = fw["start"]
+        fw = rec["forward"] = {"start": str(settings()["forward_test"]["restart_on"])}
+        rec.pop("forward_warning", None)
+        _event(rec, f"forward test started over on {fw['start']} (first start {old}): the bot was switched off in between")
+    return fw
 
 
 def evaluate_forward(rec: dict, live: dict, min_days: int = 5) -> tuple[bool, list[str]]:
