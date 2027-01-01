@@ -134,6 +134,8 @@ def test_plan_queues_new_unique_ideas_and_reports(tmp_path, monkeypatch):
     monkeypatch.setattr(sprint, "LOG", tmp_path / "sprints.jsonl")
     monkeypatch.setattr(sprint, "DIR", tmp_path)
     monkeypatch.setattr(sprint, "REPORTS", tmp_path / "reports")
+    # the empty log makes the test sprint reuse a real, already archived sprint's id: leave those ideas out
+    monkeypatch.setattr(sprint, "_archived", lambda prefix: [])
     entries = backlog.load()
     bl = tmp_path / "backlog.jsonl"
     bl.write_text("".join(json.dumps(e) + "\n" for e in entries))
