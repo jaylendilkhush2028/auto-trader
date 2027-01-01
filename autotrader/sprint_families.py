@@ -1703,3 +1703,72 @@ NEW_CATEGORIES["defensive_leadership"] = {
               "Utilities' (2014 Charles H. Dow Award, CMT Association)",
     "url": "https://content.cmtassociation.org/a/an-intermarket-approach-to-beta-rotation"}
 SAMPLERS["defensive_lead_regime"] = _sample_defensive_lead_regime
+
+
+# --- Sprint 23: carry-trade unwind (funding currencies surging against high-yield currencies) ----------------
+CARRY_FUNDING = ["FXY", "FXF"]                         # low-rate currencies carry traders borrow (yen, franc)
+CARRY_TARGET = ["FXA", "FXC", "FXB", "FXE", "none"]    # currencies they buy; "none" = against the US dollar
+CARRY_RISK_ON = ["SPY", "QQQ", "IWM", "XLK", "EEM", "EFA", "SSO", "QLD", "UPRO"]
+CARRY_RISK_OFF = ["IEF", "TLT", "SHY", "GLD", "XLP", "XLU", "FXY", "cash"]
+
+
+def carry_stress(d, funding: str, target: str, n: int, vol_n: int) -> pd.Series:
+    """n-day log change of the funding currency (against `target`, or the US dollar when "none") at today's
+    close, in units of its own n-day standard deviation (daily vol over the last vol_n days x sqrt(n)).
+    Large positive = carry trades being unwound. NaN until enough history."""
+    fx = np.log(d.close[funding])
+    if target != "none":
+        fx = fx - np.log(d.close[target])
+    vol = fx.diff().rolling(int(vol_n), min_periods=int(vol_n)).std() * np.sqrt(int(n))
+    return (fx - fx.shift(int(n))) / vol.where(vol > 0)
+
+
+@family
+def carry_unwind_regime(d, funding="FXY", target="FXA", n=10, vol_n=126, enter=1.0, exit=0.0, risk_on="SPY",
+                        risk_off="IEF", trend=0, freq="W"):
+    """Brunnermeier, Nagel & Pedersen (2008): carry trades (borrow yen/francs, buy high-yield currencies) crash
+    when speculators lose funding, at the same time as risk appetite falls. When the funding currency's n-day
+    move exceeds `enter` standard deviations an unwind is on -> risk_off, until the move drops to `exit` or
+    below; otherwise risk_on. trend > 0 only holds risk_on while it is above its trend-day average."""
+    z = carry_stress(d, funding, target, n, vol_n)
+    ok = z.notna()
+    sig = pd.Series(np.nan, index=z.index)
+    sig[z <= float(exit)] = 1.0
+    sig[z > float(enter)] = 0.0
+    on = sig.ffill().fillna(1.0)
+    if trend:
+        c = d.close[risk_on]
+        on = on.where(c >= _sma(c, int(trend)), 0.0)
+    on = on.where(ok, 0.0)
+    w = pd.DataFrame(0.0, index=d.close.index, columns=d.close.columns)
+    w[risk_on] = on.values
+    if risk_off != "cash" and risk_off in w.columns and risk_off != risk_on:
+        w[risk_off] = np.where(ok, 1.0 - on.values, 0.0)
+    return _rebalance(w, freq) if freq != "D" else w
+
+
+def _sample_carry_unwind_regime(rng: random.Random) -> dict:
+    funding, target = rng.choice(CARRY_FUNDING), rng.choice(CARRY_TARGET)
+    on, off = rng.choice(CARRY_RISK_ON), rng.choice(CARRY_RISK_OFF)
+    params = {"funding": funding, "target": target, "n": rng.choice([3, 5, 10, 15, 21, 42, 63]),
+              "vol_n": rng.choice([63, 126, 252]), "enter": rng.choice([0.5, 0.75, 1.0, 1.5, 2.0]),
+              "exit": rng.choice([-0.5, 0.0, 0.0, 0.25]), "risk_on": on, "risk_off": off,
+              "trend": rng.choice([0, 0, 100, 200]), "freq": rng.choice(["D", "D", "W", "W"])}
+    members = [funding] + ([target] if target != "none" else [])
+    overlays = ["vol_target"] if rng.random() < 0.2 else []
+    return _idea("carry_unwind_regime", members, on, off, params, overlays)
+
+
+NEW_CATEGORIES["carry_trade_unwind"] = {
+    "families": ["carry_unwind_regime"], "sprint": 23, "added": "2027-01-01",
+    "summary": "Watch the currencies traders borrow (yen FXY, Swiss franc FXF) against the ones they buy "
+               "(Australian, Canadian, British, euro or the US dollar). When the borrowed currency jumps unusually "
+               "hard over 3 to 63 days, wait in Treasuries, gold, staples, utilities, yen or cash until the jump "
+               "fades; otherwise hold stocks, tech, small caps, foreign or 2x/3x ETFs.",
+    "why": "carry traders borrow cheap yen and francs to buy riskier assets; when losses or tighter funding force "
+           "them out they must buy those currencies back and sell risky assets together, so a sharp yen or franc "
+           "jump shows forced selling that can spread to stocks; Brunnermeier, Nagel and Pedersen document these "
+           "crashes and their link to falling risk appetite and funding liquidity",
+    "source": "Brunnermeier, Nagel & Pedersen, 'Carry Trades and Currency Crashes' (NBER Macroeconomics Annual 2008)",
+    "url": "https://www.nber.org/papers/w14473"}
+SAMPLERS["carry_unwind_regime"] = _sample_carry_unwind_regime
