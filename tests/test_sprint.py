@@ -214,3 +214,32 @@ def test_fill_runs_laptop_parked_sprint_ideas_when_the_laptop_is_off(tmp_path, m
         added = set(backlog.fill(10, laptop_on=on))
         assert len(added) == 10
         assert len(added & parked) == expect
+
+
+def _rand_market(cols, days=400, seed=5):
+    from types import SimpleNamespace
+    rng = np.random.default_rng(seed)
+    common = rng.normal(0, 0.008, days)
+    r = np.stack([common * (0.5 + 0.2 * i) + rng.normal(0, 0.006, days) for i in range(len(cols))], axis=1)
+    idx = pd.bdate_range("2020-01-01", periods=days)
+    return SimpleNamespace(close=pd.DataFrame(100 * np.exp(np.cumsum(r, axis=0)), index=idx, columns=cols))
+
+
+def test_systemic_measures_match_their_definitions():
+    cols = ["A", "B", "C", "D"]
+    d = _rand_market(cols)
+    r = d.close.pct_change()
+    past, last = r.iloc[-101:-1], r.iloc[-1]
+    dev = (last - past.mean()).values
+    want = dev @ np.linalg.inv(past.cov().values) @ dev / 4
+    assert sprint_families.turbulence(d, cols, 100).iloc[-1] == pytest.approx(want, rel=1e-2)   # small ridge
+    ev = np.linalg.eigvalsh(r.iloc[-100:].cov().values)
+    assert sprint_families.absorption_ratio(d, cols, 100, 1).iloc[-1] == pytest.approx(ev[-1] / ev.sum(), rel=1e-6)
+    pool = np.sort(r.iloc[-50:].values.ravel())
+    assert sprint_families.hill_tail(d, cols, 50, 0.05).iloc[-1] == pytest.approx(np.log(pool[:10] / pool[10]).mean())
+    w = r.iloc[-120:]
+    m = w["A"] - w["A"].mean()
+    b = w["B"] - w["B"].mean()
+    e = b - (b * m).mean() / (m ** 2).mean() * m
+    want = (e * m ** 2).mean() / (np.sqrt((e ** 2).mean()) * (m ** 2).mean())
+    assert sprint_families.coskewness(d, ["B"], "A", 120)["B"].iloc[-1] == pytest.approx(want, rel=1e-6)

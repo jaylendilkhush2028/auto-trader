@@ -1772,3 +1772,306 @@ NEW_CATEGORIES["carry_trade_unwind"] = {
     "source": "Brunnermeier, Nagel & Pedersen, 'Carry Trades and Currency Crashes' (NBER Macroeconomics Annual 2008)",
     "url": "https://www.nber.org/papers/w14473"}
 SAMPLERS["carry_unwind_regime"] = _sample_carry_unwind_regime
+
+
+# --- Sprints 24-27 (2027-01-02): shared helpers --------------------------------------------------------------
+SYS_BASKETS = {                                        # baskets whose joint behaviour is measured
+    "sectors": SECTORS,
+    "assets": ["SPY", "EFA", "EEM", "TLT", "GLD", "DBC"],
+    "stocks_bonds_gold": ["SPY", "TLT", "GLD"],
+    "world": ["SPY", "IWM", "EFA", "EEM"],
+    "credit": ["SPY", "IWM", "HYG", "LQD", "TLT"]}
+SYS_RISK_ON = ["SPY", "QQQ", "IWM", "XLK", "SMH", "EFA", "SSO", "QLD", "UPRO", "TQQQ"]
+SYS_RISK_OFF = ["IEF", "TLT", "SHY", "GLD", "XLP", "XLU", "cash"]
+
+
+def rolling_moments(r: pd.DataFrame, n: int, lag: int = 0) -> tuple[np.ndarray, np.ndarray]:
+    """(mean [T,k], covariance [T,k,k]) of the columns over the n rows ending `lag` rows before each row; NaN until
+    all n rows are complete."""
+    x = r.values
+    k = x.shape[1]
+    good = np.isfinite(x).all(axis=1)
+    mean = np.full(x.shape, np.nan)
+    cov = np.full((len(x), k, k), np.nan)
+    if not good.any():
+        return mean, cov
+    z = np.where(good[:, None], x, 0.0)
+    cz = np.concatenate([np.zeros((1, k)), np.cumsum(z, axis=0)])
+    cp = np.concatenate([np.zeros((1, k, k)), np.cumsum(z[:, :, None] * z[:, None, :], axis=0)])
+    cg = np.concatenate([[0], np.cumsum(good)])
+    end = np.arange(len(x)) + 1 - int(lag)             # window = rows [end - n, end)
+    ok = end >= n
+    ok[ok] = cg[end[ok]] - cg[end[ok] - n] == n
+    e = end[ok]
+    m = (cz[e] - cz[e - n]) / n
+    mean[ok] = m
+    cov[ok] = ((cp[e] - cp[e - n]) / n - m[:, :, None] * m[:, None, :]) * n / (n - 1)
+    return mean, cov
+
+
+def _switch(d, on: pd.Series, risk_on: str, risk_off: str, trend: int, freq: str) -> pd.DataFrame:
+    """Weights from a 1 / 0 / NaN (not enough history = flat) state; trend > 0 also needs risk_on above its average."""
+    ok = on.notna()
+    if trend:
+        c = d.close[risk_on]
+        on = on.where(c >= _sma(c, int(trend)), 0.0)
+    on = on.where(ok, 0.0)
+    w = pd.DataFrame(0.0, index=d.close.index, columns=d.close.columns)
+    w[risk_on] = on.values
+    if risk_off != "cash" and risk_off in w.columns and risk_off != risk_on:
+        w[risk_off] = np.where(ok, 1.0 - on.values, 0.0)
+    return _rebalance(w, freq) if freq != "D" else w
+
+
+def _hysteresis(x: pd.Series, off_above: float, on_below: float) -> pd.Series:
+    """0 once x > off_above, 1 once x <= on_below, previous state in between (starts at 1), NaN without history."""
+    sig = pd.Series(np.nan, index=x.index)
+    sig[x <= on_below] = 1.0
+    sig[x > off_above] = 0.0
+    return sig.ffill().fillna(1.0).where(x.notna())
+
+
+# --- Sprint 24: financial turbulence (statistically unusual days across assets) ------------------------------
+
+def turbulence(d, members, lookback: int) -> pd.Series:
+    """Kritzman-Li turbulence of each day: squared Mahalanobis distance of that day's returns from the mean and
+    covariance of the `lookback` days BEFORE it, divided by the number of assets (about 1 = an ordinary day)."""
+    r = d.close[list(members)].pct_change()
+    mean, cov = rolling_moments(r, int(lookback), lag=1)
+    k = r.shape[1]
+    out = np.full(len(r), np.nan)
+    ok = np.isfinite(mean).all(axis=1) & np.isfinite(r.values).all(axis=1)
+    if ok.any():
+        ridge = np.einsum("tii->t", cov[ok])[:, None, None] / k * 1e-4 * np.eye(k) + 1e-14 * np.eye(k)
+        dev = (r.values - mean)[ok]
+        out[ok] = np.einsum("ti,ti->t", dev, np.linalg.solve(cov[ok] + ridge, dev[:, :, None])[:, :, 0]) / k
+    return pd.Series(out, index=r.index)
+
+
+@family
+def turbulence_regime(d, members=tuple(SECTORS), lookback=504, smooth=10, rank_n=504, off_q=0.8, on_q=0.6,
+                      risk_on="SPY", risk_off="IEF", trend=0, freq="W"):
+    """Hold risk_on until the smoothed turbulence index ranks above `off_q` of its last rank_n days, then risk_off
+    until it ranks at `on_q` or below. Turbulence is persistent and returns to risk are poor while it is high."""
+    t = turbulence(d, members, lookback)
+    t = t.rolling(int(smooth), min_periods=int(smooth)).mean()
+    rank = t.rolling(int(rank_n), min_periods=int(rank_n)).rank(pct=True)
+    return _switch(d, _hysteresis(rank, float(off_q), float(on_q)), risk_on, risk_off, trend, freq)
+
+
+def _sys_idea(rng: random.Random, fam: str, baskets: list[str], params: dict) -> dict:
+    members = SYS_BASKETS[rng.choice(baskets)]
+    on, off = rng.choice(SYS_RISK_ON), rng.choice(SYS_RISK_OFF)
+    params = {"members": list(members), **params, "risk_on": on, "risk_off": off,
+              "trend": rng.choice([0, 0, 100, 200]), "freq": rng.choice(["D", "W", "W", "M"])}
+    return _idea(fam, list(members), on, off, params, ["vol_target"] if rng.random() < 0.2 else [])
+
+
+def _sample_turbulence_regime(rng: random.Random) -> dict:
+    off_q = rng.choice([0.7, 0.75, 0.8, 0.9])
+    return _sys_idea(rng, "turbulence_regime", list(SYS_BASKETS), {
+        "lookback": rng.choice([126, 252, 504, 756]), "smooth": rng.choice([1, 5, 10, 21, 42]),
+        "rank_n": rng.choice([252, 504, 756]), "off_q": off_q,
+        "on_q": round(off_q - rng.choice([0.0, 0.1, 0.2, 0.3]), 2)})
+
+
+NEW_CATEGORIES["financial_turbulence"] = {
+    "families": ["turbulence_regime"], "sprint": 24, "added": "2027-01-02",
+    "summary": "Score every day by how unusual the moves of a group of ETFs were together (sizes AND the way they "
+               "moved against each other) compared with the past 6 months to 3 years. When the score stays unusually "
+               "high, wait in Treasuries, gold, staples, utilities or cash; go back to stocks, tech, small caps or "
+               "2x/3x ETFs once it calms down.",
+    "why": "turbulence catches broken relationships between assets that plain volatility misses, it tends to persist "
+           "for weeks, and risky assets earn much less per unit of risk while it is high, so stepping aside after it "
+           "appears can still help",
+    "source": "Kritzman & Li, 'Skulls, Financial Turbulence, and Risk Management' (Financial Analysts Journal 2010)",
+    "url": "https://rpc.cfainstitute.org/research/financial-analysts-journal/2010/skulls-financial-turbulence-and-risk-management"}
+SAMPLERS["turbulence_regime"] = _sample_turbulence_regime
+
+
+# --- Sprint 25: absorption ratio (how tightly markets are coupled) -------------------------------------------
+
+def absorption_ratio(d, members, n: int, top: int) -> pd.Series:
+    """Share of the members' total variance over the last n days explained by their `top` biggest principal
+    components (1 = everything moves as one, fragile)."""
+    _, cov = rolling_moments(d.close[list(members)].pct_change(), int(n))
+    out = np.full(len(cov), np.nan)
+    ok = np.isfinite(cov).all(axis=(1, 2))
+    if ok.any():
+        ev = np.linalg.eigvalsh(cov[ok])
+        tot = ev.sum(axis=1)
+        out[ok] = ev[:, -int(top):].sum(axis=1) / np.where(tot > 0, tot, np.nan)
+    return pd.Series(out, index=d.close.index)
+
+
+@family
+def absorption_regime(d, members=tuple(SECTORS), n=252, top=2, fast=15, slow=252, enter=1.0, exit=-1.0,
+                      risk_on="SPY", risk_off="IEF", trend=0, freq="W"):
+    """Kritzman et al.: standardized shift = (fast average of the absorption ratio - slow average) / slow standard
+    deviation. A jump above `enter` means risk is suddenly concentrated -> risk_off, until it falls to `exit`."""
+    ar = absorption_ratio(d, members, n, top)
+    sd = ar.rolling(int(slow), min_periods=int(slow)).std()
+    shift = (ar.rolling(int(fast), min_periods=int(fast)).mean()
+             - ar.rolling(int(slow), min_periods=int(slow)).mean()) / sd.where(sd > 1e-12)
+    return _switch(d, _hysteresis(shift, float(enter), float(exit)), risk_on, risk_off, trend, freq)
+
+
+def _sample_absorption_regime(rng: random.Random) -> dict:
+    enter = rng.choice([0.5, 0.75, 1.0, 1.5])
+    return _sys_idea(rng, "absorption_regime", [b for b in SYS_BASKETS if b != "stocks_bonds_gold"], {
+        "n": rng.choice([63, 126, 252, 504]), "top": rng.choice([1, 1, 2]), "fast": rng.choice([5, 10, 15, 21]),
+        "slow": rng.choice([126, 252, 504]), "enter": enter, "exit": rng.choice([-1.0, -0.5, 0.0, 0.5])})
+
+
+NEW_CATEGORIES["market_fragility_absorption"] = {
+    "families": ["absorption_regime"], "sprint": 25, "added": "2027-01-02",
+    "summary": "Measure how much of the movement of sectors, countries or asset classes is explained by one or two "
+               "common forces. When that share jumps compared with its own past year, wait in Treasuries, gold, "
+               "staples, utilities or cash; when it drops back, return to stocks, tech, small caps or 2x/3x ETFs.",
+    "why": "when risk sources are tightly coupled, a shock spreads through everything quickly, so the market is "
+           "fragile even while prices still rise; the authors find most large US stock drawdowns were preceded by "
+           "spikes in this ratio and that stocks did better after it fell sharply",
+    "source": "Kritzman, Li, Page & Rigobon, 'Principal Components as a Measure of Systemic Risk' (Journal of "
+              "Portfolio Management 2011)",
+    "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1633027"}
+SAMPLERS["absorption_regime"] = _sample_absorption_regime
+
+
+# --- Sprint 26: cross-sectional tail risk ---------------------------------------------------------------------
+
+def hill_tail(d, members, n: int, q: float) -> pd.Series:
+    """Kelly-Jiang tail risk at today's close: pool the members' daily returns over the last n days, take the
+    worst `q` of them, and average ln(return / threshold) (the Hill estimator; higher = fatter crash tail)."""
+    x = d.close[list(members)].pct_change().values
+    n = int(n)
+    out = np.full(len(x), np.nan)
+    if len(x) < n:
+        return pd.Series(out, index=d.close.index)
+    win = np.lib.stride_tricks.sliding_window_view(x, n, axis=0).reshape(len(x) - n + 1, -1)
+    ok = np.isfinite(win).all(axis=1)
+    k = max(3, int(round(float(q) * win.shape[1])))
+    if ok.any():
+        worst = np.sort(np.partition(win[ok], k, axis=1)[:, :k + 1], axis=1)   # k worst + the threshold
+        u = worst[:, k]
+        val = np.full(len(u), np.nan)
+        neg = u < 0
+        val[neg] = np.log(worst[neg, :k] / u[neg, None]).mean(axis=1)
+        out[np.flatnonzero(ok) + n - 1] = val
+    return pd.Series(out, index=d.close.index)
+
+
+@family
+def tail_risk_regime(d, members=tuple(SECTORS), n=21, q=0.05, rank_n=504, mode="premium", cut=0.5, band=0.1,
+                     risk_on="SPY", risk_off="IEF", trend=0, freq="M"):
+    """Kelly & Jiang: high tail risk today predicts HIGH market returns (investors demand pay for crash risk).
+    mode "premium" (the paper's sign): hold risk_on while tail risk ranks above cut + band of its last rank_n
+    days, risk_off below cut - band. mode "avoid" is the opposite: step aside while tails are fat."""
+    lam = hill_tail(d, members, n, q)
+    rank = lam.rolling(int(rank_n), min_periods=int(rank_n) // 2).rank(pct=True)
+    hi, lo = float(cut) + float(band), float(cut) - float(band)
+    if mode == "premium":
+        on = _hysteresis(-rank, -lo, -hi)
+    else:
+        on = _hysteresis(rank, hi, lo)
+    return _switch(d, on, risk_on, risk_off, trend, freq)
+
+
+def _sample_tail_risk_regime(rng: random.Random) -> dict:
+    return _sys_idea(rng, "tail_risk_regime", ["sectors", "sectors", "assets", "world", "credit"], {
+        "n": rng.choice([21, 42, 63]), "q": rng.choice([0.05, 0.1]), "rank_n": rng.choice([252, 504, 756]),
+        "mode": rng.choice(["premium", "premium", "avoid"]), "cut": rng.choice([0.3, 0.4, 0.5, 0.6, 0.7]),
+        "band": rng.choice([0.0, 0.1, 0.2])})
+
+
+NEW_CATEGORIES["crash_tail_premium"] = {
+    "families": ["tail_risk_regime"], "sprint": 26, "added": "2027-01-02",
+    "summary": "Measure how extreme the worst daily drops across sectors, countries or asset classes have been over "
+               "the last 1 to 3 months. Hold stocks, tech, small caps or 2x/3x ETFs while crash risk is high (the "
+               "paper's finding) and wait in Treasuries, gold, staples, utilities or cash while it is low; some "
+               "variants do the reverse.",
+    "why": "investors want extra pay for holding stocks when crashes look likely, so expected returns rise with tail "
+           "risk; Kelly and Jiang read that risk from the common shape of the worst daily returns and find it "
+           "predicts market returns from one month to five years ahead",
+    "source": "Kelly & Jiang, 'Tail Risk and Asset Prices' (Review of Financial Studies 2014)",
+    "url": "https://www.nber.org/papers/w19375"}
+SAMPLERS["tail_risk_regime"] = _sample_tail_risk_regime
+
+
+# --- Sprint 27: coskewness (which ETFs fall hardest when the market is wild) ----------------------------------
+COSKEW_UNIVERSES = {
+    "sectors": SECTORS,
+    "sectors_plus": SECTORS + ["SMH", "IWM", "QQQ"],
+    "countries": ["SPY", "EWJ", "EWG", "EWU", "EWC", "EWA", "EWZ", "EWH", "EEM"],
+    "assets": ["QQQ", "IWM", "EFA", "EEM", "TLT", "IEF", "GLD", "DBC", "LQD", "HYG", "VNQ"]}
+
+
+def coskewness(d, members, market: str, n: int) -> pd.DataFrame:
+    """Harvey-Siddique standardized coskewness over the last n days: E[e_i * m^2] / (sd(e_i) * var(m)), with e_i the
+    member's residual from a regression on the market and m the demeaned market return."""
+    r = d.close[list(members)].pct_change()
+    m = d.close[market].pct_change()
+    n = int(n)
+
+    def avg(x):
+        return x.rolling(n, min_periods=n).mean()
+
+    mm, m2, m3 = avg(m), avg(m ** 2), avg(m ** 3)
+    var = (m2 - mm ** 2).where(lambda v: v > 1e-14)
+    skew3 = m3 - 3 * mm * m2 + 2 * mm ** 3
+    out = {}
+    for s in r.columns:
+        a = r[s]
+        am, aa, ab, abb = avg(a), avg(a ** 2), avg(a * m), avg(a * m ** 2)
+        cov = ab - am * mm
+        beta = cov / var
+        co = abb - am * m2 - 2 * mm * ab + 2 * am * mm ** 2     # E[(a - am)(m - mm)^2]
+        res = ((aa - am ** 2) - beta * cov).where(lambda v: v > 1e-12)
+        out[s] = (co - beta * skew3) / (np.sqrt(res) * var)
+    return pd.DataFrame(out, index=d.close.index)
+
+
+@family
+def coskewness_rotation(d, members=tuple(SECTORS), market="SPY", n=252, k=3, side="low", trend=200, mkt_trend=0,
+                        safe="cash", freq="M"):
+    """Hold the k members with the lowest coskewness (they do worst when the market is turbulent, so they must pay a
+    premium) or, side "high", the k best crash hedges. trend > 0 drops holdings below their own trend-day average;
+    mkt_trend > 0 drops all of them while the market is below its average. Dropped slots go to `safe`."""
+    c = d.close
+    score = coskewness(d, members, market, n)
+    pick = _top_k(score, int(k), ascending=(side == "low"))
+    ok = score.notna().sum(axis=1) >= int(k)
+    hold = pick.copy()
+    if trend:
+        hold &= c[list(members)] >= _sma(c[list(members)], int(trend))
+    if mkt_trend:
+        hold = hold.mul(c[market] >= _sma(c[market], int(mkt_trend)), axis=0).astype(bool)
+    w = pd.DataFrame(0.0, index=c.index, columns=c.columns)
+    w[list(members)] = hold.where(ok, False).astype(float) / int(k)
+    if safe != "cash" and safe in w.columns:
+        w[safe] += (1.0 - w[list(members)].sum(axis=1)).where(ok, 0.0).clip(lower=0.0)
+    return _rebalance(w, freq) if freq != "D" else w
+
+
+def _sample_coskewness_rotation(rng: random.Random) -> dict:
+    members = COSKEW_UNIVERSES[rng.choice(list(COSKEW_UNIVERSES))]
+    safe = rng.choice(["cash", "IEF", "SHY", "TLT", "GLD"])
+    params = {"members": list(members), "market": "SPY", "n": rng.choice([63, 126, 252, 504]),
+              "k": rng.choice([1, 2, 3, 4]), "side": rng.choice(["low", "low", "high"]),
+              "trend": rng.choice([0, 100, 150, 200]), "mkt_trend": rng.choice([0, 0, 100, 200]), "safe": safe,
+              "freq": rng.choice(["W", "M", "M"])}
+    trade = list(dict.fromkeys(list(members) + ([safe] if safe != "cash" else [])))
+    return {"family": "coskewness_rotation", "symbols": list(dict.fromkeys(list(members) + ["SPY"] + trade)),
+            "trade_symbols": trade, "params": params, "overlays": ["vol_target"] if rng.random() < 0.25 else []}
+
+
+NEW_CATEGORIES["coskewness_premium"] = {
+    "families": ["coskewness_rotation"], "sprint": 27, "added": "2027-01-02",
+    "summary": "Rank sectors, countries or asset classes by how they behave when the market makes big moves. Hold the "
+               "1 to 4 that suffer most in wild markets (they have to pay more), or in some variants the best "
+               "hedges, usually only while they are in an uptrend; the rest waits in bonds, gold or cash.",
+    "why": "investors dislike assets that make a portfolio's crashes worse, so those assets must offer higher average "
+           "returns; Harvey and Siddique find this coskewness premium in US stocks and that it explains part of "
+           "momentum's profits, and a trend filter tries to avoid holding them in the crash itself",
+    "source": "Harvey & Siddique, 'Conditional Skewness in Asset Pricing Tests' (Journal of Finance 2000)",
+    "url": "https://people.duke.edu/~charvey/Research/Published_Papers/P56_Conditional_skewness_in.pdf"}
+SAMPLERS["coskewness_rotation"] = _sample_coskewness_rotation

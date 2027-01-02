@@ -4,7 +4,7 @@ Jaylen, 2026-12-09: pick 3 categories to target, shoot hundreds of strategies in
 and in the next hour make 10% of all strategies tested come from a brand-new category Claude thinks could work.
 
 Code: `autotrader/sprint.py` (picking, variations, report) and `autotrader/sprint_families.py` (the invented rules).
-Schedule: every 6 hours (was every 2 hours; Jaylen chose 6 on 2026-12-10 to save weekly Claude usage).
+Schedule: once a day at 12:36 UTC (was every 2, then 6 hours). Extra back-to-back sprints run when Jaylen asks.
 Settings: `sprint:` in `config/settings.yaml`. Log: `research/sprints/sprints.jsonl`. Reports: `reports/sprints/`.
 
 ## What one sprint does
