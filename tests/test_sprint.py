@@ -243,3 +243,12 @@ def test_systemic_measures_match_their_definitions():
     e = b - (b * m).mean() / (m ** 2).mean() * m
     want = (e * m ** 2).mean() / (np.sqrt((e ** 2).mean()) * (m ** 2).mean())
     assert sprint_families.coskewness(d, ["B"], "A", 120)["B"].iloc[-1] == pytest.approx(want, rel=1e-6)
+
+
+def test_evolved_settings_that_used_to_crash_now_run(wide_market):
+    for e in ({"family": "trend_and_vol", "symbols": ["SPY", "IEF"], "params": {"long_n": 88}},
+              {"family": "canary_aa", "symbols": ["SPY", "QQQ", "EEM", "IEF", "SHY"],
+               "params": {"risky": ["SPY", "QQQ", "SPY", "EEM"], "safe": ["SHY", "IEF", "SHY"], "top_k": 2}}):
+        s = backlog.make_strategy({**e, "name": "t", "summary": "t", "trade_symbols": e["symbols"]})
+        w = s.target(wide_market.subset(s.symbols))
+        assert w.abs().sum(axis=1).max() <= 1 + 1e-9 and w.abs().sum().sum() > 0, e

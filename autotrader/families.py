@@ -605,7 +605,8 @@ def canary_aa(d, canary=("EEM", "IEF"), risky=("SPY", "QQQ", "IWM", "EFA", "EEM"
     """Keller DAA/BAA: canary assets with negative 13612W move part or all of the book to safety."""
     c = d.close
     can = [x for x in canary if x in c.columns]
-    rk, sf = _split(d, list(risky), list(safe))
+    # a sibling-market child can name the same ETF twice: keep one
+    rk, sf = _split(d, list(dict.fromkeys(risky)), list(dict.fromkeys(safe)))
     m = _mom13612(c)
     bad = (m[can] <= 0).sum(axis=1)
     cash_frac = (bad / len(can)).clip(0, 1)
@@ -759,7 +760,7 @@ def sma_switch(d, on="SPY", n=200, risk_on=("SSO",), risk_off=("SHY",)):
 def trend_and_vol(d, trend=200, n=20, long_n=252, risk_on=("SPY",), risk_off=("IEF",), on="SPY"):
     c = d.close[on]
     rv = _vol(d.close[on], n)
-    med = rv.rolling(long_n, min_periods=126).median()
+    med = rv.rolling(long_n, min_periods=min(126, int(long_n))).median()
     return _switch(d, (c > _sma(c, trend)) & ((rv < med) | (c > c.rolling(20).max().shift(1) * 0.98)),
                    risk_on, risk_off)
 
