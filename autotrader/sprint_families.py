@@ -1937,7 +1937,7 @@ NEW_CATEGORIES["market_fragility_absorption"] = {
 SAMPLERS["absorption_regime"] = _sample_absorption_regime
 
 
-# --- Sprint 26: cross-sectional tail risk ---------------------------------------------------------------------
+# --- Sprint 27: cross-sectional tail risk ---------------------------------------------------------------------
 
 def hill_tail(d, members, n: int, q: float) -> pd.Series:
     """Kelly-Jiang tail risk at today's close: pool the members' daily returns over the last n days, take the
@@ -1984,7 +1984,7 @@ def _sample_tail_risk_regime(rng: random.Random) -> dict:
 
 
 NEW_CATEGORIES["crash_tail_premium"] = {
-    "families": ["tail_risk_regime"], "sprint": 26, "added": "2027-01-02",
+    "families": ["tail_risk_regime"], "sprint": 27, "added": "2027-01-02",
     "summary": "Measure how extreme the worst daily drops across sectors, countries or asset classes have been over "
                "the last 1 to 3 months. Hold stocks, tech, small caps or 2x/3x ETFs while crash risk is high (the "
                "paper's finding) and wait in Treasuries, gold, staples, utilities or cash while it is low; some "
@@ -1997,7 +1997,7 @@ NEW_CATEGORIES["crash_tail_premium"] = {
 SAMPLERS["tail_risk_regime"] = _sample_tail_risk_regime
 
 
-# --- Sprint 27: coskewness (which ETFs fall hardest when the market is wild) ----------------------------------
+# --- Sprint 28: coskewness (which ETFs fall hardest when the market is wild) ----------------------------------
 COSKEW_UNIVERSES = {
     "sectors": SECTORS,
     "sectors_plus": SECTORS + ["SMH", "IWM", "QQQ"],
@@ -2065,7 +2065,7 @@ def _sample_coskewness_rotation(rng: random.Random) -> dict:
 
 
 NEW_CATEGORIES["coskewness_premium"] = {
-    "families": ["coskewness_rotation"], "sprint": 27, "added": "2027-01-02",
+    "families": ["coskewness_rotation"], "sprint": 28, "added": "2027-01-02",
     "summary": "Rank sectors, countries or asset classes by how they behave when the market makes big moves. Hold the "
                "1 to 4 that suffer most in wild markets (they have to pay more), or in some variants the best "
                "hedges, usually only while they are in an uptrend; the rest waits in bonds, gold or cash.",
@@ -2075,3 +2075,77 @@ NEW_CATEGORIES["coskewness_premium"] = {
     "source": "Harvey & Siddique, 'Conditional Skewness in Asset Pricing Tests' (Journal of Finance 2000)",
     "url": "https://people.duke.edu/~charvey/Research/Published_Papers/P56_Conditional_skewness_in.pdf"}
 SAMPLERS["coskewness_rotation"] = _sample_coskewness_rotation
+
+
+# --- Sprint 26: high-volume return premium (which ETF is suddenly getting attention) --------------------------
+
+def volume_shock(d, members, n: int, base: int, measure: str) -> pd.DataFrame:
+    """How unusual each member's volume over the last n days is against its own `base` days BEFORE those n days.
+    "ratio": log(average volume now / average before); "zscore": the same gap in standard deviations of daily log
+    volume, so that an ETF with naturally jumpy volume is not picked all the time."""
+    n, base = int(n), int(base)
+    lv = np.log(d.volume[list(members)].where(lambda v: v > 0))
+    now = lv.rolling(n, min_periods=n).mean()
+    prev = lv.shift(n).rolling(base, min_periods=int(base * 0.9))
+    gap = now - prev.mean()
+    if measure == "zscore":
+        return gap / prev.std().where(lambda s: s > 1e-9)
+    return gap
+
+
+@family
+def volume_premium_rotation(d, members=tuple(SECTORS), market="SPY", n=5, base=50, measure="ratio", relative=True,
+                            k=3, side="high", move="any", trend=0, mkt_trend=0, safe="cash", freq="W"):
+    """Gervais-Kaniel-Mingelgrin: hold the k members with the most unusual volume (side "low" = the quietest).
+    relative: a "high" pick must also beat the market's own volume shock, a "low" pick must be under it.
+    move "up"/"down" only accepts members whose price rose/fell over the same n days. trend / mkt_trend drop
+    members below their own / the market's moving average. Empty slots go to `safe`."""
+    c, m = d.close, list(members)
+    score = volume_shock(d, m, n, base, measure)
+    ok = score.notna().sum(axis=1) >= int(k)
+    hold = _top_k(score, int(k), ascending=(side == "low"))
+    if relative:
+        mkt = volume_shock(d, [market], n, base, measure)[market]
+        gap = score.sub(mkt, axis=0)
+        hold &= (gap > 0) if side == "high" else (gap < 0)
+    if move != "any":
+        ret = c[m].pct_change(int(n), fill_method=None)
+        hold &= (ret > 0) if move == "up" else (ret < 0)
+    if trend:
+        hold &= c[m] >= _sma(c[m], int(trend))
+    if mkt_trend:
+        hold = hold.mul(c[market] >= _sma(c[market], int(mkt_trend)), axis=0).astype(bool)
+    w = pd.DataFrame(0.0, index=c.index, columns=c.columns)
+    w[m] = hold.where(ok, False).astype(float) / int(k)
+    if safe != "cash" and safe in w.columns:
+        w[safe] += (1.0 - w[m].sum(axis=1)).where(ok, 0.0).clip(lower=0.0)
+    return _rebalance(w, freq) if freq != "D" else w
+
+
+def _sample_volume_premium_rotation(rng: random.Random) -> dict:
+    members = COSKEW_UNIVERSES[rng.choice(["sectors", "sectors", "sectors_plus", "countries", "assets"])]
+    safe = rng.choice(["cash", "SPY", "QQQ", "IEF", "GLD"])      # SPY/QQQ: own the market until something stands out
+    if safe in members:
+        safe = "IEF" if "IEF" not in members else "cash"
+    params = {"members": list(members), "market": "SPY", "n": rng.choice([1, 3, 5, 10, 21]),
+              "base": rng.choice([50, 100, 250]), "measure": rng.choice(["ratio", "zscore"]),
+              "relative": rng.choice([True, False]), "k": rng.choice([1, 2, 3, 4]),
+              "side": rng.choice(["high", "high", "high", "low"]), "move": rng.choice(["any", "any", "up", "down"]),
+              "trend": rng.choice([0, 100, 200]), "mkt_trend": rng.choice([0, 0, 100, 200]), "safe": safe,
+              "freq": rng.choice(["D", "W", "W", "M"])}
+    trade = list(dict.fromkeys(list(members) + ([safe] if safe != "cash" else [])))
+    return {"family": "volume_premium_rotation", "symbols": list(dict.fromkeys(list(members) + ["SPY"] + trade)),
+            "trade_symbols": trade, "params": params, "overlays": ["vol_target"] if rng.random() < 0.25 else []}
+
+
+NEW_CATEGORIES["high_volume_return_premium"] = {
+    "families": ["volume_premium_rotation"], "sprint": 26, "added": "2027-01-02",
+    "summary": "Rank sectors, countries or asset classes by how unusual their trading volume is against their own "
+               "past. Hold the 1 to 4 that suddenly trade much more than normal (some variants: the quietest), often "
+               "only in an uptrend; empty slots sit in SPY, QQQ, bonds, gold or cash.",
+    "why": "a burst of trading puts an asset in front of more investors, and since most people only buy what they "
+           "notice, the extra attention brings new buyers over the next weeks; the authors find stocks with "
+           "unusually high volume over a day or week go up over the following month",
+    "source": "Gervais, Kaniel & Mingelgrin, 'The High-Volume Return Premium' (Journal of Finance 2001)",
+    "url": "https://doi.org/10.1111/0022-1082.00349"}
+SAMPLERS["volume_premium_rotation"] = _sample_volume_premium_rotation
